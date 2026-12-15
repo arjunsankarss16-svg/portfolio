@@ -17,7 +17,7 @@ export default function Work() {
   const list = projects.filter(p => filters[f][1](p.kind))
   return (
     <section className="wrap page">
-      <h1 className="title">Tools, twins and<br />the engineering behind them</h1>
+      <h1 className="title">Tools, twins and<br /><em>the engineering</em> behind them</h1>
       <div className="toolbar">
         <div className="chips">
           {filters.map(([l], i) => <button key={l} className={f === i ? 'on' : ''} onClick={() => setF(i)}>{l}{f === i && <sup>{list.length}</sup>}</button>)}

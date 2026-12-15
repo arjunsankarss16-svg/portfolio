@@ -24,7 +24,7 @@ export default function Twin() {
     <section className="page">
       <div className="wrap">
         <p className="label">Live demo · KTU Research Centre</p>
-        <h1 className="title">A building you can ask<br />how it’s doing</h1>
+        <h1 className="title">A building you can ask<br /><em>how it’s doing</em></h1>
       </div>
       <div className="wrap-wide twin">
         <div className="twin-view"><ModelViewer model="ktu" pins={pins} active={active} onPick={id => setActive(id || null)} apsColors={apsColors} /></div>

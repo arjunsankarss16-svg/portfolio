@@ -5,7 +5,7 @@ export default function About() {
   return (
     <section className="page">
       <div className="wrap">
-        <h1 className="title">Civil engineer who<br />learned to code</h1>
+        <h1 className="title">Civil engineer who<br /><em>learned to code</em></h1>
       </div>
       <div className="wrap about">
         <Reveal className="about-photo"><img src={`${import.meta.env.BASE_URL}img/arjun-portrait.webp`} alt="Arjun Sankar SS" width="1000" height="1333" loading="lazy" /></Reveal>

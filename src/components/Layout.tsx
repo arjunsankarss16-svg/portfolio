@@ -50,7 +50,7 @@ export default function Layout() {
         <div className="foot-in">
           <div className="foot-head">
             <img src={`${import.meta.env.BASE_URL}img/arjun-portrait.webp`} alt="" width="72" height="72" />
-            <h2>Have a building<br />worth twinning?</h2>
+            <h2>Have a building<br /><em>worth twinning?</em></h2>
           </div>
           <div className="foot-mid">
             <span className="rule" />

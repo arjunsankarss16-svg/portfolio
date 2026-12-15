@@ -30,7 +30,7 @@ export default function Home() {
         </motion.div>
         <motion.h1 style={{ y: drift }} className="hero-name">
           {['Arjun', 'Sankar SS'].map((w, i) => (
-            <span key={w} className="mask"><motion.span initial={still ? false : { y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.75 + i * 0.1, duration: 1.1, ease }}>{w}</motion.span></span>
+            <span key={w} className="mask"><motion.span initial={still ? false : { y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.75 + i * 0.1, duration: 1.1, ease }}>{i === 1 ? <em>{w}</em> : w}</motion.span></span>
           ))}
         </motion.h1>
         <motion.img style={{ y: lift }} className="hero-photo" src={`${import.meta.env.BASE_URL}img/arjun-cutout.webp`} alt="Arjun Sankar SS" width="966" height="1021"
@@ -50,7 +50,7 @@ export default function Home() {
       <section className="feature wrap">
         <Reveal className="feature-head">
           <p className="label">Featured · M.Tech thesis</p>
-          <h2>The KTU Research Centre, as a working twin</h2>
+          <h2>The KTU Research Centre, <em>as a working twin</em></h2>
         </Reveal>
         <div className="feature-view">
           <ModelViewer model="ktu" pins={pins} active={active} onPick={id => setActive(id || null)} />
