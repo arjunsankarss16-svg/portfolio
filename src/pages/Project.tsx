@@ -3,6 +3,9 @@ import ModelViewer from '../components/ModelViewer'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
 import Art from '../components/Art'
+import { lazy, Suspense } from 'react'
+
+const HangerDemo = lazy(() => import('../components/HangerDemo'))
 import { projects } from '../data/content'
 
 export default function Project() {
@@ -25,8 +28,9 @@ export default function Project() {
         </div>
       </div>
       <div className="wrap-wide">
-        <div className="proj-media">
-          {has3d ? <ModelViewer model={p.model} layers={p.layers} demo={p.demo} /> : <div className="proj-art"><Art slug={p.slug} /></div>}
+        <div className={p.slug === 'hanger-placer' ? 'proj-demo' : 'proj-media'}>
+          {p.slug === 'hanger-placer' ? <Suspense fallback={<div className="viewer-wait">Loading demo</div>}><HangerDemo /></Suspense>
+            : has3d ? <ModelViewer model={p.model} layers={p.layers} demo={p.demo} /> : <div className="proj-art"><Art slug={p.slug} /></div>}
         </div>
       </div>
       <div className="wrap">
