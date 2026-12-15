@@ -1,0 +1,34 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import Home from './pages/Home'
+import Work from './pages/Work'
+import Project from './pages/Project'
+import Twin from './pages/Twin'
+import About from './pages/About'
+import Contact from './pages/Contact'
+import './styles.css'
+
+// The preview build runs inside a sandboxed frame, so it routes in memory.
+const preview = import.meta.env.MODE === 'preview'
+const Router = preview ? MemoryRouter : BrowserRouter
+const basename = preview ? undefined : import.meta.env.BASE_URL.replace(/\/$/, '') || undefined
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Router basename={basename}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="work" element={<Work />} />
+          <Route path="work/:slug" element={<Project />} />
+          <Route path="twin" element={<Twin />} />
+          <Route path="about" element={<About />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="*" element={<Home />} />
+        </Route>
+      </Routes>
+    </Router>
+  </StrictMode>
+)

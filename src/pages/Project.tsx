@@ -1,0 +1,47 @@
+import { Link, useParams } from 'react-router-dom'
+import ModelViewer from '../components/ModelViewer'
+import Reveal from '../components/Reveal'
+import Magnetic from '../components/Magnetic'
+import Art from '../components/Art'
+import { projects } from '../data/content'
+
+export default function Project() {
+  const { slug } = useParams()
+  const i = projects.findIndex(p => p.slug === slug)
+  const p = projects[i]
+  if (!p) return <section className="wrap page"><h1 className="title">Project not found</h1><Link to="/work" className="btn">Back to work</Link></section>
+  const next = projects[(i + 1) % projects.length]
+  const has3d = p.model || p.demo
+  return (
+    <article className="page">
+      <div className="wrap">
+        <p className="label">{p.kind}</p>
+        <h1 className="title">{p.title}</h1>
+        <div className="meta">
+          <div><small>Year</small>{p.year}</div>
+          <div><small>Role</small>{p.kind.includes('thesis') || p.kind.includes('research') ? 'Researcher and developer' : p.kind.includes('add-in') ? 'Developer' : 'Engineer'}</div>
+          <div><small>Tools</small>{p.stack.slice(0, 3).join(', ')}</div>
+          {p.link && <div className="meta-cta"><Magnetic><a href={p.link.href} target="_blank" rel="noopener" className="btn">{p.link.label} ↗</a></Magnetic></div>}
+        </div>
+      </div>
+      <div className="wrap-wide">
+        <div className="proj-media">
+          {has3d ? <ModelViewer model={p.model} layers={p.layers} demo={p.demo} /> : <div className="proj-art"><Art slug={p.slug} /></div>}
+        </div>
+      </div>
+      <div className="wrap">
+        <Reveal className="lead"><p>{p.summary}</p></Reveal>
+        <div className="case">
+          <Reveal><h2>Problem</h2><p>{p.problem}</p></Reveal>
+          <Reveal delay={0.06}><h2>What I built</h2><ul>{p.built.map(b => <li key={b}>{b}</li>)}</ul></Reveal>
+          <Reveal delay={0.12}><h2>Result</h2><ul className="res">{p.outcome.map(b => <li key={b}>{b}</li>)}</ul></Reveal>
+        </div>
+        <div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div>
+      </div>
+      <Link to={`/work/${next.slug}`} className="next">
+        <small>Next case</small>
+        <b>{next.title}</b>
+      </Link>
+    </article>
+  )
+}

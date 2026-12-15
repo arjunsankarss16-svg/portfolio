@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: arjun-portfolio
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - key: APS_CLIENT_ID
+        sync: false
+      - key: APS_CLIENT_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://arjunsankarss16-svg.github.io
