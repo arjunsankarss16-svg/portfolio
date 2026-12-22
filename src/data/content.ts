@@ -266,22 +266,7 @@ export const projects: Project[] = [
     outcome: ['Base model of the campus digital twin'],
     stack: ['Revit', 'AutoCAD', 'Shared parameters']
   },
-  {
-    slug: 'kiifb-road-corridor',
-    title: 'Road corridor design',
-    kind: 'Infrastructure · Civil 3D',
-    year: '2025',
-    summary: 'Road alignments, corridors and pavement design for public infrastructure, during an internship at the Kerala Infrastructure Investment Fund Board (KIIFB).',
-    problem: 'Public road projects need alignments, quantities and pavement design that meet IRC standards.',
-    built: [
-      'Alignments, corridors and cross-sections in Autodesk Civil 3D',
-      'Flexible pavement design in IITPAVE to IRC:37',
-      'Survey data from Total Station and DGPS',
-      'BOQ and technical documentation to IRC standards'
-    ],
-    outcome: ['Design deliverables to IRC standards, plus site exposure on pile foundations'],
-    stack: ['Civil 3D', 'IITPAVE', 'Total Station', 'DGPS']
-  }
+
 ]
 
 export const timeline = [

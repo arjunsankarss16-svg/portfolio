@@ -1,16 +1,16 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { companies } from '../data/content'
+import { profile } from '../data/content'
 
 const base = import.meta.env.BASE_URL
 const ease = [0.16, 1, 0.3, 1] as const
 const DURATION = 6500
 
 const slides = [
-  { area: 'BIM automation', title: 'Revit add-ins that take the repetitive work off your team.', img: 'automation', to: '/work/hanger-placer', cta: 'See the add-ins' },
-  { area: 'AI for AEC', title: 'Machine learning that turns building data into decisions.', img: 'workspace', to: '/work', cta: 'View projects' },
-  { area: 'Digital twins', title: 'Buildings that report back, live from the BIM model.', img: 'twin', to: '/twin', cta: 'Open the KTU twin' },
+  { area: 'BIM automation & AI', title: 'Dynamo graphs, C# add-ins and machine learning that take the repetitive work off engineering teams.', img: 'workspace', to: '/work', cta: 'View projects' },
+  { area: 'Digital twins', title: 'Buildings that report back: live sensor data on the federated BIM model.', img: 'twin', to: '/twin', cta: 'Open the KTU twin' },
+  { area: 'Add-ins & families', title: 'Revit add-ins and parametric families built to each project’s standards.', img: 'automation', to: '/families', cta: 'Browse families' },
   { area: 'Training', title: 'Training the next generation of BIM professionals.', img: 'training', to: '/about', cta: 'Talks and workshops' }
 ]
 
@@ -43,21 +43,26 @@ export default function HeroSlider() {
       <div className="hs-veil" aria-hidden="true" />
 
       <motion.div className="hs-copy" style={{ opacity: fade }}>
-        <motion.p className="hs-eyebrow" initial={still ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6, duration: 0.9, ease }}>
-          <span className="hs-line" />Arjun Sankar SS · {companies.map(c => c.name).join(' & ')}
+        <motion.p className="hs-eyebrow" initial={still ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5, duration: 0.9, ease }}>
+          <span className="hs-line" />{profile.role}
         </motion.p>
+        <h1 className="hs-name">
+          {['Arjun', 'Sankar SS'].map((w, k) => (
+            <span key={w} className="mask"><motion.span initial={still ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ delay: 0.6 + k * 0.12, duration: 1.1, ease }}>{k === 1 ? <em>{w}</em> : w}</motion.span></span>
+          ))}
+        </h1>
         <AnimatePresence mode="wait">
           <motion.div key={i} className="hs-slide" aria-live="polite">
             <motion.span className="hs-area" initial={still ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.6, ease }}>
               0{i + 1} · {s.area}
             </motion.span>
-            <h1 className="hs-title">
+            <p className="hs-title">
               {s.title.split(' ').map((w, k) => (
-                <span key={k} className="mask"><motion.span initial={still ? false : { y: '110%' }} animate={{ y: 0 }} exit={{ y: '-110%', transition: { duration: 0.35, delay: k * 0.015 } }}
-                  transition={{ duration: 0.9, delay: 0.1 + k * 0.045, ease }}>{w}</motion.span></span>
+                <span key={k} className="mask"><motion.span initial={still ? false : { y: '110%' }} animate={{ y: 0 }} exit={{ y: '-110%', transition: { duration: 0.3, delay: k * 0.01 } }}
+                  transition={{ duration: 0.8, delay: 0.1 + k * 0.03, ease }}>{w}</motion.span></span>
               ))}
-            </h1>
-            <motion.div className="hs-cta" initial={still ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.5, duration: 0.8, ease }}>
+            </p>
+            <motion.div className="hs-cta" initial={still ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.45, duration: 0.8, ease }}>
               <Link to={s.to} className="hs-btn">{s.cta} <span aria-hidden="true">→</span></Link>
               <Link to="/contact" className="hs-btn ghost">Start a conversation</Link>
             </motion.div>

@@ -7,8 +7,8 @@ import Clock from './Clock'
 import { Icon, SocialRail, socials } from './Social'
 import { companies, profile } from '../data/content'
 
-const links: [string, string][] = [['/work', 'Work'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
-const names: Record<string, string> = { '/': 'Home', '/work': 'Work', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact' }
+const links: [string, string][] = [['/work', 'Work'], ['/families', 'Families'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
+const names: Record<string, string> = { '/': 'Home', '/work': 'Work', '/families': 'Families', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact' }
 let lenis: Lenis | null = null
 
 export default function Layout() {
@@ -28,7 +28,7 @@ export default function Layout() {
   useEffect(() => { lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0); setOpen(false) }, [pathname])
 
   const label = names[pathname] ?? (pathname.startsWith('/work/') ? 'Case study' : '')
-  const dark = !/\/(work|twin|about|contact)(\/|$)/.test(pathname)
+  const dark = !/\/(work|families|twin|about|contact)(\/|$)/.test(pathname)
   return (
     <>
       <AnimatePresence>

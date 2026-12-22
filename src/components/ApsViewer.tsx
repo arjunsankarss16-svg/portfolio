@@ -61,7 +61,7 @@ export default function ApsViewer({ layers, visible, colors, onSelect, onFail }:
         v.setTheme('dark-theme')
         v.setLightPreset(0)
         v.setEnvMapBackground(false)
-        v.setBackgroundColor(19, 32, 58, 7, 11, 21)
+        v.setBackgroundColor(244, 246, 249, 226, 231, 238)
         v.setGhosting(true)
         v.setQualityLevel(false, true)
         v.addEventListener(A.Viewing.SELECTION_CHANGED_EVENT, (e: any) => onSelect?.(e.dbIdArray?.[0] ?? null))

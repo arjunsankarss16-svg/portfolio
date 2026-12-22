@@ -6,18 +6,18 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { Model } from '../components/FallbackTwin'
 
-const STEEL = '#8d99ab', DUCT = '#b7c3d3', CHW = '#2f8cff', CND = '#3ddc84', TRAY = '#ff9f43', ACC = '#5fe3c8', CONC = '#1b2438'
+const STEEL = '#8d99ab', DUCT = '#b7c3d3', CHW = '#2f8cff', CND = '#3ddc84', TRAY = '#ff9f43', ACC = '#13a58a', CONC = '#d9dee6'
 
 function Stage({ children, cam, fov = 32, target = [0, 0, 0] as [number, number, number] }: { children: React.ReactNode; cam: [number, number, number]; fov?: number; target?: [number, number, number] }) {
   return (
     <Canvas shadows dpr={2} camera={{ position: cam, fov }} gl={{ preserveDrawingBuffer: true, antialias: true }}
       onCreated={({ camera }) => camera.lookAt(...target)}>
-      <color attach="background" args={['#070b15']} />
-      <fog attach="fog" args={['#070b15', 18, 46]} />
-      <hemisphereLight args={['#bcd4ff', '#0b1020', 0.7]} />
+      <color attach="background" args={['#f2f4f7']} />
+      <fog attach="fog" args={['#f2f4f7', 22, 52]} />
+      <hemisphereLight args={['#ffffff', '#c9d1dc', 1.1]} />
       <directionalLight position={[8, 14, 6]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-14} shadow-camera-right={14} shadow-camera-top={14} shadow-camera-bottom={-14} />
-      <pointLight position={[-8, 5, 6]} intensity={60} color={ACC} />
-      <pointLight position={[8, 3, -6]} intensity={40} color="#3aa8ff" />
+      <pointLight position={[-8, 5, 6]} intensity={20} color={ACC} />
+      <pointLight position={[8, 3, -6]} intensity={14} color="#3aa8ff" />
       {children}
     </Canvas>
   )
@@ -44,7 +44,7 @@ function Hangers() {
   return (
     <group position={[0, -1.6, 0]}>
       <Box p={[0, H + 0.15, 0]} s={[16, 0.3, 7]} c="#3a4a6a" r={0.9} o={0.22} e="#4a5d80" />
-      <Box p={[0, -0.05, 0]} s={[16, 0.1, 7]} c="#0d1422" r={1} />
+      <Box p={[0, -0.05, 0]} s={[16, 0.1, 7]} c="#e6eaf0" r={1} />
       <Box p={[0, 2.35, -1.6]} s={[15, 0.5, 0.9]} c={DUCT} m={0.7} r={0.35} />
       <Pipe a={[-7.5, 2.4, 0.4]} b={[7.5, 2.4, 0.4]} rad={0.11} c={CHW} />
       <Pipe a={[-7.5, 2.4, 0.9]} b={[7.5, 2.4, 0.9]} rad={0.11} c={CHW} />
@@ -73,7 +73,7 @@ function Hangers() {
 function Walls() {
   return (
     <group position={[0, -2, 0]}>
-      <Box p={[0, -0.05, 0]} s={[18, 0.1, 10]} c="#0d1422" r={1} />
+      <Box p={[0, -0.05, 0]} s={[18, 0.1, 10]} c="#e6eaf0" r={1} />
       {[-3, 2.5].map(x => <Box key={x} p={[x, 1.8, 0]} s={[0.3, 3.6, 9]} c="#4a5a7c" r={0.85} o={0.45} />)}
       <Box p={[0, 3.75, 0]} s={[14, 0.3, 9]} c={CONC} r={0.9} o={0.5} />
       <Box p={[0, 2.8, -2.2]} s={[14, 0.6, 1]} c={DUCT} m={0.7} r={0.35} />
@@ -103,8 +103,8 @@ function Airflow() {
   })
   return (
     <group>
-      <Box p={[0, -0.05, 0]} s={[22, 0.1, 16]} c="#0d1422" r={1} />
-      <gridHelper args={[22, 22, '#1f2c46', '#141d30']} position={[0, 0.01, 0]} />
+      <Box p={[0, -0.05, 0]} s={[22, 0.1, 16]} c="#e6eaf0" r={1} />
+      <gridHelper args={[22, 22, '#c3ccd8', '#dde2e9']} position={[0, 0.01, 0]} />
       <Box p={[-8.2, 0.5, 0]} s={[2, 1, 2.2]} c="#3a4a66" m={0.4} r={0.5} e={ACC} />
       {runs.map(([x1, z1, x2, z2, w], i) => {
         const L = Math.hypot(x2 - x1, z2 - z1)
@@ -136,9 +136,9 @@ function Road() {
   }), [pts])
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[40, 30, 60, 45]} /><meshStandardMaterial color="#0f182a" wireframe={false} roughness={1} /></mesh>
-      <gridHelper args={[40, 40, '#1f2c46', '#141d30']} position={[0, 0.02, 0]} />
-      <mesh geometry={ribbon} castShadow receiveShadow><meshStandardMaterial color="#2c3548" roughness={0.8} side={THREE.DoubleSide} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[40, 30, 60, 45]} /><meshStandardMaterial color="#e6eaf0" wireframe={false} roughness={1} /></mesh>
+      <gridHelper args={[40, 40, '#c3ccd8', '#dde2e9']} position={[0, 0.02, 0]} />
+      <mesh geometry={ribbon} castShadow receiveShadow><meshStandardMaterial color="#a3abb8" roughness={0.8} side={THREE.DoubleSide} /></mesh>
       <Line points={centre} color={TRAY} lineWidth={2} dashed dashSize={0.6} gapSize={0.4} />
       {sections.map((s, i) => <Line key={i} points={s} color={ACC} lineWidth={1.2} transparent opacity={0.7} />)}
     </group>
@@ -147,13 +147,13 @@ function Road() {
 
 function Sheet({ children, title }: { children: React.ReactNode; title: string }) {
   return (
-    <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: 'radial-gradient(ellipse at 50% 30%,#13203a,#070b15 75%)', fontFamily: 'Inter Tight, system-ui, sans-serif' }}>
-      <div style={{ width: 1240, height: 700, borderRadius: 18, overflow: 'hidden', border: '1px solid rgba(255,255,255,.12)', background: '#0b1222', boxShadow: '0 60px 120px rgba(0,0,0,.6)', position: 'relative' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 18px', background: '#121b30', borderBottom: '1px solid rgba(255,255,255,.08)', color: '#e6ecf5', fontSize: 14 }}>
+    <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: 'radial-gradient(ellipse at 50% 30%,#ffffff,#eef1f5 75%)', fontFamily: 'Inter Tight, system-ui, sans-serif' }}>
+      <div style={{ width: 1240, height: 700, borderRadius: 18, overflow: 'hidden', border: '1px solid rgba(16,33,63,.10)', background: '#ffffff', boxShadow: '0 50px 100px rgba(16,33,63,.15)', position: 'relative' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 18px', background: '#f4f6f9', borderBottom: '1px solid rgba(16,33,63,.08)', color: '#10213f', fontSize: 14 }}>
           {['#ff5f57', '#febc2e', '#28c840'].map(c => <i key={c} style={{ width: 11, height: 11, borderRadius: 9, background: c }} />)}<b style={{ marginLeft: 10, fontWeight: 500 }}>{title}</b>
         </div>
         <svg viewBox="0 0 1240 652" width="1240" height="652" style={{ display: 'block' }}>
-          <defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="#16203a" /></pattern></defs>
+          <defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="#eef1f5" /></pattern></defs>
           <rect width="1240" height="652" fill="url(#g)" />
           {children}
         </svg>
@@ -182,10 +182,10 @@ function TagAlignArt() {
       {targets.map(([x, y], i) => {
         const ty = 150 + i * 62
         return <g key={i}>
-          <path d={`M${x} ${y}L880 ${ty}H930`} stroke="#9fb0c8" strokeWidth="1.5" fill="none" />
+          <path d={`M${x} ${y}L880 ${ty}H930`} stroke="#7d8798" strokeWidth="1.5" fill="none" />
           <circle cx={x} cy={y} r="4" fill={ACC} />
-          <rect x="930" y={ty - 20} width="190" height="40" rx="6" fill="#0f1a2e" stroke={ACC} />
-          <text x="946" y={ty + 6} fill="#e6ecf5" fontSize="16" fontFamily="Inter Tight">{['CND Ø50', 'FCU-02', 'CHW-S Ø100', 'CND Ø50', 'SA 600×400', 'CHW-S Ø100', 'FCU-03'][i]}</text>
+          <rect x="930" y={ty - 20} width="190" height="40" rx="6" fill="#ffffff" stroke={ACC} />
+          <text x="946" y={ty + 6} fill="#10213f" fontSize="16" fontFamily="Inter Tight">{['CND Ø50', 'FCU-02', 'CHW-S Ø100', 'CND Ø50', 'SA 600×400', 'CHW-S Ø100', 'FCU-03'][i]}</text>
         </g>
       })}
     </Sheet>
@@ -198,15 +198,15 @@ function SmartAnnotateArt() {
     <Sheet title="Smart Annotate · 10 placed, 0 clashes">
       <Plan />
       {tags.map(([x, y, tx, ty, t], i) => <g key={i}>
-        <path d={`M${x} ${y}L${tx} ${ty}`} stroke="#9fb0c8" strokeWidth="1.3" />
-        <rect x={tx} y={ty - 16} width={t.length * 8.6 + 16} height="28" rx="5" fill="#0f1a2e" stroke={ACC} />
-        <text x={tx + 8} y={ty + 3} fill="#e6ecf5" fontSize="14" fontFamily="Inter Tight">{t}</text>
+        <path d={`M${x} ${y}L${tx} ${ty}`} stroke="#7d8798" strokeWidth="1.3" />
+        <rect x={tx} y={ty - 16} width={t.length * 8.6 + 16} height="28" rx="5" fill="#ffffff" stroke={ACC} />
+        <text x={tx + 8} y={ty + 3} fill="#10213f" fontSize="14" fontFamily="Inter Tight">{t}</text>
       </g>)}
       <g transform="translate(900 120)" fontFamily="Inter Tight">
-        <rect width="280" height="230" rx="12" fill="#0f1729" stroke="rgba(255,255,255,.12)" />
+        <rect width="280" height="230" rx="12" fill="#ffffff" stroke="rgba(16,33,63,.12)" />
         <text x="20" y="36" fill="#7c879a" fontSize="13">Placement style</text>
-        {['Leader close to element', 'Aligned columns', 'No leader'].map((t, i) => <g key={t} transform={`translate(20 ${56 + i * 40})`}><rect width="240" height="32" rx="16" fill={i === 0 ? 'rgba(95,227,200,.12)' : 'none'} stroke={i === 0 ? ACC : 'rgba(255,255,255,.12)'} /><text x="16" y="21" fill="#e6ecf5" fontSize="14">{t}</text></g>)}
-        <rect x="20" y="182" width="240" height="32" rx="16" fill={ACC} /><text x="104" y="203" fill="#04110e" fontSize="14">Annotate view</text>
+        {['Leader close to element', 'Aligned columns', 'No leader'].map((t, i) => <g key={t} transform={`translate(20 ${56 + i * 40})`}><rect width="240" height="32" rx="16" fill={i === 0 ? 'rgba(95,227,200,.12)' : 'none'} stroke={i === 0 ? ACC : 'rgba(16,33,63,.12)'} /><text x="16" y="21" fill="#10213f" fontSize="14">{t}</text></g>)}
+        <rect x="20" y="182" width="240" height="32" rx="16" fill={ACC} /><text x="104" y="203" fill="#ffffff" fontSize="14">Annotate view</text>
       </g>
     </Sheet>
   )
@@ -218,12 +218,12 @@ function UnplacedArt() {
     <Sheet title="Unplaced Views & Legends · read only">
       <g fontFamily="Inter Tight" fontSize="17">
         <g transform="translate(60 40)">
-          {['All', 'Plans', 'Sections', 'Legends', 'Schedules'].map((t, i) => <g key={t} transform={`translate(${i * 120} 0)`}><rect width="108" height="36" rx="18" fill={i === 0 ? ACC : 'none'} stroke={i === 0 ? ACC : 'rgba(255,255,255,.15)'} /><text x="54" y="24" textAnchor="middle" fill={i === 0 ? '#04110e' : '#e6ecf5'} fontSize="14">{t}</text></g>)}
+          {['All', 'Plans', 'Sections', 'Legends', 'Schedules'].map((t, i) => <g key={t} transform={`translate(${i * 120} 0)`}><rect width="108" height="36" rx="18" fill={i === 0 ? ACC : 'none'} stroke={i === 0 ? ACC : 'rgba(16,33,63,.15)'} /><text x="54" y="24" textAnchor="middle" fill={i === 0 ? '#ffffff' : '#10213f'} fontSize="14">{t}</text></g>)}
         </g>
         <text x="60" y="122" fill="#7c879a" fontSize="13">TYPE</text><text x="300" y="122" fill="#7c879a" fontSize="13">VIEW</text><text x="760" y="122" fill="#7c879a" fontSize="13">ON SHEETS</text>
         {rows.map(([t, v, sh], i) => <g key={i} transform={`translate(0 ${150 + i * 58})`}>
           <rect x="40" y="-24" width="1160" height="52" rx="8" fill={sh === '—' ? 'rgba(255,159,67,.06)' : 'rgba(255,255,255,.02)'} />
-          <text x="60" y="8" fill="#9fb0c8">{t}</text><text x="300" y="8" fill="#e6ecf5">{v}</text>
+          <text x="60" y="8" fill="#7d8798">{t}</text><text x="300" y="8" fill="#10213f">{v}</text>
           <text x="760" y="8" fill={sh === '—' ? TRAY : ACC}>{sh === '—' ? 'Not placed' : sh}</text>
           <text x="1120" y="8" fill="#7c879a" fontSize="14">Open ↗</text>
         </g>)}
@@ -241,29 +241,29 @@ function PurgerUI() {
   ]
   const col: Record<string, string> = { 'Safe to delete': ACC, 'Review first': TRAY, Excluded: '#7c879a', Protected: '#3aa8ff' }
   return (
-    <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: 'radial-gradient(ellipse at 50% 30%,#13203a,#070b15 75%)', fontFamily: 'Inter Tight, system-ui, sans-serif' }}>
-      <div style={{ width: 1120, borderRadius: 18, overflow: 'hidden', border: '1px solid rgba(255,255,255,.12)', background: '#0e1526', boxShadow: '0 60px 120px rgba(0,0,0,.6)', color: '#e6ecf5' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 20px', background: '#121b30', borderBottom: '1px solid rgba(255,255,255,.08)' }}>
+    <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: 'radial-gradient(ellipse at 50% 30%,#ffffff,#eef1f5 75%)', fontFamily: 'Inter Tight, system-ui, sans-serif' }}>
+      <div style={{ width: 1120, borderRadius: 18, overflow: 'hidden', border: '1px solid rgba(16,33,63,.10)', background: '#ffffff', boxShadow: '0 50px 100px rgba(16,33,63,.15)', color: '#10213f' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 20px', background: '#f4f6f9', borderBottom: '1px solid rgba(16,33,63,.08)' }}>
           {['#ff5f57', '#febc2e', '#28c840'].map(c => <i key={c} style={{ width: 12, height: 12, borderRadius: 9, background: c }} />)}
           <b style={{ marginLeft: 12, fontWeight: 500 }}>View Purger</b><span style={{ color: '#7c879a', marginLeft: 'auto', fontSize: 14 }}>Revit 2027 · 214 unplaced views found</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, padding: 20 }}>
           {[['Safe to delete', 168], ['Review first', 21], ['Excluded', 13], ['Protected', 12]].map(([k, n]) => (
-            <div key={k} style={{ padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,.08)', background: 'rgba(255,255,255,.03)' }}>
+            <div key={k} style={{ padding: 16, borderRadius: 12, border: '1px solid rgba(255,255,255,.08)', background: '#f8f9fb' }}>
               <div style={{ fontSize: 13, color: col[k as string] }}>{k}</div><div style={{ fontSize: 34, fontFamily: 'Instrument Serif, serif' }}>{n}</div>
             </div>))}
         </div>
         <div style={{ padding: '0 20px 20px' }}>
           {rows.map(([f, v, st], i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '28px 1.2fr 1.6fr 160px', alignItems: 'center', padding: '11px 12px', borderTop: '1px solid rgba(255,255,255,.06)', fontSize: 15, background: i === 1 ? 'rgba(95,227,200,.06)' : undefined }}>
-              <span style={{ width: 16, height: 16, borderRadius: 4, border: `1.5px solid ${st === 'Safe to delete' ? ACC : '#3a4660'}`, background: st === 'Safe to delete' ? ACC : 'none' }} />
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '28px 1.2fr 1.6fr 160px', alignItems: 'center', padding: '11px 12px', borderTop: '1px solid rgba(16,33,63,.06)', fontSize: 15, background: i === 1 ? 'rgba(19,165,138,.07)' : undefined }}>
+              <span style={{ width: 16, height: 16, borderRadius: 4, border: `1.5px solid ${st === 'Safe to delete' ? ACC : '#b5bfcd'}`, background: st === 'Safe to delete' ? ACC : 'none' }} />
               <span style={{ color: '#7c879a' }}>{f}</span><span>{v}</span>
               <span style={{ justifySelf: 'end', fontSize: 13, color: col[st], border: `1px solid ${col[st]}55`, borderRadius: 99, padding: '3px 10px', textAlign: 'center' } as any}>{st}</span>
             </div>))}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 20px', borderTop: '1px solid rgba(255,255,255,.08)', background: '#121b30' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 20px', borderTop: '1px solid rgba(16,33,63,.08)', background: '#f4f6f9' }}>
           <span style={{ padding: '10px 20px', borderRadius: 99, border: '1px solid rgba(255,255,255,.15)' }}>Cancel</span>
-          <span style={{ padding: '10px 20px', borderRadius: 99, background: ACC, color: '#04110e', fontWeight: 500 }}>Purge 168 views</span>
+          <span style={{ padding: '10px 20px', borderRadius: 99, background: ACC, color: '#ffffff', fontWeight: 500 }}>Purge 168 views</span>
         </div>
       </div>
     </div>
@@ -274,8 +274,8 @@ export default function Covers() {
   const { slug } = useParams()
   const body = (() => {
     switch (slug) {
-      case 'ktu-digital-twin': return <Stage cam={[12.5, 6.5, 12.5]} target={[0, 0.2, 0]}><group position={[0, -3.4, 0]}><Model spin={false} pins={{ 'CH-KTU-01': '#e5484d', 'AHU-KTU-01': '#1f9d6b', 'FCU-LAB1': '#e08a00', 'FCU-LAB2': '#1f9d6b', 'FCU-ADM': '#1f9d6b' }} /><ContactShadows opacity={0.7} scale={30} blur={2.5} color="#000" /><gridHelper args={[40, 40, '#1f2c46', '#141d30']} /></group></Stage>
-      case 'ktu-cad-to-bim': return <Stage cam={[-12.5, 6.5, 12.5]} target={[0, 0.2, 0]}><group position={[0, -3.4, 0]}><Model spin={false} layers={['arch', 'struct']} /><ContactShadows opacity={0.7} scale={30} blur={2.5} color="#000" /><gridHelper args={[40, 40, '#1f2c46', '#141d30']} /></group></Stage>
+      case 'ktu-digital-twin': return <Stage cam={[12.5, 6.5, 12.5]} target={[0, 0.2, 0]}><group position={[0, -3.4, 0]}><Model spin={false} pins={{ 'CH-KTU-01': '#e5484d', 'AHU-KTU-01': '#1f9d6b', 'FCU-LAB1': '#e08a00', 'FCU-LAB2': '#1f9d6b', 'FCU-ADM': '#1f9d6b' }} /><ContactShadows opacity={0.35} scale={30} blur={2.5} color="#10213f" /><gridHelper args={[40, 40, '#c3ccd8', '#dde2e9']} /></group></Stage>
+      case 'ktu-cad-to-bim': return <Stage cam={[-12.5, 6.5, 12.5]} target={[0, 0.2, 0]}><group position={[0, -3.4, 0]}><Model spin={false} layers={['arch', 'struct']} /><ContactShadows opacity={0.35} scale={30} blur={2.5} color="#10213f" /><gridHelper args={[40, 40, '#c3ccd8', '#dde2e9']} /></group></Stage>
       case 'hanger-placer': return <Stage cam={[9, 3.4, 11]} fov={40} target={[0.5, 1, 0.2]}><Hangers /></Stage>
       case 'sleeve-opening': return <Stage cam={[11, 3.2, 6.5]} fov={40} target={[-0.5, 0.4, 0.6]}><Walls /></Stage>
       case 'airflow-arrows': return <Stage cam={[3, 16, 11]} fov={40} target={[0, 0, 0]}><Airflow /></Stage>
@@ -287,5 +287,5 @@ export default function Covers() {
       default: return null
     }
   })()
-  return <div style={{ position: 'fixed', inset: 0, background: '#070b15' }}>{body}</div>
+  return <div style={{ position: 'fixed', inset: 0, background: '#f2f4f7' }}>{body}</div>
 }
