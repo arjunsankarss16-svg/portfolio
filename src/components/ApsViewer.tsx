@@ -20,11 +20,13 @@ function loadViewer() {
   return loader
 }
 
-function loadLayer(A: any, viewer: any, urn: string, first: boolean): Promise<any> {
+// Federates the models the same way the KTU dashboard does: every model uses the
+// first model's globalOffset (keepCurrentModels), so arch, structure and MEP line up.
+function loadLayer(A: any, viewer: any, urn: string, offset: any): Promise<any> {
   return new Promise((resolve, reject) => {
     A.Viewing.Document.load(`urn:${urn}`, (doc: any) => {
       const node = doc.getRoot().getDefaultGeometry()
-      viewer.loadDocumentNode(doc, node, first ? {} : { keepCurrentModels: true, applyRefPoint: true }).then(resolve, reject)
+      viewer.loadDocumentNode(doc, node, { keepCurrentModels: true, globalOffset: offset }).then(resolve, reject)
     }, reject)
   })
 }
@@ -64,11 +66,12 @@ export default function ApsViewer({ layers, visible, colors, onSelect, onFail }:
         v.setQualityLevel(false, true)
         v.addEventListener(A.Viewing.SELECTION_CHANGED_EVENT, (e: any) => onSelect?.(e.dbIdArray?.[0] ?? null))
         try {
-          let first = true
+          let offset: any = undefined
           for (const l of layers) {
             if (dead) return
-            loaded.current[l.id] = await loadLayer(A, v, l.urn, first)
-            first = false
+            const m = await loadLayer(A, v, l.urn, offset)
+            loaded.current[l.id] = m
+            if (!offset) { const d = m.getData(); offset = d.globalOffset || d.metadata?.globalOffset }
           }
           v.fitToView(); setState('')
         } catch {

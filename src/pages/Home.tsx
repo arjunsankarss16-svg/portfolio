@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useState } from 'react'
-import HeroPortrait from '../components/HeroPortrait'
+import HeroConsole from '../components/HeroConsole'
 import ModelViewer from '../components/ModelViewer'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
@@ -29,7 +29,7 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="hero-grid" aria-hidden="true" />
-        <HeroPortrait />
+        <HeroConsole />
         <div className="hero-veil" aria-hidden="true" />
         <motion.div className="hero-copy" style={{ opacity: fade, y: sink }}>
           <motion.p className="eyebrow" {...up(0.6)}><span className="dot live" />{profile.focus}</motion.p>
