@@ -50,7 +50,7 @@ export function place(r: Run, endOffset: number, override: number | null, type: 
   return out
 }
 
-const INK = '#1b1b1b', BLUE = '#2f4bff', ORANGE = '#ff6a00'
+const INK = '#5d7096', BLUE = '#5fe3c8', ORANGE = '#ff8a3d'
 
 function Segment({ a, b, r, color }: { a: V3; b: V3; r: Run; color: string }) {
   const axis = a[0] !== b[0] ? 0 : 2
@@ -73,7 +73,7 @@ function Segment({ a, b, r, color }: { a: V3; b: V3; r: Run; color: string }) {
 }
 
 function RunMesh({ r, selected, hover, onPick, onHover }: { r: Run; selected: boolean; hover: boolean; onPick: () => void; onHover: (h: boolean) => void }) {
-  const color = selected ? BLUE : hover ? '#9fb0ff' : r.kind === 'duct' ? '#e9e8e3' : r.kind === 'tray' ? '#cfcdc6' : '#bfc4cc'
+  const color = selected ? BLUE : hover ? '#8ff0dc' : r.kind === 'duct' ? '#2a3954' : r.kind === 'tray' ? '#24314a' : '#33425f'
   return (
     <group onClick={e => { e.stopPropagation(); onPick() }}
       onPointerOver={e => { e.stopPropagation(); onHover(true); document.body.style.cursor = 'pointer' }}
@@ -151,13 +151,13 @@ export default function HangerDemo() {
           <group position={[0, -2.6, -1.5]}>
             <mesh position={[-1, CEIL + 0.1, 1.75]}>
               <boxGeometry args={[16.5, 0.2, 9.5]} />
-              <meshStandardMaterial color="#fff" transparent opacity={0.18} />
-              <Edges color="#9a9a9a" />
+              <meshStandardMaterial color="#3aa8ff" transparent opacity={0.05} />
+              <Edges color="#33415c" />
             </mesh>
             {[-2.75, 6.25].map(z => (
-              <mesh key={z} position={[-1, CEIL - 0.25, z]}><boxGeometry args={[16.5, 0.3, 0.3]} /><meshStandardMaterial color="#f4f3ef" /><Edges color="#9a9a9a" /></mesh>
+              <mesh key={z} position={[-1, CEIL - 0.25, z]}><boxGeometry args={[16.5, 0.3, 0.3]} /><meshStandardMaterial color="#18223a" /><Edges color="#33415c" /></mesh>
             ))}
-            <gridHelper args={[18, 18, '#d6d3ca', '#e4e2dc']} position={[-1, 0, 1.75]} />
+            <gridHelper args={[18, 18, '#1f2c46', '#141d30']} position={[-1, 0, 1.75]} />
             {runs.map(r => <RunMesh key={r.id} r={r} selected={sel.includes(r.id)} hover={hover === r.id} onPick={() => toggle(r.id)} onHover={h => setHover(h ? r.id : null)} />)}
             {placed?.list.map((h, i) => <HangerMesh key={`${placed.born}-${i}`} h={h} delay={i * 0.05} born={placed.born} />)}
           </group>

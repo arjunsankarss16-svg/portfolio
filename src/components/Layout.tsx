@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import Magnetic from './Magnetic'
 import Clock from './Clock'
-import { profile } from '../data/content'
+import { companies, profile } from '../data/content'
 
 const links: [string, string][] = [['/work', 'Work'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
 const names: Record<string, string> = { '/': 'Home', '/work': 'Work', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact' }
@@ -39,7 +39,7 @@ export default function Layout() {
         )}
       </AnimatePresence>
       <header className={`nav ${dark ? 'on-hero' : ''}`}>
-        <Link to="/" className="brand"><b>Arjun Sankar SS</b><span>Digital twin engineer</span></Link>
+        <Link to="/" className="brand"><b>Arjun Sankar SS</b><span>{profile.role}</span></Link>
         <nav className={open ? 'open' : ''}>
           {links.map(([to, l]) => <Magnetic key={to} strength={0.25}><NavLink to={to}>{l}</NavLink></Magnetic>)}
         </nav>
@@ -50,7 +50,7 @@ export default function Layout() {
         <div className="foot-in">
           <div className="foot-head">
             <img src={`${import.meta.env.BASE_URL}img/arjun-portrait.webp`} alt="" width="72" height="72" />
-            <h2>Have a building<br /><em>worth twinning?</em></h2>
+            <h2>Have a workflow<br /><em>worth automating?</em></h2>
           </div>
           <div className="foot-mid">
             <span className="rule" />
@@ -61,9 +61,9 @@ export default function Layout() {
             <a className="pill" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
           </div>
           <div className="foot-row">
-            <div><small>Based in</small>Kerala, India</div>
+            <div><small>Based in</small>Thiruvananthapuram, India</div>
             <div><small>Local time</small><Clock /></div>
-            <div><small>Currently</small>BIMLABS Global</div>
+            <div><small>Currently</small>{companies.map((c, i) => <span key={c.name}>{i > 0 && ' · '}<a href={c.url} target="_blank" rel="noopener" className="ul">{c.name}</a></span>)}</div>
             <div className="right">© 2026 {profile.name}</div>
           </div>
         </div>

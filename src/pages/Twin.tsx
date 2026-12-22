@@ -23,7 +23,7 @@ export default function Twin() {
   return (
     <section className="page">
       <div className="wrap">
-        <p className="label">Live demo · KTU Research Centre</p>
+        <p className="label">Digital twin · KTU Research Centre</p>
         <h1 className="title">A building you can ask<br /><em>how it’s doing</em></h1>
       </div>
       <div className="wrap-wide twin">

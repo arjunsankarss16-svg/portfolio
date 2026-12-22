@@ -4,14 +4,14 @@ import { useMemo, useRef } from 'react'
 import type { Group, Mesh } from 'three'
 
 // A white architectural study model, shown until the real APS models are available.
-const INK = '#1b1b1b', BLUE = '#2f4bff'
+const INK = '#5d7096', BLUE = '#5fe3c8'
 export const pinSpots: Record<string, [number, number, number]> = {
   'CH-KTU-01': [-3, 0.6, 1.2], 'AHU-KTU-01': [2.6, 7.4, -0.6],
   'FCU-LAB1': [-2.2, 2.4, 0.6], 'FCU-LAB2': [2, 2.4, 0.6], 'FCU-ADM': [0, 4.15, 0.6]
 }
 
 type B = { p: [number, number, number]; s: [number, number, number]; c?: string; o?: number; e?: string }
-function Box({ p, s, c = '#ffffff', o = 1, e = INK }: B) {
+function Box({ p, s, c = '#0f1a2e', o = 1, e = INK }: B) {
   return (
     <mesh position={p} castShadow>
       <boxGeometry args={s} />
@@ -35,7 +35,7 @@ function Pin({ id, pos, color, active, onPick }: { id: string; pos: [number, num
 
 export type FallbackProps = { layers?: string[]; demo?: 'hanger'; pins?: Record<string, string>; active?: string | null; onPick?: (id: string) => void; spin?: boolean }
 
-function Model({ layers = ['arch', 'struct', 'mep'], demo, pins, active, onPick, spin = true }: FallbackProps) {
+export function Model({ layers = ['arch', 'struct', 'mep'], demo, pins, active, onPick, spin = true }: FallbackProps) {
   const floors = 4, h = 1.75, w = 8, d = 4.5
   const on = (l: string) => layers.includes(l)
   const cols = useMemo(() => {
@@ -51,19 +51,19 @@ function Model({ layers = ['arch', 'struct', 'mep'], demo, pins, active, onPick,
       {on('struct') && Array.from({ length: floors }, (_, i) => cols.map(([x, z], j) => <Box key={`c${i}-${j}`} p={[x, i * h + h / 2, z]} s={[0.18, h, 0.18]} />))}
       {on('arch') && Array.from({ length: floors }, (_, i) => (
         <group key={'a' + i}>
-          <Box p={[0, i * h + h / 2, d / 2 + 0.02]} s={[w, h - 0.2, 0.04]} c="#dfe6f2" o={0.35} e="#8c97a8" />
+          <Box p={[0, i * h + h / 2, d / 2 + 0.02]} s={[w, h - 0.2, 0.04]} c="#3aa8ff" o={0.1} e="#3aa8ff" />
           <Box p={[-w / 2 - 0.02, i * h + h / 2, 0]} s={[0.12, h - 0.16, d]} />
           <Box p={[0, i * h + h / 2, -d / 2 - 0.02]} s={[w, h - 0.16, 0.12]} />
           {[-2.2, 0, 2.2].map(x => <Box key={x} p={[x, i * h + h / 2, d / 2 + 0.25]} s={[0.06, h - 0.2, 0.5]} />)}
         </group>
       ))}
-      {on('arch') && <Box p={[0, floors * h + 0.35, 0]} s={[w + 0.4, 0.55, d + 0.4]} c="#f7f7f5" o={0.3} e="#9a9a9a" />}
+      {on('arch') && <Box p={[0, floors * h + 0.35, 0]} s={[w + 0.4, 0.55, d + 0.4]} c="#1a2740" o={0.5} e="#5d7096" />}
       {on('mep') && (
         <group>
-          <Box p={[2.6, floors * h + 0.6, -0.6]} s={[1.6, 0.9, 1.2]} c={BLUE} o={0.85} e="#1a2a99" />
-          <Box p={[-3, 0.5, 1.2]} s={[1.2, 0.85, 0.9]} c={BLUE} o={0.85} e="#1a2a99" />
-          <Box p={[3.3, floors * h / 2, -1.6]} s={[0.35, floors * h, 0.35]} c={BLUE} o={0.85} e="#1a2a99" />
-          {Array.from({ length: floors }, (_, i) => <Box key={'d' + i} p={[0, (i + 1) * h - 0.4, -1.6]} s={[6.8, 0.28, 0.42]} c={BLUE} o={0.85} e="#1a2a99" />)}
+          <Box p={[2.6, floors * h + 0.6, -0.6]} s={[1.6, 0.9, 1.2]} c={BLUE} o={0.55} e="#5fe3c8" />
+          <Box p={[-3, 0.5, 1.2]} s={[1.2, 0.85, 0.9]} c={BLUE} o={0.55} e="#5fe3c8" />
+          <Box p={[3.3, floors * h / 2, -1.6]} s={[0.35, floors * h, 0.35]} c={BLUE} o={0.55} e="#5fe3c8" />
+          {Array.from({ length: floors }, (_, i) => <Box key={'d' + i} p={[0, (i + 1) * h - 0.4, -1.6]} s={[6.8, 0.28, 0.42]} c={BLUE} o={0.55} e="#5fe3c8" />)}
         </group>
       )}
       {demo === 'hanger' && Array.from({ length: floors }, (_, i) =>
@@ -82,11 +82,11 @@ function Model({ layers = ['arch', 'struct', 'mep'], demo, pins, active, onPick,
 export default function FallbackTwin(props: FallbackProps) {
   return (
     <Canvas shadows camera={{ position: [13, 9, 14], fov: 36 }} dpr={[1, 2]} onPointerMissed={() => props.onPick?.('')}>
-      <ambientLight intensity={1.1} />
+      <ambientLight intensity={0.6} />
       <directionalLight position={[8, 14, 6]} intensity={1.6} castShadow />
       <group position={[0, -3.4, 0]}>
         <Model {...props} />
-        <ContactShadows position={[0, -0.1, 0]} opacity={0.35} scale={22} blur={2.4} far={8} />
+        <ContactShadows position={[0, -0.1, 0]} opacity={0.6} color="#000" scale={22} blur={2.4} far={8} />
       </group>
       <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={0.5} maxPolarAngle={Math.PI / 2.1} />
     </Canvas>

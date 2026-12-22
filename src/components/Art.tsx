@@ -1,6 +1,6 @@
-// Line drawings used as project thumbnails, in the site's ink-and-blue style.
-const S = { fill: 'none', stroke: '#1b1b1b', strokeWidth: 2 } as const
-const B = { fill: 'none', stroke: '#2f4bff', strokeWidth: 3 } as const
+// Line drawings used as project thumbnails, in the site's dark style.
+const S = { fill: 'none', stroke: '#9fb0c8', strokeWidth: 2 } as const
+const B = { fill: 'none', stroke: '#5fe3c8', strokeWidth: 3 } as const
 
 export default function Art({ slug }: { slug: string }) {
   const body = (() => {
@@ -12,14 +12,14 @@ export default function Art({ slug }: { slug: string }) {
         <path d="M30 240H450" {...S} />
       </>
       case 'hanger-placer': return <>
-        <path d="M20 60H460" stroke="#1b1b1b" strokeWidth="8" />
+        <path d="M20 60H460" stroke="#9fb0c8" strokeWidth="8" />
         <rect x="40" y="150" width="400" height="46" rx="23" {...B} />
         {[90, 180, 270, 360].map(x => <g key={x}><path d={`M${x} 64V214M${x - 26} 214H${x + 26}`} stroke="#ff6a00" strokeWidth="4" fill="none" /></g>)}
       </>
       case 'sleeve-opening': return <>
-        <rect x="200" y="30" width="80" height="220" {...S} fill="#ecebe6" />
-        <path d="M20 110H460" stroke="#2f4bff" strokeWidth="14" strokeLinecap="round" />
-        <path d="M20 180H460" stroke="#2f4bff" strokeWidth="8" strokeLinecap="round" />
+        <rect x="200" y="30" width="80" height="220" {...S} fill="#16213a" />
+        <path d="M20 110H460" stroke="#5fe3c8" strokeWidth="14" strokeLinecap="round" />
+        <path d="M20 180H460" stroke="#5fe3c8" strokeWidth="8" strokeLinecap="round" />
         <rect x="192" y="92" width="96" height="36" stroke="#ff6a00" strokeWidth="3" strokeDasharray="6 5" fill="none" />
         <rect x="192" y="166" width="96" height="28" stroke="#ff6a00" strokeWidth="3" strokeDasharray="6 5" fill="none" />
       </>
@@ -36,14 +36,14 @@ export default function Art({ slug }: { slug: string }) {
         <path d="M290 100l80-40 80 40-80 40z M290 100v90l80 40v-90 M450 100v90l-80 40" {...B} />
       </>
       case 'kiifb-road-corridor': return <>
-        <path d="M40 240C140 200 180 120 260 100S420 60 460 30" {...S} strokeWidth="44" stroke="#ecebe6" />
+        <path d="M40 240C140 200 180 120 260 100S420 60 460 30" {...S} strokeWidth="44" stroke="#16213a" />
         <path d="M40 240C140 200 180 120 260 100S420 60 460 30" {...S} />
-        <path d="M40 240C140 200 180 120 260 100S420 60 460 30" stroke="#2f4bff" strokeWidth="2" strokeDasharray="12 10" fill="none" />
+        <path d="M40 240C140 200 180 120 260 100S420 60 460 30" stroke="#5fe3c8" strokeWidth="2" strokeDasharray="12 10" fill="none" />
       </>
       default: return <>
         <path d="M30 110H450" {...S} />
         {[60, 140, 220, 300, 380].map((x, i) => <circle key={x} cx={x + 20} cy={170 + (i % 2) * 30} r={10 + i * 3} {...S} />)}
-        <path d="M30 140H450" stroke="#2f4bff" strokeWidth="4" strokeDasharray="14 8" />
+        <path d="M30 140H450" stroke="#5fe3c8" strokeWidth="4" strokeDasharray="14 8" />
       </>
     }
   })()

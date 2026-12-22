@@ -6,9 +6,9 @@ import { projects } from '../data/content'
 
 const filters: [string, (k: string) => boolean][] = [
   ['All', () => true],
-  ['Revit add-ins', k => k.includes('add-in')],
-  ['Digital twin', k => k.includes('APS') || k.includes('BIM modelling')],
-  ['Infrastructure', k => k.includes('Infrastructure') || k.includes('PLAXIS')]
+  ['BIM automation', k => k.includes('add-in')],
+  ['Digital twins', k => k.includes('APS') || k.includes('BIM modelling')],
+  ['Infrastructure', k => k.includes('Infrastructure')]
 ]
 
 export default function Work() {
@@ -17,7 +17,8 @@ export default function Work() {
   const list = projects.filter(p => filters[f][1](p.kind))
   return (
     <section className="wrap page">
-      <h1 className="title">Tools, twins and<br /><em>the engineering</em> behind them</h1>
+      <p className="label">Work</p>
+      <h1 className="title">Automation, twins and<br /><em>the engineering</em> behind them</h1>
       <div className="toolbar">
         <div className="chips">
           {filters.map(([l], i) => <button key={l} className={f === i ? 'on' : ''} onClick={() => setF(i)}>{l}{f === i && <sup>{list.length}</sup>}</button>)}

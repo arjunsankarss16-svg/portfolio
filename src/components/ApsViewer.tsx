@@ -54,12 +54,12 @@ export default function ApsViewer({ layers, visible, colors, onSelect, onFail }:
           fetch(`${API}/api/token`).then(r => r.json()).then(j => cb(j.access_token, j.expires_in)).catch(onFail)
       }, async () => {
         if (dead || !box.current) return
-        const v = new A.Viewing.GuiViewer3D(box.current, { theme: 'light-theme' })
+        const v = new A.Viewing.GuiViewer3D(box.current, { theme: 'dark-theme' })
         v.start(); viewer.current = v
-        v.setTheme('light-theme')
+        v.setTheme('dark-theme')
         v.setLightPreset(0)
         v.setEnvMapBackground(false)
-        v.setBackgroundColor(242, 241, 236, 232, 230, 223)
+        v.setBackgroundColor(19, 32, 58, 7, 11, 21)
         v.setGhosting(true)
         v.setQualityLevel(false, true)
         v.addEventListener(A.Viewing.SELECTION_CHANGED_EVENT, (e: any) => onSelect?.(e.dbIdArray?.[0] ?? null))

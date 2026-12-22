@@ -1,37 +1,47 @@
 import Reveal from '../components/Reveal'
 import TalkGallery from '../components/TalkGallery'
-import { learning, skills, timeline } from '../data/content'
+import { companies, learning, skills, timeline } from '../data/content'
+
+const base = import.meta.env.BASE_URL
 
 export default function About() {
   return (
     <section className="page">
       <div className="wrap">
-        <h1 className="title">Civil engineer who<br /><em>learned to code</em></h1>
+        <p className="label">About</p>
+        <h1 className="title">Engineering background.<br /><em>Software mindset.</em></h1>
       </div>
       <div className="wrap about">
-        <Reveal className="about-photo"><img src={`${import.meta.env.BASE_URL}img/arjun-portrait.webp`} alt="Arjun Sankar SS" width="1000" height="1333" loading="lazy" /></Reveal>
+        <Reveal className="about-photo"><img src={`${base}img/arjun-portrait.webp`} alt="Arjun Sankar SS" width="1000" height="1333" loading="lazy" /></Reveal>
         <div className="about-text">
-          <p className="lead-s">I started with roads, soil and concrete. Somewhere between corridor models in Civil 3D and my M.Tech thesis, I noticed the most useful thing on a project was the model, and that almost nobody used it after handover.</p>
-          <p>So I learned the Revit API, Autodesk Platform Services and enough machine learning to keep models working: tools that remove repetitive modelling, and twins that tell facility teams what needs attention before it fails.</p>
-          <p>I work at BIMLABS Global in Thiruvananthapuram, building Revit add-ins for MEP engineering clients, contributing to digital twin platforms and training students and professionals. In a few years I want to run my own practice doing exactly this.</p>
+          <p className="lead-s">I’m a BIM developer working where building information modelling, software and AI meet.</p>
+          <p>My background is civil and infrastructure engineering, with an M.Tech in Infrastructure Engineering and Management. That shapes how I build: a tool is only useful if it fits the way engineers and project teams already work.</p>
+          <p>At <a className="ul" href={companies[0].url} target="_blank" rel="noopener">BIM Studio</a> I develop Revit add-ins, Dynamo workflows and AI-assisted automation for engineering clients. At its sister company <a className="ul" href={companies[1].url} target="_blank" rel="noopener">BIMLABS Global</a> I lead digital twin development and train students and professionals in BIM automation.</p>
+          <p>The long-term goal is a practice dedicated to BIM automation and digital twins for the built environment.</p>
         </div>
       </div>
       <div className="wrap section">
-        <p className="label">Path</p>
-        <ul className="rows">{timeline.map(t => <li key={t.what}><span>{t.when}</span><b>{t.what}</b><small>{t.where}</small></li>)}</ul>
+        <p className="label">Experience and education</p>
+        <ul className="rows">{timeline.map(t => (
+          <li key={t.what}>
+            <span>{t.when}</span>
+            <b>{t.what}{t.now && <i className="now">Current</i>}</b>
+            <small>{t.url ? <a className="ul" href={t.url} target="_blank" rel="noopener">{t.where} ↗</a> : t.where}</small>
+          </li>
+        ))}</ul>
       </div>
       <div className="wrap section" id="speaking">
         <p className="label">Speaking and training</p>
         <TalkGallery />
       </div>
       <div className="wrap section">
-        <p className="label">Toolkit</p>
+        <p className="label">Capabilities</p>
         <div className="skills">
           {skills.map(s => <div key={s.h}><h3>{s.h}</h3><ul>{s.items.map(i => <li key={i}>{i}</li>)}</ul></div>)}
         </div>
       </div>
       <div className="wrap section">
-        <p className="label">Learning and memberships</p>
+        <p className="label">Certifications and memberships</p>
         <ul className="rows single">{learning.map(l => <li key={l}><b>{l}</b></li>)}</ul>
       </div>
     </section>

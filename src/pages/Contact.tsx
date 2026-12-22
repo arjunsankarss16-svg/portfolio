@@ -3,7 +3,7 @@ import Magnetic from '../components/Magnetic'
 import Clock from '../components/Clock'
 import { profile } from '../data/content'
 
-const reasons = ['Revit automation', 'Digital twin project', 'Training or talk', 'Job opportunity', 'Something else']
+const reasons = ['BIM automation', 'Digital twin', 'AI for AEC', 'Training or speaking', 'Something else']
 
 export default function Contact() {
   const [reason, setReason] = useState(reasons[0])
@@ -15,7 +15,8 @@ export default function Contact() {
   return (
     <section className="page">
       <div className="wrap">
-        <h1 className="title">Let’s start<br /><em>a project</em> together</h1>
+        <p className="label">Contact</p>
+        <h1 className="title">Let’s talk about<br /><em>your project</em></h1>
       </div>
       <div className="wrap contact">
         <form className="form" onSubmit={e => { e.preventDefault(); window.location.href = href }}>

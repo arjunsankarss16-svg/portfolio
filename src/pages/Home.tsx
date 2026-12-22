@@ -1,99 +1,154 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import ModelViewer from '../components/ModelViewer'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
-import WorkList from '../components/WorkList'
-import { useSensors, healthColor } from '../components/useSensors'
-import { employers, profile, projects, stats } from '../data/content'
+import Carousel from '../components/Carousel'
+import Toolkit from '../components/Toolkit'
 import Stage from '../components/Stage'
+import { useSensors, healthColor } from '../components/useSensors'
+import { companies, profile, projects, services } from '../data/content'
 
+const HeroScene = lazy(() => import('../components/HeroScene'))
 const ease = [0.16, 1, 0.3, 1] as const
+const base = import.meta.env.BASE_URL
 
 export default function Home() {
   const still = useReducedMotion()
   const { scrollY } = useScroll()
-  const lift = useTransform(scrollY, [0, 800], [0, still ? 0 : -120])
-  const drift = useTransform(scrollY, [0, 800], [0, still ? 0 : 60])
+  const fade = useTransform(scrollY, [0, 600], [1, still ? 1 : 0])
+  const sink = useTransform(scrollY, [0, 600], [0, still ? 0 : 120])
   const { data } = useSensors()
   const [active, setActive] = useState<string | null>(null)
   const pins = Object.fromEntries(data.map(r => [r.id, healthColor(r.health)]))
   const sel = data.find(r => r.id === active)
+  const up = (d: number) => (still ? {} : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: 1, ease } })
 
   return (
     <>
       <section className="hero">
-        <div className="hero-grid" aria-hidden="true" />
-        <motion.div className="hero-top" initial={still ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8, ease }}>
-          <p><span className="arrow">↘</span>Digital twin engineer<br />and Revit developer</p>
-          <div className="right"><p>Revit API · Autodesk Platform Services<br />Predictive maintenance</p><div className="hero-badge"><span className="dot live" />Open to projects · Kerala, India</div></div>
+        <div className="hero-scene" aria-hidden="true"><Suspense fallback={null}><HeroScene pins={pins} /></Suspense></div>
+        <div className="hero-veil" aria-hidden="true" />
+        <motion.div className="hero-copy" style={{ opacity: fade, y: sink }}>
+          <motion.p className="eyebrow" {...up(0.6)}><span className="dot live" />{profile.role} · {profile.focus}</motion.p>
+          <h1 className="hero-name">
+            {['Arjun', 'Sankar SS'].map((w, i) => (
+              <span key={w} className="mask"><motion.span initial={still ? false : { y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.7 + i * 0.12, duration: 1.1, ease }}>{i === 1 ? <em>{w}</em> : w}</motion.span></span>
+            ))}
+          </h1>
+          <motion.p className="hero-lead" {...up(1.1)}>{profile.intro}</motion.p>
+          <motion.div className="hero-cta" {...up(1.25)}>
+            <Link to="/work" className="btn pri">View selected work</Link>
+            <Link to="/contact" className="btn">Start a conversation</Link>
+          </motion.div>
         </motion.div>
-        <motion.h1 style={{ y: drift }} className="hero-name">
-          {['Arjun', 'Sankar SS'].map((w, i) => (
-            <span key={w} className="mask"><motion.span initial={still ? false : { y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.75 + i * 0.1, duration: 1.1, ease }}>{i === 1 ? <em>{w}</em> : w}</motion.span></span>
-          ))}
-        </motion.h1>
-        <motion.img style={{ y: lift }} className="hero-photo" src={`${import.meta.env.BASE_URL}img/arjun-cutout.webp`} alt="Arjun Sankar SS" width="966" height="1021"
-          initial={still ? false : { opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.5, duration: 1.4, ease }} />
+        <motion.div className="hero-foot" {...up(1.4)}>
+          <div className="hero-co">
+            <small>Currently with</small>
+            {companies.map(c => <a key={c.name} href={c.url} target="_blank" rel="noopener">{c.name} <span>↗</span></a>)}
+          </div>
+          <div className="hero-note"><small>Live in the scene</small>KTU Research Centre twin · 5 sensors</div>
+          <span className="scroll-cue" aria-hidden="true">Scroll</span>
+        </motion.div>
       </section>
 
       <section className="intro wrap">
         <Reveal className="intro-big">
-          <p>I help engineering teams get more out of their building models. I write Revit tools that remove hours of repetitive work, and I build digital twins that tell facility teams what needs attention <em>before</em> it fails.</p>
+          <p>Engineering teams spend thousands of hours on work a model could do for them. I build the tools that take that time back, and the platforms that keep building data <em>useful long after handover.</em></p>
         </Reveal>
-        <Reveal className="intro-side" delay={0.1}>
-          <p>Civil engineer with an M.Tech in Infrastructure Engineering and Management. Today at {profile.company}, building toward a practice of my own.</p>
-          <Magnetic><Link to="/about" className="orb dark">About me</Link></Magnetic>
+        <Reveal className="intro-card" delay={0.1}>
+          <img src={`${base}img/arjun-portrait.webp`} alt="Arjun Sankar SS" width="1000" height="1333" loading="lazy" />
+          <div>
+            <b>{profile.name}</b>
+            <span>{profile.role} at BIM Studio and BIMLABS Global</span>
+            <Link to="/about" className="link">About me →</Link>
+          </div>
         </Reveal>
+      </section>
+
+      <section className="wrap section services">
+        <Reveal><p className="label">What I do</p></Reveal>
+        <div className="svc-grid">
+          {services.map((s, i) => (
+            <Reveal key={s.h} delay={i * 0.06} className="svc">
+              <span className="svc-n">{s.n}</span>
+              <h3>{s.h}</h3>
+              <p>{s.d}</p>
+              <ul>{s.tags.map(t => <li key={t}>{t}</li>)}</ul>
+            </Reveal>
+          ))}
+        </div>
       </section>
 
       <section className="feature wrap">
         <Reveal className="feature-head">
-          <p className="label">Featured · M.Tech thesis</p>
+          <p className="label">Featured · Digital twin</p>
           <h2>The KTU Research Centre, <em>as a working twin</em></h2>
         </Reveal>
         <div className="feature-view">
           <ModelViewer model="ktu" pins={pins} active={active} onPick={id => setActive(id || null)} />
           <div className="readout">
             {sel ? <><b>{sel.id}</b><span>{sel.name} · {sel.zone}</span><span>{sel.supply}°C · {sel.airflow} cfm</span><strong style={{ color: healthColor(sel.health) }}>{sel.health} health · {sel.status}</strong></>
-              : <><b>Five live sensors</b><span>Tap a coloured point on the model</span></>}
+              : <><b>Five live sensors</b><span>Select a point on the model</span></>}
           </div>
         </div>
         <div className="feature-facts">
-          <Reveal><b>3 Revit models</b><span>Architecture, structure and MEP, streamed together through Autodesk Platform Services</span></Reveal>
-          <Reveal delay={0.08}><b>2 ML models</b><span>Isolation Forest flags anomalies, XGBoost scores fault severity</span></Reveal>
+          <Reveal><b>Federated models</b><span>Architecture, structure and MEP streamed together through Autodesk Platform Services</span></Reveal>
+          <Reveal delay={0.08}><b>Predictive</b><span>Isolation Forest flags anomalies; XGBoost scores fault severity</span></Reveal>
           <Reveal delay={0.16}><b>COBie out</b><span>Asset data exported in the format facility teams already use</span></Reveal>
         </div>
         <div className="center"><Magnetic><Link to="/twin" className="btn">Open the live twin</Link></Magnetic></div>
       </section>
 
-      <section className="wrap section">
-        <Reveal><p className="label">Recent work</p></Reveal>
-        <WorkList items={projects.slice(0, 5)} />
-        <div className="center"><Magnetic><Link to="/work" className="btn">All work <sup>{projects.length}</sup></Link></Magnetic></div>
+      <section className="section selected">
+        <div className="wrap sel-head">
+          <Reveal><p className="label">Selected work</p></Reveal>
+          <Reveal><h2>Tools in <em>production,</em> not prototypes</h2></Reveal>
+        </div>
+        <Carousel items={projects} />
+        <div className="center"><Magnetic><Link to="/work" className="btn">All projects <sup>{projects.length}</sup></Link></Magnetic></div>
+      </section>
+
+      <section className="wrap section toolkit">
+        <div className="tk-copy">
+          <Reveal><p className="label">Toolkit</p></Reveal>
+          <Reveal><h2>The stack behind <em>the work</em></h2></Reveal>
+          <Reveal><p>Autodesk’s platform for modelling and data, .NET for desktop automation, Python for machine learning, and React with Node.js for the web.</p></Reveal>
+        </div>
+        <Toolkit />
+      </section>
+
+      <section className="wrap section experience">
+        <Reveal><p className="label">Experience</p></Reveal>
+        <div className="co-grid">
+          {companies.map((c, i) => (
+            <Reveal key={c.name} delay={i * 0.08}>
+              <a className="co" href={c.url} target="_blank" rel="noopener">
+                <div className="co-logo"><img src={base + c.logo} alt={c.name} loading="lazy" /></div>
+                <div className="co-body">
+                  <small>{c.since} – present</small>
+                  <h3>{c.role}</h3>
+                  <p>{c.body}</p>
+                  <span className="co-link">{c.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗</span>
+                </div>
+              </a>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal><p className="co-note">BIM Studio and BIMLABS Global are sister companies under common ownership: BIM Studio delivers automation and AI for engineering clients, and BIMLABS Global leads training and digital twin work.</p></Reveal>
       </section>
 
       <section className="section onstage">
-        <div className="wrap"><Reveal><p className="label">On stage</p></Reveal></div>
+        <div className="wrap"><Reveal><p className="label">Speaking and training</p></Reveal></div>
         <div className="wrap onstage-head">
-          <Reveal><h2>I teach what <em>I build.</em></h2></Reveal>
-          <Reveal><p>Sessions on BIM, automation and AI for engineering students at NIT Calicut, NIT Warangal and colleges across Kerala.</p></Reveal>
+          <Reveal><h2>Training the next <em>BIM professionals</em></h2></Reveal>
+          <Reveal><p>Guest sessions and workshops on BIM, automation and AI at NIT Calicut and engineering colleges across Kerala.</p></Reveal>
         </div>
         <Stage />
-        <div className="center"><Magnetic><Link to="/about" className="btn">All talks</Link></Magnetic></div>
+        <div className="center"><Magnetic><Link to="/about" className="btn">All sessions</Link></Magnetic></div>
       </section>
 
-      <section className="wrap employers">
-        <p className="label">Currently with</p>
-        <div className="logos">
-          {employers.map(e => <div key={e.name}><img src={import.meta.env.BASE_URL + e.logo} alt={e.name} loading="lazy" /><span>{e.role}</span></div>)}
-        </div>
-      </section>
-
-      <section className="wrap stats">
-        {stats.map((s, i) => <Reveal key={s.l} delay={i * 0.06} className="stat"><b>{s.n}</b><span>{s.l}</span></Reveal>)}
-      </section>
     </>
   )
 }
