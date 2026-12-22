@@ -145,6 +145,93 @@ function Road() {
   )
 }
 
+function Sheet({ children, title }: { children: React.ReactNode; title: string }) {
+  return (
+    <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: 'radial-gradient(ellipse at 50% 30%,#13203a,#070b15 75%)', fontFamily: 'Inter Tight, system-ui, sans-serif' }}>
+      <div style={{ width: 1240, height: 700, borderRadius: 18, overflow: 'hidden', border: '1px solid rgba(255,255,255,.12)', background: '#0b1222', boxShadow: '0 60px 120px rgba(0,0,0,.6)', position: 'relative' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 18px', background: '#121b30', borderBottom: '1px solid rgba(255,255,255,.08)', color: '#e6ecf5', fontSize: 14 }}>
+          {['#ff5f57', '#febc2e', '#28c840'].map(c => <i key={c} style={{ width: 11, height: 11, borderRadius: 9, background: c }} />)}<b style={{ marginLeft: 10, fontWeight: 500 }}>{title}</b>
+        </div>
+        <svg viewBox="0 0 1240 652" width="1240" height="652" style={{ display: 'block' }}>
+          <defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="#16203a" /></pattern></defs>
+          <rect width="1240" height="652" fill="url(#g)" />
+          {children}
+        </svg>
+      </div>
+    </div>
+  )
+}
+
+const Plan = () => (
+  <g stroke="#5d7096" strokeWidth="2" fill="none">
+    <rect x="80" y="70" width="760" height="520" />
+    <path d="M80 300h320M400 70v230M560 300v290M560 420h280" />
+    <rect x="140" y="160" width="12" height="380" fill="#2f8cff" stroke="none" opacity=".9" />
+    <rect x="200" y="380" width="560" height="26" fill="#8d99ab" stroke="none" opacity=".7" />
+    <rect x="620" y="120" width="14" height="250" fill="#3ddc84" stroke="none" opacity=".9" />
+    {[[260, 250], [480, 180], [700, 500], [320, 500]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="22" />)}
+  </g>
+)
+
+function TagAlignArt() {
+  const targets = [[627, 150], [480, 180], [146, 230], [627, 300], [470, 392], [146, 470], [700, 520]]
+  return (
+    <Sheet title="Tag Align · align to reference">
+      <Plan />
+      <line x1="930" y1="110" x2="930" y2="600" stroke={ACC} strokeDasharray="6 6" />
+      {targets.map(([x, y], i) => {
+        const ty = 150 + i * 62
+        return <g key={i}>
+          <path d={`M${x} ${y}L880 ${ty}H930`} stroke="#9fb0c8" strokeWidth="1.5" fill="none" />
+          <circle cx={x} cy={y} r="4" fill={ACC} />
+          <rect x="930" y={ty - 20} width="190" height="40" rx="6" fill="#0f1a2e" stroke={ACC} />
+          <text x="946" y={ty + 6} fill="#e6ecf5" fontSize="16" fontFamily="Inter Tight">{['CND Ø50', 'FCU-02', 'CHW-S Ø100', 'CND Ø50', 'SA 600×400', 'CHW-S Ø100', 'FCU-03'][i]}</text>
+        </g>
+      })}
+    </Sheet>
+  )
+}
+
+function SmartAnnotateArt() {
+  const tags: [number, number, number, number, string][] = [[150, 230, 180, 200, 'CHW-S Ø100'], [150, 470, 190, 450, 'CHW-S Ø100'], [330, 393, 300, 350, 'SA 600×400'], [600, 393, 590, 350, 'SA 600×400'], [627, 160, 680, 140, 'CND Ø50'], [627, 330, 680, 320, 'CND Ø50'], [260, 250, 280, 210, 'FCU-01'], [480, 180, 500, 140, 'FCU-02'], [700, 500, 720, 470, 'FCU-03'], [320, 500, 330, 540, 'FCU-04']]
+  return (
+    <Sheet title="Smart Annotate · 10 placed, 0 clashes">
+      <Plan />
+      {tags.map(([x, y, tx, ty, t], i) => <g key={i}>
+        <path d={`M${x} ${y}L${tx} ${ty}`} stroke="#9fb0c8" strokeWidth="1.3" />
+        <rect x={tx} y={ty - 16} width={t.length * 8.6 + 16} height="28" rx="5" fill="#0f1a2e" stroke={ACC} />
+        <text x={tx + 8} y={ty + 3} fill="#e6ecf5" fontSize="14" fontFamily="Inter Tight">{t}</text>
+      </g>)}
+      <g transform="translate(900 120)" fontFamily="Inter Tight">
+        <rect width="280" height="230" rx="12" fill="#0f1729" stroke="rgba(255,255,255,.12)" />
+        <text x="20" y="36" fill="#7c879a" fontSize="13">Placement style</text>
+        {['Leader close to element', 'Aligned columns', 'No leader'].map((t, i) => <g key={t} transform={`translate(20 ${56 + i * 40})`}><rect width="240" height="32" rx="16" fill={i === 0 ? 'rgba(95,227,200,.12)' : 'none'} stroke={i === 0 ? ACC : 'rgba(255,255,255,.12)'} /><text x="16" y="21" fill="#e6ecf5" fontSize="14">{t}</text></g>)}
+        <rect x="20" y="182" width="240" height="32" rx="16" fill={ACC} /><text x="104" y="203" fill="#04110e" fontSize="14">Annotate view</text>
+      </g>
+    </Sheet>
+  )
+}
+
+function UnplacedArt() {
+  const rows: [string, string, string][] = [['Floor Plan', 'Level 01 - GA', 'A-101, A-102'], ['Floor Plan', 'Level 02 - Working', '—'], ['Section', 'Section 3', 'A-301'], ['Elevation', 'North (temp)', '—'], ['Legend', 'Fire rating legend', 'A-001, A-002, A-003'], ['Legend', 'Door types (old)', '—'], ['Schedule', 'Room finishes', 'A-601'], ['Drafting', 'Detail 12 draft', '—']]
+  return (
+    <Sheet title="Unplaced Views & Legends · read only">
+      <g fontFamily="Inter Tight" fontSize="17">
+        <g transform="translate(60 40)">
+          {['All', 'Plans', 'Sections', 'Legends', 'Schedules'].map((t, i) => <g key={t} transform={`translate(${i * 120} 0)`}><rect width="108" height="36" rx="18" fill={i === 0 ? ACC : 'none'} stroke={i === 0 ? ACC : 'rgba(255,255,255,.15)'} /><text x="54" y="24" textAnchor="middle" fill={i === 0 ? '#04110e' : '#e6ecf5'} fontSize="14">{t}</text></g>)}
+        </g>
+        <text x="60" y="122" fill="#7c879a" fontSize="13">TYPE</text><text x="300" y="122" fill="#7c879a" fontSize="13">VIEW</text><text x="760" y="122" fill="#7c879a" fontSize="13">ON SHEETS</text>
+        {rows.map(([t, v, sh], i) => <g key={i} transform={`translate(0 ${150 + i * 58})`}>
+          <rect x="40" y="-24" width="1160" height="52" rx="8" fill={sh === '—' ? 'rgba(255,159,67,.06)' : 'rgba(255,255,255,.02)'} />
+          <text x="60" y="8" fill="#9fb0c8">{t}</text><text x="300" y="8" fill="#e6ecf5">{v}</text>
+          <text x="760" y="8" fill={sh === '—' ? TRAY : ACC}>{sh === '—' ? 'Not placed' : sh}</text>
+          <text x="1120" y="8" fill="#7c879a" fontSize="14">Open ↗</text>
+        </g>)}
+      </g>
+    </Sheet>
+  )
+}
+
 function PurgerUI() {
   const rows: [string, string, string][] = [
     ['Floor Plans / Working', 'Level 02 - Coordination copy', 'Safe to delete'], ['Floor Plans / Working', 'Level 03 - Temp', 'Safe to delete'],
@@ -194,6 +281,9 @@ export default function Covers() {
       case 'airflow-arrows': return <Stage cam={[3, 16, 11]} fov={40} target={[0, 0, 0]}><Airflow /></Stage>
       case 'kiifb-road-corridor': return <Stage cam={[0, 12, 16]} fov={42} target={[0, 0, 0]}><Road /></Stage>
       case 'view-purger': return <PurgerUI />
+      case 'tag-align': return <TagAlignArt />
+      case 'smart-annotate': return <SmartAnnotateArt />
+      case 'unplaced-views': return <UnplacedArt />
       default: return null
     }
   })()

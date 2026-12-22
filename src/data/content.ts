@@ -14,6 +14,11 @@ export type Project = {
   link?: { label: string; href: string }
   cover?: string
   version?: string
+  objective?: string
+  scope?: string
+  status?: string
+  revit?: string
+  area?: string
   featured?: boolean
 }
 
@@ -93,75 +98,155 @@ export const projects: Project[] = [
     slug: 'hanger-placer',
     title: 'Hanger Manager',
     kind: 'Revit add-in · MEP supports',
+    area: 'MEP supports',
     year: '2026',
     version: '2.7.1',
+    status: 'Delivered to client',
+    revit: '2024–2027',
     demo: 'hanger',
     featured: true,
-    summary:
-      'Places and sizes every support along pipe, duct, cable tray and conduit runs automatically, following the project’s spacing rules.',
-    problem:
-      'Supports were placed one by one: spacing by size, rod lengths to the slab above, brackets turned to walls. Repetitive work that is easy to get wrong.',
+    summary: 'Places and sizes every support along pipe, duct, cable tray and conduit runs automatically, following the project’s spacing rules.',
+    problem: 'Supports for pipes, ducts and cable trays are placed one by one: spacing by size, rod lengths to the slab above, brackets turned to walls. It is repetitive and error-prone.',
+    objective: 'Place and size every support along the selected runs automatically, following the project’s spacing rules.',
+    scope: 'Pipes, round and rectangular ducts, cable trays and conduits; horizontal, sloped and vertical runs; suspended, floor, wall and riser supports; multi-pipe racks of up to six pipes.',
     built: [
-      'Pipes, round and rectangular ducts, cable trays and conduits on horizontal, sloped and vertical runs',
-      'Suspended, floor, wall and riser supports, including multi-pipe racks of up to six pipes',
-      'Analyze previews every support; Apply places them fitted to the structure, walls and floor',
-      'Re-running updates the same supports instead of duplicating them'
+      'Select the runs, choose support families and set the rules: spacing by size, end clearance, supports at fittings',
+      'Analyze previews every support before anything is placed; Apply places them',
+      'Supports are fitted to the structure above, to walls and to the floor',
+      'Running it again updates the same supports instead of duplicating them'
     ],
-    outcome: ['Delivered to an international MEP engineering client and in use on a live arena project', 'Supports Revit 2024 to 2027'],
+    outcome: ['Delivered to an international MEP engineering client and in use on a live arena project'],
     stack: ['C#', '.NET', 'Revit API', 'WPF']
   },
   {
     slug: 'sleeve-opening',
     title: 'Wall Openings',
     kind: 'Revit add-in · MEP coordination',
+    area: 'MEP coordination',
     year: '2026',
     version: '1.7.3',
-    summary:
-      'Places correctly sized openings and sleeves wherever pipes, ducts, cable trays and conduits cross walls and floors, and keeps them up to date.',
-    problem:
-      'Openings were placed by hand: slow, easy to miss, and out of date as soon as services moved.',
+    status: 'Delivered to client',
+    revit: '2024–2027',
+    summary: 'Places correctly sized openings and sleeves wherever services cross walls and floors, and keeps them up to date as the design changes.',
+    problem: 'Openings and sleeves where pipes, ducts, cable trays and conduits pass through walls and floors are placed by hand. It is slow, easy to miss, and goes out of date when services move.',
+    objective: 'Place correctly sized openings at every crossing in one run, and keep them up to date.',
+    scope: 'Walls and floors in the host or a linked model. Works from the MEP model (places sleeves) or the architecture model (cuts walls at linked pipes and ducts, or at the MEP team’s linked sleeves).',
     built: [
-      'Works from the MEP model (places sleeves) or the architecture model (cuts walls at linked services or sleeves)',
-      'Pick walls or floors, set clearance and opening family, preview, then place',
-      'Every opening carries an ID, status and service details, with a report saved for Excel',
-      'Re-runs move or resize openings to follow changed services and keep manual edits'
+      'Pick the walls or floors, choose the clearance and opening family, preview, then place',
+      'Each opening carries an ID, status and service details, with a report saved for Excel',
+      'Running it again moves or resizes openings to follow changed services',
+      'Openings edited by hand are detected and kept'
     ],
-    outcome: ['Delivered to the same MEP engineering client as Hanger Manager', 'Supports Revit 2024 to 2027'],
+    outcome: ['Delivered to the same MEP engineering client as Hanger Manager'],
     stack: ['C#', 'Revit API', 'Solid geometry', 'Linked models']
   },
   {
     slug: 'airflow-arrows',
     title: 'Airflow Arrows',
     kind: 'Revit add-in · HVAC drawings',
+    area: 'HVAC drawings',
     year: '2026',
     version: '1.1.4',
+    status: 'Delivered to client',
+    revit: '2022, 2024–2027',
     summary: 'Shows the correct airflow direction on every duct run in a view, in one click.',
-    problem: 'Airflow arrows were placed by hand, one by one, and pointed the wrong way after ducts changed.',
+    problem: 'Airflow arrows on HVAC drawings are placed by hand, one by one, and point the wrong way after ducts are changed.',
+    objective: 'Show the correct airflow direction on every duct run in a view, in one click.',
+    scope: 'Supply, return, exhaust and other duct systems in plan, section and elevation views, including ducts in linked models.',
     built: [
-      'Works out flow direction from equipment and air terminals across supply, return and exhaust systems',
-      'Places arrows along each run at a set spacing; vertical ducts get a dot or cross',
-      'Plan, section and elevation views, including ducts in linked models',
-      'Arrows update when ducts move, never double up, and can be flipped per run'
+      'Works out which way air flows from the equipment and air terminals',
+      'Places arrows along each run at a set spacing (4000 mm by default); vertical ducts get a dot or cross',
+      'Arrows update when ducts move and never double up',
+      'A run’s direction can be flipped by clicking it'
     ],
-    outcome: ['Delivered to an MEP engineering client', 'Supports Revit 2022 and 2024 to 2027'],
+    outcome: ['Delivered to an MEP engineering client'],
     stack: ['C#', 'Revit API', 'System graph traversal']
+  },
+  {
+    slug: 'tag-align',
+    title: 'Tag Align',
+    kind: 'Revit add-in · Annotation',
+    area: 'Annotation',
+    year: '2026',
+    version: '2.9.0',
+    status: 'Released',
+    revit: '2024–2027',
+    summary: 'Stacks a group of tags into one clean column that follows drafting standards, with leaders that never cross.',
+    problem: 'Tags end up scattered with crossing leaders. Lining them up neatly by hand is slow and fiddly.',
+    objective: 'Stack a group of tags into one clean column that follows drafting standards.',
+    scope: 'Any tag category in any view, linked elements included.',
+    built: [
+      'Select the tags, then click a reference tag or a drawn line',
+      'Tags line up on its edge, evenly spaced',
+      'Leaders are tidied so they do not cross or pass through other tags, and stay on their elements',
+      'Tags stay inside the crop region, and each group is a single undo'
+    ],
+    outcome: ['Released for production drawing work'],
+    stack: ['C#', 'Revit API', '2D layout']
+  },
+  {
+    slug: 'smart-annotate',
+    title: 'Smart Annotate',
+    kind: 'Revit add-in · Annotation',
+    area: 'Annotation',
+    year: '2026',
+    version: '1.3.0',
+    status: 'Released',
+    revit: '2024–2027',
+    summary: 'Annotates a whole view in one run with no clashes between tags, text, dimensions and services.',
+    problem: 'Revit’s Tag All puts tags on top of each other, on pipes and on existing notes. Cleaning up a busy plan takes hours.',
+    objective: 'Annotate a whole view in one run with no clashes.',
+    scope: 'Any loaded tag type, spot elevations, annotation symbols and custom text labels, on elements in the active view, linked models included.',
+    built: [
+      'Pick an annotation and a placement style: leader close to the element, leaders in aligned columns, or no leader',
+      'Places labels on every matching element, clear of existing tags, text, dimensions and pipes',
+      'Anything that cannot be placed cleanly is listed for manual tagging',
+      'The whole run is a single undo'
+    ],
+    outcome: ['Released for production drawing work'],
+    stack: ['C#', 'Revit API', 'Collision-free placement']
   },
   {
     slug: 'view-purger',
     title: 'View Purger',
     kind: 'Revit add-in · Model audit',
+    area: 'Model audit',
     year: '2026',
     version: '1.0',
+    status: 'Released',
+    revit: '2027',
     summary: 'Clears unplaced views, schedules and legends safely, without losing views that others depend on.',
-    problem: 'Unplaced views bloat the model, but deleting them by hand risks removing views that other views rely on.',
+    problem: 'Unplaced views, schedules and legends bloat the model, but deleting them by hand risks losing views that others depend on.',
+    objective: 'Clear out unplaced views safely.',
+    scope: 'Unplaced views, schedules and legends, grouped by Project Browser folder.',
     built: [
-      'Scans the model and groups views by Project Browser folder',
-      'Sorts them into safe to delete, review first and excluded',
-      'Protects views that other views depend on before anything is removed',
-      'Companion read-only tools list unplaced views and legends with the sheets they sit on'
+      'Scans the model and sorts views into safe to delete, review first (renderings, walkthroughs) and excluded',
+      'Tick what to remove and confirm',
+      'Views that other views depend on are protected'
     ],
-    outcome: ['Released in 2026 for Revit 2027', 'Lighter models at every issue'],
+    outcome: ['Released for model clean-up before issue'],
     stack: ['C#', 'Revit API', 'WPF']
+  },
+  {
+    slug: 'unplaced-views',
+    title: 'Unplaced Views & Legends',
+    kind: 'Revit add-in · Model audit',
+    area: 'Model audit',
+    year: '2026',
+    version: '1.0.1 / 1.0.0',
+    status: 'Released',
+    revit: '2022',
+    summary: 'Two read-only audit tools that show at a glance which views and legends are on sheets, and which are not.',
+    problem: 'Projects collect working views that never reach a sheet, and legends can sit on many sheets or none. Revit does not show either in one place.',
+    objective: 'Show at a glance which views and legends are placed on sheets, and where.',
+    scope: 'Plans, sections, elevations, 3D, drafting views, legends and schedules. Read only: nothing in the model changes.',
+    built: [
+      'Unplaced Views lists every view with the sheets it is on, filtered by view type',
+      'Unplaced Legends lists each legend with its element count and sheets',
+      'Any view or legend opens directly from the list'
+    ],
+    outcome: ['Released as model audit utilities'],
+    stack: ['C#', 'Revit API']
   },
   {
     slug: 'ktu-cad-to-bim',
@@ -283,3 +368,6 @@ export const previous = {
   when: 'Jun – Jul 2025',
   body: 'Road alignments, corridors and pavement design in Civil 3D and IITPAVE, with BOQs to IRC standards.'
 }
+
+// Plugins still in development; shown by name only until they are finished.
+export const inDevelopment = ['CAD Purger', 'Warning Cleaner', 'Naming Toolkit']

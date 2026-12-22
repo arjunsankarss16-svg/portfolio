@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import WorkList from '../components/WorkList'
 import Cover from '../components/Cover'
-import { projects } from '../data/content'
+import { inDevelopment, projects } from '../data/content'
 
 const filters: [string, (k: string) => boolean][] = [
   ['All', () => true],
@@ -39,6 +39,19 @@ export default function Work() {
           ))}
         </div>
       ) : <WorkList items={list} />}
+      <div className="suite">
+        <p className="label">Revit plugin suite · at a glance</p>
+        <div className="suite-t" role="table">
+          <div className="suite-r h" role="row"><span>Plugin</span><span>Area</span><span>Version</span><span>Revit</span><span>Status</span></div>
+          {projects.filter(p => p.version).map(p => (
+            <Link key={p.slug} to={`/work/${p.slug}`} className="suite-r" role="row">
+              <b>{p.title}</b><span>{p.area}</span><span>{p.version}</span><span>{p.revit}</span>
+              <span className={p.status?.startsWith('Delivered') ? 'st d' : 'st'}>{p.status}</span>
+            </Link>
+          ))}
+        </div>
+        <p className="suite-dev"><small>In development</small>{inDevelopment.map(n => <span key={n}>{n}</span>)}</p>
+      </div>
     </section>
   )
 }

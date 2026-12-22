@@ -22,7 +22,7 @@ export default function Project() {
         <h1 className="title">{p.title}</h1>
         <div className="meta">
           <div><small>{p.version ? 'Version' : 'Year'}</small>{p.version ? `v${p.version} · ${p.year}` : p.year}</div>
-          <div><small>Role</small>{p.kind.includes('thesis') || p.kind.includes('research') ? 'Researcher and developer' : p.kind.includes('add-in') ? 'Developer' : 'Engineer'}</div>
+          {p.revit ? <div><small>Revit</small>{p.revit}</div> : <div><small>Role</small>{p.kind.includes('add-in') ? 'Developer' : 'Engineer'}</div>}
           <div><small>Tools</small>{p.stack.slice(0, 3).join(', ')}</div>
           {p.link && <div className="meta-cta"><Magnetic><a href={p.link.href} target="_blank" rel="noopener" className="btn">{p.link.label} ↗</a></Magnetic></div>}
         </div>
@@ -37,9 +37,13 @@ export default function Project() {
         <Reveal className="lead"><p>{p.summary}</p></Reveal>
         <div className="case">
           <Reveal><h2>Problem</h2><p>{p.problem}</p></Reveal>
-          <Reveal delay={0.06}><h2>What I built</h2><ul>{p.built.map(b => <li key={b}>{b}</li>)}</ul></Reveal>
-          <Reveal delay={0.12}><h2>Result</h2><ul className="res">{p.outcome.map(b => <li key={b}>{b}</li>)}</ul></Reveal>
+          {p.objective ? <Reveal delay={0.06}><h2>Objective</h2><p>{p.objective}</p></Reveal> : <Reveal delay={0.06}><h2>What I built</h2><ul>{p.built.map(b => <li key={b}>{b}</li>)}</ul></Reveal>}
+          {p.scope ? <Reveal delay={0.12}><h2>Scope</h2><p>{p.scope}</p></Reveal> : <Reveal delay={0.12}><h2>Result</h2><ul className="res">{p.outcome.map(b => <li key={b}>{b}</li>)}</ul></Reveal>}
         </div>
+        {p.objective && <div className="case two">
+          <Reveal><h2>What it does</h2><ul>{p.built.map(b => <li key={b}>{b}</li>)}</ul></Reveal>
+          <Reveal delay={0.06}><h2>Status</h2><ul className="res">{[p.status, ...p.outcome].filter(Boolean).map(b => <li key={b}>{b}</li>)}</ul></Reveal>
+        </div>}
         <div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div>
       </div>
       <Link to={`/work/${next.slug}`} className="next">
