@@ -6,7 +6,8 @@ import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
 import WorkList from '../components/WorkList'
 import { useSensors, healthColor } from '../components/useSensors'
-import { profile, projects, stats } from '../data/content'
+import { employers, profile, projects, stats } from '../data/content'
+import Stage from '../components/Stage'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -71,6 +72,23 @@ export default function Home() {
         <Reveal><p className="label">Recent work</p></Reveal>
         <WorkList items={projects.slice(0, 5)} />
         <div className="center"><Magnetic><Link to="/work" className="btn">All work <sup>{projects.length}</sup></Link></Magnetic></div>
+      </section>
+
+      <section className="section onstage">
+        <div className="wrap"><Reveal><p className="label">On stage</p></Reveal></div>
+        <div className="wrap onstage-head">
+          <Reveal><h2>I teach what <em>I build.</em></h2></Reveal>
+          <Reveal><p>Sessions on BIM, automation and AI for engineering students at NIT Calicut, NIT Warangal and colleges across Kerala.</p></Reveal>
+        </div>
+        <Stage />
+        <div className="center"><Magnetic><Link to="/about" className="btn">All talks</Link></Magnetic></div>
+      </section>
+
+      <section className="wrap employers">
+        <p className="label">Currently with</p>
+        <div className="logos">
+          {employers.map(e => <div key={e.name}><img src={import.meta.env.BASE_URL + e.logo} alt={e.name} loading="lazy" /><span>{e.role}</span></div>)}
+        </div>
       </section>
 
       <section className="wrap stats">

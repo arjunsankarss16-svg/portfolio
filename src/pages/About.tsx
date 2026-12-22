@@ -1,5 +1,6 @@
 import Reveal from '../components/Reveal'
-import { learning, skills, talks, timeline } from '../data/content'
+import TalkGallery from '../components/TalkGallery'
+import { learning, skills, timeline } from '../data/content'
 
 export default function About() {
   return (
@@ -15,15 +16,13 @@ export default function About() {
           <p>I work at BIMLABS Global in Thiruvananthapuram, building Revit add-ins for MEP engineering clients, contributing to digital twin platforms and training students and professionals. In a few years I want to run my own practice doing exactly this.</p>
         </div>
       </div>
-      <div className="wrap cols">
-        <div>
-          <p className="label">Path</p>
-          <ul className="rows">{timeline.map(t => <li key={t.what}><span>{t.when}</span><b>{t.what}</b><small>{t.where}</small></li>)}</ul>
-        </div>
-        <div>
-          <p className="label">Speaking and training</p>
-          <ul className="rows">{talks.map(t => <li key={t.where + t.what}><span>{t.when}</span><b>{t.what}</b><small>{t.where}</small></li>)}</ul>
-        </div>
+      <div className="wrap section">
+        <p className="label">Path</p>
+        <ul className="rows">{timeline.map(t => <li key={t.what}><span>{t.when}</span><b>{t.what}</b><small>{t.where}</small></li>)}</ul>
+      </div>
+      <div className="wrap section" id="speaking">
+        <p className="label">Speaking and training</p>
+        <TalkGallery />
       </div>
       <div className="wrap section">
         <p className="label">Toolkit</p>

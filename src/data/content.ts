@@ -163,11 +163,55 @@ export const timeline = [
   { when: '2019 – 2023', what: 'B.Tech, Civil Engineering', where: 'APJ Abdul Kalam Technological University · CGPA 8.87' }
 ]
 
-export const talks = [
-  { when: 'Oct 2026', what: 'AI in the built environment', where: 'College techfest session' },
-  { when: 'Sep 2026', what: 'BIM and automation', where: 'NIT Calicut, co-led' },
-  { when: 'Sep 2026', what: 'BIM and automation', where: 'Vidya Academy, Kilimanoor' },
-  { when: 'Sep 2026', what: 'Revit automation course syllabus', where: 'BIMLABS training division' }
+export type Talk = { slug: string; when: string; what: string; where: string; role: string; photos: { src: string; alt: string; w: number; h: number }[] }
+
+const ph = (src: string, alt: string, w: number, h: number) => ({ src: `img/talks/${src}.webp`, alt, w, h })
+
+export const talks: Talk[] = [
+  {
+    slug: 'nitc', when: 'Sep 2026', where: 'NIT Calicut',
+    what: 'Autodesk products and careers for application developers',
+    role: 'Speaker, with the Civil Engineering Student Association, ICI and BIS student chapters',
+    photos: [
+      ph('nitc2', 'Arjun speaking on stage at NIT Calicut', 1280, 960),
+      ph('nitc1', 'Arjun at the podium at NIT Calicut', 1280, 720),
+      ph('nitc3', 'Students in the hall at NIT Calicut', 1280, 960),
+      ph('nitc4', 'Arjun receiving a memento at NIT Calicut', 1280, 829)
+    ]
+  },
+  {
+    slug: 'vidya', when: 'Sep 2026', where: 'Vidya Academy of Science & Technology, Kilimanoor',
+    what: 'Building your career in Building Information Modeling',
+    role: 'Placement orientation session',
+    photos: [
+      ph('vidya3', 'Arjun presenting a BIM careers session', 800, 1066),
+      ph('vidya2', 'Arjun talking with students in a classroom', 800, 1063)
+    ]
+  },
+  {
+    slug: 'mace', when: '2026', where: 'Mar Athanasius College of Engineering, Kothamangalam',
+    what: 'From blueprints to brains: how AI is changing construction',
+    role: 'Guest session',
+    photos: [
+      ph('mace1', 'Arjun at the podium in front of a slide on AI in construction', 1050, 1400),
+      ph('mace3', 'Seminar hall during the AI in construction session', 1280, 960)
+    ]
+  },
+  {
+    slug: 'nitw', when: 'Feb 2026', where: 'NIT Warangal, with TU Delft and University of Twente',
+    what: 'Digital twinning of underground utilities',
+    role: 'Workshop participant, presented a prescriptive digital twin roadmap',
+    photos: [
+      ph('nitw2', 'Arjun presenting a digital twin roadmap', 1280, 720),
+      ph('nitw1', 'Arjun receiving a workshop certificate', 1280, 853),
+      ph('nitw3', 'Workshop group photo at NIT Warangal', 1280, 853)
+    ]
+  }
+]
+
+export const employers = [
+  { name: 'BIMLABS Global', logo: 'img/logos/bimlabs.webp', role: 'Digital twin application engineer, training' },
+  { name: 'BIM Studio', logo: 'img/logos/bimstudio.webp', role: 'Project automation' }
 ]
 
 export const learning = [
