@@ -66,7 +66,7 @@ export default function Home() {
       <section className="feature wrap">
         <Reveal className="feature-head">
           <p className="label">Featured · Digital twin</p>
-          <h2>The KTU Research Centre, <em>as a working twin</em></h2>
+          <h2>KTU’s Translational Research Centre, <em>as a working twin</em></h2>
         </Reveal>
         <div className="feature-view">
           <ModelViewer model="ktu" pins={pins} active={active} onPick={id => setActive(id || null)} />

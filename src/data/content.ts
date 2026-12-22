@@ -72,13 +72,13 @@ export const stats = [
 export const projects: Project[] = [
   {
     slug: 'ktu-digital-twin',
-    title: 'KTU campus digital twin',
+    title: 'KTU Translational Research Centre digital twin',
     kind: 'Digital twin · APS · IoT · ML',
     year: '2026',
     model: 'ktu',
     featured: true,
     summary:
-      'A digital twin platform for predictive maintenance and resource allocation, built on the federated Revit models of the KTU Research Centre.',
+      'A digital twin platform for predictive maintenance and resource allocation, built on the federated Revit models of the proposed Translational Research Centre at APJ Abdul Kalam Technological University (KTU), Kerala.',
     problem:
       'Facility teams maintain HVAC on fixed schedules or after failure, while the building model that could guide them goes unused after handover.',
     built: [
@@ -250,13 +250,13 @@ export const projects: Project[] = [
   },
   {
     slug: 'ktu-cad-to-bim',
-    title: 'KTU Research Centre, CAD to BIM',
+    title: 'KTU Translational Research Centre, CAD to BIM',
     kind: 'BIM modelling · Revit',
     year: '2025',
     model: 'ktu',
     layers: ['arch', 'struct'],
     summary:
-      'Architectural and structural Revit models of the KTU Research Centre, developed from 2D drawings as the foundation for its digital twin.',
+      'Architectural and structural Revit models of the proposed Translational Research Centre at APJ Abdul Kalam Technological University (KTU), Kerala, developed from 2D drawings as the foundation for its digital twin.',
     problem: 'The building existed only as 2D drawings, with no asset data for operations.',
     built: [
       'Architectural and structural models from existing drawings',

@@ -5,7 +5,7 @@ import Lenis from 'lenis'
 import Magnetic from './Magnetic'
 import Clock from './Clock'
 import { Icon, SocialRail, socials } from './Social'
-import { companies, profile } from '../data/content'
+import { companies, profile, projects } from '../data/content'
 
 const links: [string, string][] = [['/work', 'Work'], ['/families', 'Families'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
 const names: Record<string, string> = { '/': 'Home', '/work': 'Work', '/families': 'Families', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact' }
@@ -28,6 +28,11 @@ export default function Layout() {
   useEffect(() => { lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0); setOpen(false) }, [pathname])
 
   const label = names[pathname] ?? (pathname.startsWith('/work/') ? 'Case study' : '')
+  useEffect(() => {
+    const slug = pathname.match(/\/work\/([^/]+)/)?.[1]
+    const page = slug ? projects.find(p => p.slug === slug)?.title : label && label !== 'Home' ? label : ''
+    document.title = page ? `${page} · Arjun Sankar S S` : 'Arjun Sankar S S · BIM Developer & Digital Twin Engineer'
+  }, [pathname, label])
   const dark = !/\/(work|families|twin|about|contact)(\/|$)/.test(pathname)
   return (
     <>

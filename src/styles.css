@@ -641,3 +641,4 @@ body{background:var(--bg)}
 .renders-grid figcaption small{display:block;color:var(--mute);font-size:13px}
 .renders-grid .ghost{aspect-ratio:4/3;display:grid;place-items:center;background:linear-gradient(145deg,#f4f6f9,#e8ecf1);border-style:dashed;color:var(--mute);font-size:14px}
 @media(max-width:860px){.renders-head{grid-template-columns:1fr}.renders-grid{grid-template-columns:1fr 1fr}}
+.twin-intro{max-width:64ch;color:var(--ink2);font-size:18px;margin:calc(-1 * clamp(16px,3vw,48px)) 0 40px}
