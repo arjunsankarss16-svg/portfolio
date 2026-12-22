@@ -10,10 +10,23 @@ const I = {
 export const socials = [
   { k: 'mail' as const, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
   { k: 'linkedin' as const, label: 'LinkedIn', value: 'in/arjunsankarss', href: profile.linkedin },
-  { k: 'instagram' as const, label: 'Instagram', value: 'Instagram', href: profile.instagram },
+  { k: 'instagram' as const, label: 'Instagram', value: '@arjun_sankar_ss', href: profile.instagram },
   { k: 'facebook' as const, label: 'Facebook', value: 'Facebook', href: profile.facebook }
 ].filter(s => s.href)
 
 export function Icon({ k }: { k: keyof typeof I }) {
   return <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">{I[k]}</svg>
+}
+
+// Fixed contact rail on the right edge of every page, in each platform's colour.
+export function SocialRail() {
+  return (
+    <nav className="rail" aria-label="Contact and social">
+      {socials.map(s => (
+        <a key={s.k} className={`rail-${s.k}`} href={s.href} target={s.k === 'mail' ? undefined : '_blank'} rel="noopener" aria-label={s.label} title={s.label}>
+          <Icon k={s.k} />
+        </a>
+      ))}
+    </nav>
+  )
 }

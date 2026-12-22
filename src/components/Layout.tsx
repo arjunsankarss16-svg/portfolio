@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import Magnetic from './Magnetic'
 import Clock from './Clock'
-import { Icon, socials } from './Social'
+import { Icon, SocialRail, socials } from './Social'
 import { companies, profile } from '../data/content'
 
 const links: [string, string][] = [['/work', 'Work'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
@@ -46,6 +46,7 @@ export default function Layout() {
         </nav>
         <button className="menu" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><i /><i /></button>
       </header>
+      <SocialRail />
       <main><Outlet /></main>
       <footer className="foot">
         <div className="foot-in">

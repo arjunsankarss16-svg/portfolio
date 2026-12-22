@@ -30,8 +30,8 @@ export const profile = {
   email: 'arjunsankarss16@gmail.com',
   linkedin: 'https://www.linkedin.com/in/arjunsankarss',
   // Add full profile URLs to show these icons in the footer and contact page.
-  instagram: '',
-  facebook: '',
+  instagram: 'https://www.instagram.com/arjun_sankar_ss/',
+  facebook: 'https://www.facebook.com/share/1JnjLHHe29/',
   intro:
     'I build software for the built environment: Revit add-ins and Dynamo workflows that automate design production, and digital twins that connect BIM to live building data.'
 }
