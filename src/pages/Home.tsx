@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
+import HeroPortrait from '../components/HeroPortrait'
 import ModelViewer from '../components/ModelViewer'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
@@ -8,9 +9,8 @@ import Carousel from '../components/Carousel'
 import Toolkit from '../components/Toolkit'
 import Stage from '../components/Stage'
 import { useSensors, healthColor } from '../components/useSensors'
-import { companies, profile, projects, services } from '../data/content'
+import { companies, previous, profile, projects, services } from '../data/content'
 
-const HeroScene = lazy(() => import('../components/HeroScene'))
 const ease = [0.16, 1, 0.3, 1] as const
 const base = import.meta.env.BASE_URL
 
@@ -28,7 +28,8 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <div className="hero-scene" aria-hidden="true"><Suspense fallback={null}><HeroScene pins={pins} /></Suspense></div>
+        <div className="hero-grid" aria-hidden="true" />
+        <HeroPortrait />
         <div className="hero-veil" aria-hidden="true" />
         <motion.div className="hero-copy" style={{ opacity: fade, y: sink }}>
           <motion.p className="eyebrow" {...up(0.6)}><span className="dot live" />{profile.role} · {profile.focus}</motion.p>
@@ -48,7 +49,7 @@ export default function Home() {
             <small>Currently with</small>
             {companies.map(c => <a key={c.name} href={c.url} target="_blank" rel="noopener">{c.name} <span>↗</span></a>)}
           </div>
-          <div className="hero-note"><small>Live in the scene</small>KTU Research Centre twin · 5 sensors</div>
+          <div className="hero-note"><small>Based in</small>{profile.location}</div>
           <span className="scroll-cue" aria-hidden="true">Scroll</span>
         </motion.div>
       </section>
@@ -136,6 +137,17 @@ export default function Home() {
             </Reveal>
           ))}
         </div>
+        <Reveal>
+          <a className="co co-prev" href={previous.url} target="_blank" rel="noopener">
+            <div className="co-logo round"><img src={base + previous.logo} alt={previous.short} loading="lazy" /></div>
+            <div className="co-body">
+              <small>Previously · {previous.when}</small>
+              <h3>{previous.role}</h3>
+              <p>{previous.name}. {previous.body}</p>
+              <span className="co-link">kiifb.org ↗</span>
+            </div>
+          </a>
+        </Reveal>
         <Reveal><p className="co-note">BIM Studio and BIMLABS Global are sister companies under common ownership: BIM Studio delivers automation and AI for engineering clients, and BIMLABS Global leads training and digital twin work.</p></Reveal>
       </section>
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import WorkList from '../components/WorkList'
-import Art from '../components/Art'
+import Cover from '../components/Cover'
 import { projects } from '../data/content'
 
 const filters: [string, (k: string) => boolean][] = [
@@ -32,7 +32,7 @@ export default function Work() {
         <div className="grid">
           {list.map(p => (
             <Link key={p.slug} to={`/work/${p.slug}`} className="tile">
-              <div className="tile-art"><Art slug={p.slug} /></div>
+              <div className="tile-art"><Cover slug={p.slug} alt={p.title} /></div>
               <h3>{p.title}</h3>
               <p>{p.kind} · {p.year}</p>
             </Link>

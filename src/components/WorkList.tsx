@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useRef, useState } from 'react'
-import Art from './Art'
+import Cover from './Cover'
 import type { Project } from '../data/content'
 
 // Index-style project list. On desktop a preview card follows the pointer.
@@ -22,7 +22,7 @@ export default function WorkList({ items }: { items: Project[] }) {
       ))}
       <div ref={card} className={`wl-preview ${hover ? 'show' : ''}`} aria-hidden="true">
         <div className="wl-strip" style={{ transform: `translateY(-${Math.max(0, items.findIndex(p => p.slug === hover)) * 100}%)` }}>
-          {items.map(p => <div key={p.slug} className="wl-slide"><Art slug={p.slug} /></div>)}
+          {items.map(p => <div key={p.slug} className="wl-slide"><Cover slug={p.slug} /></div>)}
         </div>
         <span className="wl-view">View</span>
       </div>

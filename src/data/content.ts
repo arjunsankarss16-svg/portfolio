@@ -12,6 +12,8 @@ export type Project = {
   outcome: string[]
   stack: string[]
   link?: { label: string; href: string }
+  cover?: string
+  version?: string
   featured?: boolean
 }
 
@@ -22,6 +24,9 @@ export const profile = {
   location: 'Thiruvananthapuram, Kerala, India',
   email: 'arjunsankarss16@gmail.com',
   linkedin: 'https://www.linkedin.com/in/arjunsankarss',
+  // Add full profile URLs to show these icons in the footer and contact page.
+  instagram: '',
+  facebook: '',
   intro:
     'I build software for the built environment: Revit add-ins and Dynamo workflows that automate design production, and digital twins that connect BIM to live building data.'
 }
@@ -30,7 +35,7 @@ export const companies = [
   {
     name: 'BIM Studio',
     url: 'https://www.bimstudio.net/',
-    logo: 'img/logos/bimstudio.webp',
+    logo: 'img/logos/bimstudio-dark.webp',
     role: 'BIM Developer, AI & Automation',
     since: '2026',
     body: 'Revit add-ins, Dynamo automation and AI-assisted workflows for international engineering clients.'
@@ -38,7 +43,7 @@ export const companies = [
   {
     name: 'BIMLABS Global',
     url: 'https://bimlabsglobal.com/',
-    logo: 'img/logos/bimlabs.webp',
+    logo: 'img/logos/bimlabs-dark.webp',
     role: 'Digital Twin Engineer & Technical Trainer',
     since: 'Aug 2026',
     body: 'Digital twin development, and training programmes in BIM automation for students and professionals.'
@@ -86,50 +91,77 @@ export const projects: Project[] = [
   },
   {
     slug: 'hanger-placer',
-    title: 'Hanger Placer',
-    kind: 'Revit add-in · C# · Revit API',
+    title: 'Hanger Manager',
+    kind: 'Revit add-in · MEP supports',
     year: '2026',
+    version: '2.7.1',
     demo: 'hanger',
     featured: true,
     summary:
-      'Automates the placement of MEP hangers and supports along ducts, pipes and cable trays, following project spacing rules and family settings.',
+      'Places and sizes every support along pipe, duct, cable tray and conduit runs automatically, following the project’s spacing rules.',
     problem:
-      'Coordinators were placing hundreds of hangers by hand on every level: slow, repetitive and error-prone.',
+      'Supports were placed one by one: spacing by size, rod lengths to the slab above, brackets turned to walls. Repetitive work that is easy to get wrong.',
     built: [
-      'Rule-based spacing along duct and cable tray runs, including bends and fittings',
-      'Support for different MEP systems and hanger family configurations',
-      'Iterated through version 2.7 with the client’s BIM coordination team'
+      'Pipes, round and rectangular ducts, cable trays and conduits on horizontal, sloped and vertical runs',
+      'Suspended, floor, wall and riser supports, including multi-pipe racks of up to six pipes',
+      'Analyze previews every support; Apply places them fitted to the structure, walls and floor',
+      'Re-running updates the same supports instead of duplicating them'
     ],
-    outcome: ['In production with an international MEP engineering client on a live arena project'],
+    outcome: ['Delivered to an international MEP engineering client and in use on a live arena project', 'Supports Revit 2024 to 2027'],
     stack: ['C#', '.NET', 'Revit API', 'WPF']
   },
   {
     slug: 'sleeve-opening',
-    title: 'Sleeve Opening',
-    kind: 'Revit add-in · C# · Geometry',
+    title: 'Wall Openings',
+    kind: 'Revit add-in · MEP coordination',
     year: '2026',
+    version: '1.7.3',
     summary:
-      'Detects where pipes and ducts penetrate walls and slabs and places correctly sized sleeves and openings at every crossing.',
+      'Places correctly sized openings and sleeves wherever pipes, ducts, cable trays and conduits cross walls and floors, and keeps them up to date.',
     problem:
-      'Service openings were checked and cut manually during coordination, and missed openings surfaced on site.',
+      'Openings were placed by hand: slow, easy to miss, and out of date as soon as services moved.',
     built: [
-      'Geometry intersection of MEP elements against host walls and floors',
-      'Sleeve sizing from element size plus clearance',
-      'Batch placement with a review step before commit'
+      'Works from the MEP model (places sleeves) or the architecture model (cuts walls at linked services or sleeves)',
+      'Pick walls or floors, set clearance and opening family, preview, then place',
+      'Every opening carries an ID, status and service details, with a report saved for Excel',
+      'Re-runs move or resize openings to follow changed services and keep manual edits'
     ],
-    outcome: ['Deployed in the same client workflow as Hanger Placer'],
-    stack: ['C#', 'Revit API', 'Solid geometry']
+    outcome: ['Delivered to the same MEP engineering client as Hanger Manager', 'Supports Revit 2024 to 2027'],
+    stack: ['C#', 'Revit API', 'Solid geometry', 'Linked models']
+  },
+  {
+    slug: 'airflow-arrows',
+    title: 'Airflow Arrows',
+    kind: 'Revit add-in · HVAC drawings',
+    year: '2026',
+    version: '1.1.4',
+    summary: 'Shows the correct airflow direction on every duct run in a view, in one click.',
+    problem: 'Airflow arrows were placed by hand, one by one, and pointed the wrong way after ducts changed.',
+    built: [
+      'Works out flow direction from equipment and air terminals across supply, return and exhaust systems',
+      'Places arrows along each run at a set spacing; vertical ducts get a dot or cross',
+      'Plan, section and elevation views, including ducts in linked models',
+      'Arrows update when ducts move, never double up, and can be flipped per run'
+    ],
+    outcome: ['Delivered to an MEP engineering client', 'Supports Revit 2022 and 2024 to 2027'],
+    stack: ['C#', 'Revit API', 'System graph traversal']
   },
   {
     slug: 'view-purger',
     title: 'View Purger',
-    kind: 'Revit add-in · C#',
+    kind: 'Revit add-in · Model audit',
     year: '2026',
-    summary: 'Identifies views that are not placed on sheets and removes them in a single, reviewed pass.',
-    problem: 'Large models accumulate hundreds of working views that never reach a sheet, slowing every open and sync.',
-    built: ['Detection of views not placed on any sheet', 'Review list with keep and delete choices', 'Released internally in September 2026'],
-    outcome: ['Lighter, cleaner models at every issue'],
-    stack: ['C#', 'Revit API']
+    version: '1.0',
+    summary: 'Clears unplaced views, schedules and legends safely, without losing views that others depend on.',
+    problem: 'Unplaced views bloat the model, but deleting them by hand risks removing views that other views rely on.',
+    built: [
+      'Scans the model and groups views by Project Browser folder',
+      'Sorts them into safe to delete, review first and excluded',
+      'Protects views that other views depend on before anything is removed',
+      'Companion read-only tools list unplaced views and legends with the sheets they sit on'
+    ],
+    outcome: ['Released in 2026 for Revit 2027', 'Lighter models at every issue'],
+    stack: ['C#', 'Revit API', 'WPF']
   },
   {
     slug: 'ktu-cad-to-bim',
@@ -241,3 +273,13 @@ export const toolkit = [
   { k: 'APS', n: 'Autodesk Platform Services' }, { k: 'Py', n: 'Python' }, { k: 'ML', n: 'Machine learning' }, { k: 'Nwd', n: 'Navisworks' },
   { k: 'C3D', n: 'Civil 3D' }, { k: 'IFC', n: 'IFC / openBIM' }, { k: 'React', n: 'React' }, { k: 'Node', n: 'Node.js' }
 ]
+
+export const previous = {
+  name: 'Kerala Infrastructure Investment Fund Board',
+  short: 'KIIFB',
+  url: 'https://kiifb.org/',
+  logo: 'img/logos/kiifb.webp',
+  role: 'Engineering Intern, Infrastructure Design',
+  when: 'Jun – Jul 2025',
+  body: 'Road alignments, corridors and pavement design in Civil 3D and IITPAVE, with BOQs to IRC standards.'
+}

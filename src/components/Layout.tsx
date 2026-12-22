@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import Magnetic from './Magnetic'
 import Clock from './Clock'
+import { Icon, socials } from './Social'
 import { companies, profile } from '../data/content'
 
 const links: [string, string][] = [['/work', 'Work'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
@@ -48,23 +49,33 @@ export default function Layout() {
       <main><Outlet /></main>
       <footer className="foot">
         <div className="foot-in">
-          <div className="foot-head">
-            <img src={`${import.meta.env.BASE_URL}img/arjun-portrait.webp`} alt="" width="72" height="72" />
-            <h2>Have a workflow<br /><em>worth automating?</em></h2>
-          </div>
-          <div className="foot-mid">
-            <span className="rule" />
-            <Magnetic><Link to="/contact" className="orb">Say hello</Link></Magnetic>
-          </div>
-          <div className="pills">
-            <a className="pill" href={`mailto:${profile.email}`}>{profile.email}</a>
-            <a className="pill" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+          <div className="foot-grid">
+            <div className="foot-cta">
+              <p className="label">Contact</p>
+              <h2>Have a workflow<br /><em>worth automating?</em></h2>
+              <p className="foot-sub">Revit automation, digital twins, AI for AEC or a training programme. Tell me what slows your team down.</p>
+              <div className="foot-actions">
+                <Magnetic><Link to="/contact" className="btn pri">Start a project</Link></Magnetic>
+                <a className="btn" href={`mailto:${profile.email}`}>{profile.email}</a>
+              </div>
+            </div>
+            <ul className="foot-links">
+              {socials.map(s => (
+                <li key={s.k}>
+                  <a href={s.href} target={s.k === 'mail' ? undefined : '_blank'} rel="noopener" aria-label={s.label}>
+                    <span className="fi"><Icon k={s.k} /></span>
+                    <span><small>{s.label}</small>{s.value}</span>
+                    <span className="fa">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="foot-row">
             <div><small>Based in</small>Thiruvananthapuram, India</div>
             <div><small>Local time</small><Clock /></div>
             <div><small>Currently</small>{companies.map((c, i) => <span key={c.name}>{i > 0 && ' · '}<a href={c.url} target="_blank" rel="noopener" className="ul">{c.name}</a></span>)}</div>
-            <div className="right">© 2026 {profile.name}</div>
+            <div className="right">© {new Date().getFullYear()} {profile.name}</div>
           </div>
         </div>
       </footer>

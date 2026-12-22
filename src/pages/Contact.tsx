@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Magnetic from '../components/Magnetic'
 import Clock from '../components/Clock'
+import { Icon, socials } from '../components/Social'
 import { profile } from '../data/content'
 
 const reasons = ['BIM automation', 'Digital twin', 'AI for AEC', 'Training or speaking', 'Something else']
@@ -30,9 +31,9 @@ export default function Contact() {
           <Magnetic><button className="orb dark">Send it</button></Magnetic>
         </form>
         <aside className="details">
-          <img src={`${import.meta.env.BASE_URL}img/arjun-cutout.webp`} alt="" width="160" height="169" />
+          <img src={`${import.meta.env.BASE_URL}img/arjun-hero.webp`} alt="" width="160" height="339" />
           <div><small>Email</small><button type="button" onClick={copy}>{profile.email}</button>{copied && <em>Copied</em>}</div>
-          <div><small>LinkedIn</small><a href={profile.linkedin} target="_blank" rel="noopener">in/arjunsankarss</a></div>
+          <div className="soc">{socials.filter(x => x.k !== 'mail').map(x => <a key={x.k} href={x.href} target="_blank" rel="noopener" aria-label={x.label} className="soc-i"><Icon k={x.k} /></a>)}</div>
           <div><small>Location</small>{profile.location}</div>
           <div><small>Local time</small><Clock /></div>
         </aside>

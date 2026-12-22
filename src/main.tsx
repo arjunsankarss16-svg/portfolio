@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
@@ -10,6 +10,9 @@ import About from './pages/About'
 import Contact from './pages/Contact'
 import './styles.css'
 
+// Dev-only renderer for project cover images (npm run dev, then /__covers/<slug>).
+const Covers = import.meta.env.DEV ? lazy(() => import('./covers/Covers')) : null
+
 // The preview build runs inside a sandboxed frame, so it routes in memory.
 const preview = import.meta.env.MODE === 'preview'
 const Router = preview ? MemoryRouter : BrowserRouter
@@ -19,6 +22,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Router basename={basename}>
       <Routes>
+        {Covers && <Route path="__covers/:slug" element={<Suspense fallback={null}><Covers /></Suspense>} />}
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="work" element={<Work />} />

@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import ModelViewer from '../components/ModelViewer'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
-import Art from '../components/Art'
+import Cover from '../components/Cover'
 import { lazy, Suspense } from 'react'
 
 const HangerDemo = lazy(() => import('../components/HangerDemo'))
@@ -21,7 +21,7 @@ export default function Project() {
         <p className="label">{p.kind}</p>
         <h1 className="title">{p.title}</h1>
         <div className="meta">
-          <div><small>Year</small>{p.year}</div>
+          <div><small>{p.version ? 'Version' : 'Year'}</small>{p.version ? `v${p.version} · ${p.year}` : p.year}</div>
           <div><small>Role</small>{p.kind.includes('thesis') || p.kind.includes('research') ? 'Researcher and developer' : p.kind.includes('add-in') ? 'Developer' : 'Engineer'}</div>
           <div><small>Tools</small>{p.stack.slice(0, 3).join(', ')}</div>
           {p.link && <div className="meta-cta"><Magnetic><a href={p.link.href} target="_blank" rel="noopener" className="btn">{p.link.label} ↗</a></Magnetic></div>}
@@ -30,7 +30,7 @@ export default function Project() {
       <div className="wrap-wide">
         <div className={p.slug === 'hanger-placer' ? 'proj-demo' : 'proj-media'}>
           {p.slug === 'hanger-placer' ? <Suspense fallback={<div className="viewer-wait">Loading demo</div>}><HangerDemo /></Suspense>
-            : has3d ? <ModelViewer model={p.model} layers={p.layers} demo={p.demo} /> : <div className="proj-art"><Art slug={p.slug} /></div>}
+            : has3d ? <ModelViewer model={p.model} layers={p.layers} demo={p.demo} /> : <div className="proj-art"><Cover slug={p.slug} alt={p.title} eager /></div>}
         </div>
       </div>
       <div className="wrap">
