@@ -18,25 +18,35 @@ export type Family = {
   file?: string // free families only: path under public/, e.g. 'families/BL_Clevis_Hanger.rfa'
   preview?: string // e.g. 'families/img/BL_Clevis_Hanger.webp' (still image)
   model?: string // optional 3D preview: 'families/3d/BL_Clevis_Hanger.glb' (export from Revit as FBX, convert to GLB)
-  shape?: 'clevis' | 'trapeze' | 'elbow' | 'damper' // built-in 3D stand-in, used until a real preview is added
+  code?: string // file name shown on the card, e.g. 'BIMLABS_HGR_Pipe_Suspended_Clevis'
+  shape?: 'clevis' | 'trapeze' | 'elbow' | 'damper' | 'wall' | 'floor' | 'ring' | 'riser' // built-in 3D stand-in, used until a real preview is added
   size?: string // e.g. '420 KB'
   summary: string
   params?: string[] // key parameters users can change
 }
 
+// BIMLABS hanger library (Arjun's own families). Locked: preview only, file shared on request.
 export const families: Family[] = [
-  { slug: 'clevis-hanger', name: 'Clevis Hanger', category: 'Supports & hangers', revit: '2023+', access: 'request', shape: 'clevis',
-    summary: 'Pipe clevis hanger that sizes itself from the hosted pipe diameter, with rod length and insulation allowance.',
-    params: ['Pipe Size', 'Rod Length', 'Insulation Thickness', 'Rod Diameter'] },
-  { slug: 'trapeze-hanger', name: 'Trapeze Hanger', category: 'Supports & hangers', revit: '2023+', access: 'request', shape: 'trapeze',
-    summary: 'Unistrut trapeze for multi-pipe and cable tray runs, with adjustable span, drop rods and channel type.',
-    params: ['Span', 'Rod Length', 'Channel Type', 'Load Class'] },
-  { slug: 'pipe-elbow', name: 'Pipe Elbow', category: 'Fittings', revit: '2023+', access: 'request', shape: 'elbow',
-    summary: 'Long-radius pipe elbow driven by a type catalogue, with connectors set for routing preferences.',
-    params: ['Nominal Diameter', 'Bend Radius', 'Angle', 'Type Catalogue'] },
-  { slug: 'fire-damper', name: 'Fire Damper', category: 'Mechanical', revit: '2023+', access: 'request', shape: 'damper',
-    summary: 'Rectangular fire damper with actuator, duct connectors, access clearance zone and maintenance data.',
-    params: ['Width', 'Height', 'Fire Rating', 'Access Clearance'] }
+  { slug: 'pipe-clevis', name: 'Pipe Clevis Hanger', code: 'BIMLABS_HGR_Pipe_Suspended_Clevis', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'clevis',
+    summary: 'Suspended clevis hanger that sizes itself from the hosted pipe, with rod drop to structure.', params: ['Pipe Size', 'Rod Length', 'Rod Diameter'] },
+  { slug: 'pipe-ring', name: 'Pipe Ring Hanger', code: 'BIMLABS_HGR_Pipe_Suspended_Ring', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'ring',
+    summary: 'Ring hanger for light pipework on threaded rod.', params: ['Pipe Size', 'Rod Length'] },
+  { slug: 'pipe-round-clamp', name: 'Pipe Round Clamp', code: 'BIMLABS_HGR_Pipe_Suspended_RoundClamp', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'ring',
+    summary: 'Suspended round clamp with allowance for insulated pipe.', params: ['Pipe Size', 'Insulation Thickness', 'Rod Length'] },
+  { slug: 'pipe-rack', name: 'Multi-pipe Rack', code: 'BIMLABS_HGR_Pipe_Suspended_Rack_MultiPipe', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'trapeze',
+    summary: 'Suspended rack carrying parallel pipes on one channel.', params: ['Span', 'Pipe Count', 'Rod Length'] },
+  { slug: 'pipe-riser', name: 'Riser Wall Clamp', code: 'BIMLABS_HGR_Pipe_Riser_WallClamp', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'riser',
+    summary: 'Wall-fixed clamp for vertical risers, with stand-off from the wall face.', params: ['Pipe Size', 'Wall Offset'] },
+  { slug: 'duct-trapeze', name: 'Duct Trapeze', code: 'BIMLABS_HGR_Duct_Suspended_Trapeze_01', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'trapeze',
+    summary: 'Rectangular duct trapeze with drop rods and channel sized to the duct width.', params: ['Duct Width', 'Rod Length', 'Channel Type'] },
+  { slug: 'duct-round-clamp', name: 'Round Duct Clamp', code: 'BIMLABS_HGR_Duct_Suspended_RoundClamp', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'ring',
+    summary: 'Suspended band clamp for spiral and round ductwork.', params: ['Duct Diameter', 'Rod Length'] },
+  { slug: 'duct-wall-bracket', name: 'Duct Wall Bracket', code: 'BIMLABS_HGR_Duct_Wall_Bracket_Rect_01', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'wall',
+    summary: 'Cantilever wall bracket for rectangular duct, with brace and fixing plate.', params: ['Duct Width', 'Bracket Length', 'Wall Offset'] },
+  { slug: 'tray-trapeze', name: 'Cable Tray Trapeze', code: 'BIMLABS_HGR_CableTray_Suspended_Trapeze_01', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'trapeze',
+    summary: 'Suspended trapeze for cable tray runs, sized from tray width.', params: ['Tray Width', 'Rod Length', 'Channel Type'] },
+  { slug: 'tray-floor-frame', name: 'Cable Tray Floor Frame', code: 'BIMLABS_HGR_CableTray_FloorBase_Frame_01', category: 'Supports & hangers', revit: '2024', access: 'request', shape: 'floor',
+    summary: 'Floor-mounted frame that holds cable tray at a set height.', params: ['Tray Width', 'Frame Height'] }
 ]
 
 export const familyAreas = [

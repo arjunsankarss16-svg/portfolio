@@ -671,3 +671,4 @@ button.shot{display:block;width:100%;padding:0;border:0;background:none;text-ali
 .shot-box img{max-width:min(1400px,94vw);max-height:80vh;border-radius:14px;cursor:e-resize;box-shadow:0 30px 80px rgba(0,0,0,.35);place-self:center}
 .shot-box p{color:#fff;margin:0;text-align:center;font-size:14px}.shot-box p span{opacity:.6;margin-left:10px}
 .shot-box .fam-x{position:fixed}
+.fam-code{display:block;font:12px ui-monospace,Menlo,monospace;color:var(--mute);margin:-2px 0 10px;word-break:break-all}

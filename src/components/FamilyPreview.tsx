@@ -5,7 +5,7 @@ import { Bounds, Center, ContactShadows, Edges, OrbitControls, useGLTF } from '@
 // Procedural stand-ins used until a real export of the family is added.
 // For a real family: in Revit export the family to FBX/OBJ, convert to .glb (e.g. Blender), put it in
 // public/families/3d/ and set `model` on the family entry.
-export type Shape = 'clevis' | 'trapeze' | 'elbow' | 'damper'
+export type Shape = 'clevis' | 'trapeze' | 'elbow' | 'damper' | 'wall' | 'floor' | 'ring' | 'riser'
 
 const steel = '#c9d1dc'
 const accent = '#13a58a'
@@ -102,7 +102,54 @@ function Damper() {
   )
 }
 
-const shapes: Record<Shape, () => React.ReactElement> = { clevis: Clevis, trapeze: Trapeze, elbow: Elbow, damper: Damper }
+function Wall() {
+  return (
+    <group>
+      <mesh position={[-1, 0.2, 0]}><boxGeometry args={[0.1, 2.2, 1.6]} /><M c="#e9edf2" /><Edges color="#b5bfcd" /></mesh>
+      <mesh position={[-0.1, 0, 0]}><boxGeometry args={[1.8, 0.1, 0.14]} /><M /><Edges color="#8a96ab" /></mesh>
+      <mesh position={[-0.55, -0.45, 0]} rotation={[0, 0, 0.78]}><boxGeometry args={[1.25, 0.07, 0.1]} /><M /></mesh>
+      <mesh position={[0.1, 0.4, 0]}><boxGeometry args={[1.1, 0.7, 1.6]} /><M c={accent} /></mesh>
+    </group>
+  )
+}
+
+function Floor() {
+  return (
+    <group>
+      {[-0.8, 0.8].map(x => (
+        <group key={x}>
+          <mesh position={[x, -0.3, 0]}><boxGeometry args={[0.1, 1.5, 0.1]} /><M /></mesh>
+          <mesh position={[x, -1.06, 0]}><boxGeometry args={[0.36, 0.03, 0.36]} /><M c="#4a576c" /></mesh>
+        </group>
+      ))}
+      <mesh position={[0, 0.45, 0]}><boxGeometry args={[1.8, 0.1, 0.14]} /><M /><Edges color="#8a96ab" /></mesh>
+      <mesh position={[0, 0.56, 0]}><boxGeometry args={[1.3, 0.12, 1.8]} /><M c={accent} /></mesh>
+    </group>
+  )
+}
+
+function Ring() {
+  return (
+    <group>
+      <Rod y={1.0} h={1.2} />
+      <mesh rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.4, 0.035, 12, 48]} /><M /></mesh>
+      <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.36, 0.36, 2.2, 40]} /><M c={accent} /></mesh>
+    </group>
+  )
+}
+
+function Riser() {
+  return (
+    <group>
+      <mesh position={[-0.9, 0, 0]}><boxGeometry args={[0.1, 2.4, 1.6]} /><M c="#e9edf2" /><Edges color="#b5bfcd" /></mesh>
+      <mesh position={[0.1, 0, 0]}><cylinderGeometry args={[0.32, 0.32, 2.4, 40]} /><M c={accent} /></mesh>
+      <mesh position={[0.1, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.36, 0.05, 12, 48]} /><M /></mesh>
+      <mesh position={[-0.42, 0.2, 0]}><boxGeometry args={[0.8, 0.08, 0.12]} /><M /></mesh>
+    </group>
+  )
+}
+
+const shapes: Record<Shape, () => React.ReactElement> = { clevis: Clevis, trapeze: Trapeze, elbow: Elbow, damper: Damper, wall: Wall, floor: Floor, ring: Ring, riser: Riser }
 
 function Glb({ url }: { url: string }) {
   const { scene } = useGLTF(url)

@@ -63,6 +63,7 @@ export default function Modelling() {
                 <div className="fam-body">
                   <small>{f.category} · Revit {f.revit}</small>
                   <h3>{f.name}</h3>
+                  {f.code && <code className="fam-code">{f.code}.rfa</code>}
                   <p>{f.summary}</p>
                   {f.params && <ul>{f.params.map(p => <li key={p}>{p}</li>)}</ul>}
                   {action(f)}
@@ -96,10 +97,11 @@ export default function Modelling() {
       {open && (
         <div className="fam-modal" onClick={() => setOpen(null)}>
           <div className="fam-box" onClick={e => e.stopPropagation()}>
-            <div className="fam-3d">{thumb(open, true)}<small>Drag to rotate</small></div>
+            <div className="fam-3d">{thumb(open, true)}<small>{open.shape && !open.model ? 'Illustrative 3D preview · drag to rotate' : 'Drag to rotate'}</small></div>
             <div className="fam-body">
               <small>{open.category} · Revit {open.revit}</small>
               <h3>{open.name}</h3>
+              {open.code && <code className="fam-code">{open.code}.rfa</code>}
               <p>{open.summary}</p>
               {open.params && <ul>{open.params.map(p => <li key={p}>{p}</li>)}</ul>}
               {action(open)}
