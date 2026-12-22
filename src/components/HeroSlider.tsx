@@ -8,9 +8,9 @@ const ease = [0.16, 1, 0.3, 1] as const
 const DURATION = 6500
 
 const slides = [
-  { area: 'BIM automation & AI', title: 'Dynamo graphs, C# add-ins and machine learning that take the repetitive work off engineering teams.', img: 'workspace', to: '/work', cta: 'View projects' },
+  { area: 'AI & BIM automation', title: 'Dynamo graphs, C# add-ins and machine learning that take the repetitive work off engineering teams.', img: 'workspace', to: '/work', cta: 'View projects' },
   { area: 'Digital twins', title: 'Buildings that report back: live sensor data on the federated BIM model.', img: 'twin', to: '/twin', cta: 'Open the KTU twin' },
-  { area: 'Add-ins & families', title: 'Revit add-ins and parametric families built to each project’s standards.', img: 'automation', to: '/families', cta: 'Browse families' },
+  { area: 'Modelling & families', title: 'Coordinated Revit models and parametric families built to each project’s standards.', img: 'automation', to: '/modelling', cta: 'Models and families' },
   { area: 'Training', title: 'Training the next generation of BIM professionals.', img: 'training', to: '/about', cta: 'Talks and workshops' }
 ]
 

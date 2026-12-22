@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom'
 import WorkList from '../components/WorkList'
 import Cover from '../components/Cover'
 import { inDevelopment, projects } from '../data/content'
-import { renders } from '../data/families'
 
 const filters: [string, (k: string) => boolean][] = [
   ['All', () => true],
-  ['BIM automation', k => k.includes('add-in')],
+  ['AI & BIM automation', k => k.includes('add-in')],
   ['Digital twins', k => k.includes('APS')],
   ['BIM modelling', k => k.includes('BIM modelling')]
 ]
@@ -52,18 +51,6 @@ export default function Work() {
           ))}
         </div>
         <p className="suite-dev"><small>In development</small>{inDevelopment.map(n => <span key={n}>{n}</span>)}</p>
-      </div>
-      <div className="renders">
-        <p className="label">BIM modelling &amp; visualisation</p>
-        <div className="renders-head">
-          <h2>Revit models and <em>renders</em></h2>
-          <p>Architectural and structural Revit models, developed from drawings to coordinated, data-rich BIM, with renders for design reviews. <Link to="/families">Families I build →</Link></p>
-        </div>
-        <div className="renders-grid">
-          {renders.length ? renders.map(r => (
-            <figure key={r.src}><img src={import.meta.env.BASE_URL + r.src} alt={r.title} loading="lazy" /><figcaption>{r.title}{r.caption && <small>{r.caption}</small>}</figcaption></figure>
-          )) : [0, 1, 2].map(n => <figure key={n} className="ghost"><span>Render coming soon</span></figure>)}
-        </div>
       </div>
     </section>
   )

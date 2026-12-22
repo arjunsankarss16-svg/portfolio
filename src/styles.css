@@ -642,3 +642,9 @@ body{background:var(--bg)}
 .renders-grid .ghost{aspect-ratio:4/3;display:grid;place-items:center;background:linear-gradient(145deg,#f4f6f9,#e8ecf1);border-style:dashed;color:var(--mute);font-size:14px}
 @media(max-width:860px){.renders-head{grid-template-columns:1fr}.renders-grid{grid-template-columns:1fr 1fr}}
 .twin-intro{max-width:64ch;color:var(--ink2);font-size:18px;margin:calc(-1 * clamp(16px,3vw,48px)) 0 40px}
+
+.mdl{margin-bottom:clamp(60px,7vw,110px)}
+.mdl-h{font-size:clamp(32px,3.4vw,52px);margin:0 0 24px}
+.renders-grid figure a{display:block;color:inherit}
+.fam-acc{display:inline-block;margin-left:12px;font-size:12px;color:var(--mute)}
+.fam-acc.free{color:var(--blue)}

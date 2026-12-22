@@ -56,9 +56,9 @@ export const companies = [
 ]
 
 export const services = [
-  { n: '01', h: 'BIM automation', d: 'Custom Revit add-ins in C# and .NET, Dynamo graphs and model QA/QC tools that remove repetitive production work.', tags: ['Revit API', 'C# / .NET', 'Dynamo', 'WPF'] },
-  { n: '02', h: 'AI for AEC', d: 'Machine learning and AI-assisted workflows, from fault prediction on building systems to faster family and content creation.', tags: ['Python', 'scikit-learn', 'XGBoost', 'LLM workflows'] },
-  { n: '03', h: 'Digital twins', d: 'Web platforms that stream federated Revit models, link them to IoT data and turn asset information into maintenance decisions.', tags: ['Autodesk Platform Services', 'IoT', 'COBie', 'React · Node.js'] },
+  { n: '01', h: 'AI & BIM automation', d: 'Revit add-ins in C# and .NET, Dynamo graphs and AI-assisted workflows that remove repetitive production work, from placement tools to model QA/QC.', tags: ['Revit API', 'C# / .NET', 'Dynamo', 'Python', 'Machine learning'] },
+  { n: '02', h: 'Digital twins', d: 'Web platforms that stream federated Revit models, link them to IoT data and turn asset information into maintenance decisions.', tags: ['Autodesk Platform Services', 'IoT', 'COBie', 'React · Node.js'] },
+  { n: '03', h: 'BIM modelling & families', d: 'Coordinated Revit models from drawings, and parametric families with type catalogues and shared parameters.', tags: ['Revit', 'Family creation', 'Shared parameters'] },
   { n: '04', h: 'Training', d: 'Corporate and academic programmes on BIM, Revit automation and digital twins, built from live project experience.', tags: ['Curriculum design', 'Workshops', 'Guest lectures'] }
 ]
 

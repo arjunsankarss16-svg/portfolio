@@ -8,7 +8,7 @@ const dist = 'dist'
 const site = (process.env.SITE_URL || 'https://arjunsankarss16-svg.github.io/portfolio').replace(/\/$/, '')
 const content = readFileSync('src/data/content.ts', 'utf8')
 const slugs = [...content.matchAll(/slug: '([a-z0-9-]+)'/g)].map(m => m[1]).filter(s => !['nitc', 'vidya', 'mace', 'nitw'].includes(s))
-const routes = ['', 'work', 'families', 'twin', 'about', 'contact', ...slugs.map(s => `work/${s}`)]
+const routes = ['', 'work', 'modelling', 'families', 'twin', 'about', 'contact', ...slugs.map(s => `work/${s}`)]
 
 for (const r of routes.filter(Boolean)) {
   mkdirSync(join(dist, r), { recursive: true })

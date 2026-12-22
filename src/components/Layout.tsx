@@ -7,8 +7,8 @@ import Clock from './Clock'
 import { Icon, SocialRail, socials } from './Social'
 import { companies, profile, projects } from '../data/content'
 
-const links: [string, string][] = [['/work', 'Work'], ['/families', 'Families'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
-const names: Record<string, string> = { '/': 'Home', '/work': 'Work', '/families': 'Families', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact' }
+const links: [string, string][] = [['/work', 'Work'], ['/modelling', 'Modelling & families'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
+const names: Record<string, string> = { '/': 'Home', '/work': 'Work', '/modelling': 'Modelling & families', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact' }
 let lenis: Lenis | null = null
 
 export default function Layout() {
@@ -33,7 +33,7 @@ export default function Layout() {
     const page = slug ? projects.find(p => p.slug === slug)?.title : label && label !== 'Home' ? label : ''
     document.title = page ? `${page} · Arjun Sankar S S` : 'Arjun Sankar S S · BIM Developer & Digital Twin Engineer'
   }, [pathname, label])
-  const dark = !/\/(work|families|twin|about|contact)(\/|$)/.test(pathname)
+  const dark = !/\/(work|modelling|families|twin|about|contact)(\/|$)/.test(pathname)
   return (
     <>
       <AnimatePresence>
