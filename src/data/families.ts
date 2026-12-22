@@ -48,5 +48,11 @@ export const familyAreas = [
 
 // Revit models and renders. `link` can point to a case study, e.g. '/work/ktu-cad-to-bim'.
 export const models: { src: string; title: string; caption?: string; link?: string }[] = [
+  { src: 'img/renders/residence-aerial.webp', title: 'Residence with solar roofs', caption: 'Street view render' },
+  { src: 'img/renders/residence-terrace.webp', title: 'Residence with solar roofs', caption: 'Roof terrace and skylights' },
+  { src: 'img/renders/residence-plan.webp', title: 'Residence with solar roofs', caption: 'Site plan view' },
+  { src: 'img/renders/residence-interior.webp', title: 'Residence with solar roofs', caption: 'Living room under the sloped roof' },
+  { src: 'img/renders/residence-revit-1.webp', title: 'Residence with solar roofs', caption: 'Revit model, carport and PV layout' },
+  { src: 'img/renders/residence-revit-2.webp', title: 'Residence with solar roofs', caption: 'Revit model, courtyard and terrace' },
   { src: 'img/work/ktu-cad-to-bim.webp', title: 'KTU Translational Research Centre', caption: 'Architecture and structure in Revit, from 2D drawings', link: '/work/ktu-cad-to-bim' }
 ]

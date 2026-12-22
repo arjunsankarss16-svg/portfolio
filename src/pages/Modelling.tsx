@@ -15,11 +15,16 @@ export default function Modelling() {
   const [c, setC] = useState('All')
   const list = families.filter(f => c === 'All' || f.category === c)
   const [open, setOpen] = useState<Family | null>(null)
+  const [shot, setShot] = useState<number | null>(null)
   useEffect(() => {
-    if (!open) return
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null)
+    if (!open && shot === null) return
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setOpen(null); setShot(null) }
+      if (shot !== null && e.key === 'ArrowRight') setShot((shot + 1) % models.length)
+      if (shot !== null && e.key === 'ArrowLeft') setShot((shot - 1 + models.length) % models.length)
+    }
     addEventListener('keydown', k); return () => removeEventListener('keydown', k)
-  }, [open])
+  }, [open, shot])
   const action = (f: Family) => f.access === 'free' && f.file
     ? <a className="btn pri fam-dl" href={base + f.file} download>Download{f.size ? ` · ${f.size}` : ''}</a>
     : <a className="btn fam-dl" href={request(f)}><Lock /> Request access</a>
@@ -35,11 +40,10 @@ export default function Modelling() {
       <div className="mdl">
         <h2 className="mdl-h">BIM models</h2>
         <div className="renders-grid">
-          {models.map(m => {
-            const body = <><img src={base + m.src} alt={m.title} loading="lazy" /><figcaption>{m.title}{m.caption && <small>{m.caption}</small>}</figcaption></>
-            return <figure key={m.src}>{m.link ? <Link to={m.link}>{body}</Link> : body}</figure>
+          {models.map((m, i) => {
+            const body = <><img src={base + m.src} alt={`${m.title}, ${m.caption ?? ''}`} loading="lazy" /><figcaption>{m.title}{m.caption && <small>{m.caption}</small>}</figcaption></>
+            return <Reveal key={m.src} delay={(i % 3) * 0.06}><figure>{m.link ? <Link to={m.link}>{body}</Link> : <button className="shot" onClick={() => setShot(i)}>{body}</button>}</figure></Reveal>
           })}
-          {models.length < 3 && Array.from({ length: 3 - models.length }, (_, n) => <figure key={n} className="ghost"><span>More models and renders soon</span></figure>)}
         </div>
       </div>
 
@@ -80,6 +84,13 @@ export default function Modelling() {
               </Reveal>
             ))}
           </div>
+        </div>
+      )}
+      {shot !== null && (
+        <div className="fam-modal shot-box" onClick={() => setShot(null)}>
+          <img src={base + models[shot].src} alt={models[shot].title} onClick={e => { e.stopPropagation(); setShot((shot + 1) % models.length) }} />
+          <p>{models[shot].title} · {models[shot].caption} <span>{shot + 1} / {models.length}</span></p>
+          <button className="fam-x" onClick={() => setShot(null)} aria-label="Close">×</button>
         </div>
       )}
       {open && (
