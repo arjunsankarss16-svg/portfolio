@@ -7,6 +7,7 @@ import Work from './pages/Work'
 import Project from './pages/Project'
 import Twin from './pages/Twin'
 import Modelling from './pages/Modelling'
+import ModelProject from './pages/ModelProject'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import './styles.css'
@@ -29,6 +30,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="work" element={<Work />} />
           <Route path="work/:slug" element={<Project />} />
           <Route path="modelling" element={<Modelling />} />
+          <Route path="modelling/:slug" element={<ModelProject />} />
           <Route path="families" element={<Navigate to="/modelling" replace />} />
           <Route path="twin" element={<Twin />} />
           <Route path="about" element={<About />} />

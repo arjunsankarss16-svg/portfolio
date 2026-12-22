@@ -58,10 +58,11 @@ export const familyAreas = [
 
 // Revit models and renders, one entry per project. `cover` is the front image; all `images` open in the viewer.
 // `link` (optional) points to a case study, e.g. '/work/ktu-cad-to-bim'.
-export type ModelProject = { title: string; caption: string; cover: string; images: { src: string; caption: string }[]; link?: string }
+export type ModelProject = { slug: string; title: string; caption: string; about?: string; cover: string; images: { src: string; caption: string }[]; viewer?: string; link?: string }
 export const models: ModelProject[] = [
   {
-    title: 'Residence with solar roofs', caption: 'Revit model, renders and site plan', cover: 'img/renders/residence-aerial.webp',
+    slug: 'residence', title: 'Residence with solar roofs', caption: 'Revit model, renders and site plan',
+    about: 'A single-storey residence with split mono-pitch roofs, rooftop solar arrays, skylights and a roof terrace. Modelled in Revit from concept to coordinated model, then rendered for exterior, interior and site views.', cover: 'img/renders/residence-aerial.webp',
     images: [
       { src: 'img/renders/residence-aerial.webp', caption: 'Street view render' },
       { src: 'img/renders/residence-terrace.webp', caption: 'Roof terrace and skylights' },
@@ -72,7 +73,8 @@ export const models: ModelProject[] = [
     ]
   },
   {
-    title: 'KTU Translational Research Centre', caption: 'Architecture and structure in Revit, from 2D drawings', cover: 'img/renders/ktu-trc.webp',
-    images: [{ src: 'img/renders/ktu-trc.webp', caption: 'Campus view' }, { src: 'img/renders/ktu-trc-dusk.webp', caption: 'Evening render' }], link: '/work/ktu-cad-to-bim'
+    slug: 'ktu-trc', title: 'KTU Translational Research Centre', caption: 'Architecture and structure in Revit, from 2D drawings', cover: 'img/renders/ktu-trc.webp',
+    about: 'The proposed Translational Research Centre at APJ Abdul Kalam Technological University, Kerala. Architecture and structure modelled in Revit from 2D drawings, then federated and streamed as the base of the campus digital twin.',
+    images: [{ src: 'img/renders/ktu-trc-dusk.webp', caption: 'Evening render' }], viewer: 'ktu', link: '/work/ktu-cad-to-bim'
   }
 ]
