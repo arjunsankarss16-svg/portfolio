@@ -56,13 +56,23 @@ export const familyAreas = [
   { name: 'Annotation', note: 'Tags and symbols that read shared parameters' }
 ]
 
-// Revit models and renders. `link` can point to a case study, e.g. '/work/ktu-cad-to-bim'.
-export const models: { src: string; title: string; caption?: string; link?: string }[] = [
-  { src: 'img/renders/residence-aerial.webp', title: 'Residence with solar roofs', caption: 'Street view render' },
-  { src: 'img/renders/residence-terrace.webp', title: 'Residence with solar roofs', caption: 'Roof terrace and skylights' },
-  { src: 'img/renders/residence-plan.webp', title: 'Residence with solar roofs', caption: 'Site plan view' },
-  { src: 'img/renders/residence-interior.webp', title: 'Residence with solar roofs', caption: 'Living room under the sloped roof' },
-  { src: 'img/renders/residence-revit-1.webp', title: 'Residence with solar roofs', caption: 'Revit model, carport and PV layout' },
-  { src: 'img/renders/residence-revit-2.webp', title: 'Residence with solar roofs', caption: 'Revit model, courtyard and terrace' },
-  { src: 'img/work/ktu-cad-to-bim.webp', title: 'KTU Translational Research Centre', caption: 'Architecture and structure in Revit, from 2D drawings', link: '/work/ktu-cad-to-bim' }
+// Revit models and renders, one entry per project. `cover` is the front image; all `images` open in the viewer.
+// `link` (optional) points to a case study, e.g. '/work/ktu-cad-to-bim'.
+export type ModelProject = { title: string; caption: string; cover: string; images: { src: string; caption: string }[]; link?: string }
+export const models: ModelProject[] = [
+  {
+    title: 'Residence with solar roofs', caption: 'Revit model, renders and site plan', cover: 'img/renders/residence-aerial.webp',
+    images: [
+      { src: 'img/renders/residence-aerial.webp', caption: 'Street view render' },
+      { src: 'img/renders/residence-terrace.webp', caption: 'Roof terrace and skylights' },
+      { src: 'img/renders/residence-plan.webp', caption: 'Site plan view' },
+      { src: 'img/renders/residence-interior.webp', caption: 'Living room under the sloped roof' },
+      { src: 'img/renders/residence-revit-1.webp', caption: 'Revit model, carport and PV layout' },
+      { src: 'img/renders/residence-revit-2.webp', caption: 'Revit model, courtyard and terrace' }
+    ]
+  },
+  {
+    title: 'KTU Translational Research Centre', caption: 'Architecture and structure in Revit, from 2D drawings', cover: 'img/renders/ktu-trc.webp',
+    images: [{ src: 'img/renders/ktu-trc.webp', caption: 'Campus view' }, { src: 'img/renders/ktu-trc-dusk.webp', caption: 'Evening render' }], link: '/work/ktu-cad-to-bim'
+  }
 ]

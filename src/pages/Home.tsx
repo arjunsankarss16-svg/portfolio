@@ -69,11 +69,7 @@ export default function Home() {
           <h2>KTU’s Translational Research Centre, <em>as a working twin</em></h2>
         </Reveal>
         <div className="feature-view">
-          <ModelViewer model="ktu" pins={pins} active={active} onPick={id => setActive(id || null)} />
-          <div className="readout">
-            {sel ? <><b>{sel.id}</b><span>{sel.name} · {sel.zone}</span><span>{sel.supply}°C · {sel.airflow} cfm</span><strong style={{ color: healthColor(sel.health) }}>{sel.health} health · {sel.status}</strong></>
-              : <><b>Five live sensors</b><span>Select a point on the model</span></>}
-          </div>
+          <Link to="/twin" className="feature-img"><img src={`${import.meta.env.BASE_URL}img/renders/ktu-trc.webp`} alt="KTU Translational Research Centre, exterior render" loading="lazy" /><span className="feature-cta">Open the live twin →</span></Link>
         </div>
         <div className="feature-facts">
           <Reveal><b>Federated models</b><span>Architecture, structure and MEP streamed together through Autodesk Platform Services</span></Reveal>
