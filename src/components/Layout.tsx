@@ -28,7 +28,7 @@ export default function Layout() {
   useEffect(() => { lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0); setOpen(false) }, [pathname])
 
   const label = names[pathname] ?? (pathname.startsWith('/work/') ? 'Case study' : '')
-  const dark = pathname === '/'
+  const dark = !/\/(work|twin|about|contact)(\/|$)/.test(pathname)
   return (
     <>
       <AnimatePresence>

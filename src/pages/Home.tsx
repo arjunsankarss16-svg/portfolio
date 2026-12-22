@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useState } from 'react'
-import HeroConsole from '../components/HeroConsole'
+import HeroSlider from '../components/HeroSlider'
 import ModelViewer from '../components/ModelViewer'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
@@ -27,32 +27,13 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-grid" aria-hidden="true" />
-        <HeroConsole />
-        <div className="hero-veil" aria-hidden="true" />
-        <motion.div className="hero-copy" style={{ opacity: fade, y: sink }}>
-          <motion.p className="eyebrow" {...up(0.6)}><span className="dot live" />{profile.focus}</motion.p>
-          <h1 className="hero-name">
-            {['Arjun', 'Sankar SS'].map((w, i) => (
-              <span key={w} className="mask"><motion.span initial={still ? false : { y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.7 + i * 0.12, duration: 1.1, ease }}>{i === 1 ? <em>{w}</em> : w}</motion.span></span>
-            ))}
-          </h1>
-          <motion.p className="hero-lead" {...up(1.1)}>{profile.intro}</motion.p>
-          <motion.div className="hero-cta" {...up(1.25)}>
-            <Link to="/work" className="btn pri">View selected work</Link>
-            <Link to="/contact" className="btn">Start a conversation</Link>
-          </motion.div>
-        </motion.div>
-        <motion.div className="hero-foot" {...up(1.4)}>
-          <div className="hero-co">
-            <small>Currently with</small>
-            {companies.map(c => <a key={c.name} href={c.url} target="_blank" rel="noopener">{c.name} <span>↗</span></a>)}
-          </div>
-          <div className="hero-note"><small>Based in</small>{profile.location}</div>
-          <span className="scroll-cue" aria-hidden="true">Scroll</span>
-        </motion.div>
-      </section>
+      <HeroSlider />
+
+      <div className="marquee" aria-hidden="true">
+        <div className="mq-track">
+          {[0, 1].map(n => <span key={n}>{['Revit API', 'Dynamo', 'C# / .NET', 'Autodesk Platform Services', 'Machine learning', 'Python', 'Navisworks', 'IFC / openBIM', 'Autodesk Tandem', 'React', 'Node.js'].map(t => <b key={t}>{t}<i>✦</i></b>)}</span>)}
+        </div>
+      </div>
 
       <section className="intro wrap">
         <Reveal className="intro-big">
