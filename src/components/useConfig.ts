@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { API } from '../api'
+import { API, STATIC_APS } from '../api'
+import { staticModels } from '../data/models'
 
 export type Layer = { id: string; label: string; urn: string }
 export type ModelSet = { layers: Layer[]; sensorDbIds: Record<string, number> }
@@ -9,6 +10,7 @@ let pending: Promise<Config> | null = null
 const offline: Config = { aps: false, models: {} }
 
 export function loadConfig() {
+  if (STATIC_APS) pending ??= Promise.resolve({ aps: true, models: staticModels })
   pending ??= fetch(`${API}/api/config`)
     .then(r => (r.ok ? r.json() : offline))
     .catch(() => offline)

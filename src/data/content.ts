@@ -24,8 +24,8 @@ export type Project = {
 
 export const profile = {
   name: 'Arjun Sankar SS',
-  role: 'BIM Developer',
-  focus: 'Automation · AI · Digital twins',
+  role: 'BIM Developer · Digital Twin Engineer',
+  focus: 'BIM automation · AI · Digital twins',
   location: 'Thiruvananthapuram, Kerala, India',
   email: 'arjunsankarss16@gmail.com',
   linkedin: 'https://www.linkedin.com/in/arjunsankarss',

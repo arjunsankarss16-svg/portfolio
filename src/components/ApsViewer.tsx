@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { API } from '../api'
+import { TOKEN_URL } from '../api'
 import type { Layer } from './useConfig'
 
 declare global { interface Window { Autodesk: any } }
@@ -51,7 +51,7 @@ export default function ApsViewer({ layers, visible, colors, onSelect, onFail }:
       A.Viewing.Initializer({
         env: 'AutodeskProduction2', api: 'streamingV2',
         getAccessToken: (cb: (t: string, e: number) => void) =>
-          fetch(`${API}/api/token`).then(r => r.json()).then(j => cb(j.access_token, j.expires_in)).catch(onFail)
+          fetch(TOKEN_URL).then(r => r.json()).then(j => cb(j.access_token, j.expires_in)).catch(onFail)
       }, async () => {
         if (dead || !box.current) return
         const v = new A.Viewing.GuiViewer3D(box.current, { theme: 'dark-theme' })

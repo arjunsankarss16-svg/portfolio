@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { useCallback, useState } from 'react'
-import HeroVideo from '../components/HeroVideo'
+import { useState } from 'react'
+import HeroPortrait from '../components/HeroPortrait'
 import ModelViewer from '../components/ModelViewer'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
@@ -23,29 +23,28 @@ export default function Home() {
   const [active, setActive] = useState<string | null>(null)
   const pins = Object.fromEntries(data.map(r => [r.id, healthColor(r.health)]))
   const sel = data.find(r => r.id === active)
-  const [shown, setShown] = useState(false)
-  const onReveal = useCallback(() => setShown(true), [])
-  const up = (d: number) => (still ? {} : { initial: { opacity: 0, y: 24, filter: 'blur(8px)' }, animate: shown ? { opacity: 1, y: 0, filter: 'blur(0px)' } : undefined, transition: { delay: d, duration: 1, ease } })
+  const up = (d: number) => (still ? {} : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: d, duration: 1, ease } })
 
   return (
     <>
       <section className="hero">
-        <HeroVideo onReveal={onReveal} />
+        <div className="hero-grid" aria-hidden="true" />
+        <HeroPortrait />
         <div className="hero-veil" aria-hidden="true" />
         <motion.div className="hero-copy" style={{ opacity: fade, y: sink }}>
-          <motion.p className="eyebrow" {...up(0)}><span className="dot live" />{profile.role} · {profile.focus}</motion.p>
+          <motion.p className="eyebrow" {...up(0.6)}><span className="dot live" />{profile.focus}</motion.p>
           <h1 className="hero-name">
             {['Arjun', 'Sankar SS'].map((w, i) => (
-              <span key={w} className="mask"><motion.span initial={still ? false : { y: '110%', opacity: 0 }} animate={shown ? { y: 0, opacity: 1 } : undefined} transition={{ delay: 0.15 + i * 0.12, duration: 1.1, ease }}>{i === 1 ? <em>{w}</em> : w}</motion.span></span>
+              <span key={w} className="mask"><motion.span initial={still ? false : { y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.7 + i * 0.12, duration: 1.1, ease }}>{i === 1 ? <em>{w}</em> : w}</motion.span></span>
             ))}
           </h1>
-          <motion.p className="hero-lead" {...up(0.45)}>{profile.intro}</motion.p>
-          <motion.div className="hero-cta" {...up(0.6)}>
+          <motion.p className="hero-lead" {...up(1.1)}>{profile.intro}</motion.p>
+          <motion.div className="hero-cta" {...up(1.25)}>
             <Link to="/work" className="btn pri">View selected work</Link>
             <Link to="/contact" className="btn">Start a conversation</Link>
           </motion.div>
         </motion.div>
-        <motion.div className="hero-foot" {...up(0.75)}>
+        <motion.div className="hero-foot" {...up(1.4)}>
           <div className="hero-co">
             <small>Currently with</small>
             {companies.map(c => <a key={c.name} href={c.url} target="_blank" rel="noopener">{c.name} <span>↗</span></a>)}
