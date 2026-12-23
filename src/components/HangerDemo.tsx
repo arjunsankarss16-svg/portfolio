@@ -1,6 +1,7 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Edges, GizmoHelper, GizmoViewcube, OrbitControls } from '@react-three/drei'
 import { useMemo, useRef, useState } from 'react'
+import Shell, { Dialog } from './revit/Shell'
 import type { Group } from 'three'
 
 /*
@@ -149,8 +150,6 @@ function Slab() {
   )
 }
 
-const tabs = ['File', 'Architecture', 'Structure', 'Systems', 'Insert', 'Annotate', 'Analyze', 'Manage', 'Add-Ins', 'BIMLABS']
-
 export default function HangerDemo() {
   const [sel, setSel] = useState<string[]>(['d1'])
   const [hover, setHover] = useState<string | null>(null)
@@ -169,84 +168,18 @@ export default function HangerDemo() {
   const first = runs.find(r => r.id === (hover ?? sel[0]))
   const flipKind = (k: Kind) => { setKinds(v => v.includes(k) ? v.filter(x => x !== k) : [...v, k]); setPlaced(null) }
 
+  const props: [string, string][] | undefined = first && [
+    [`${first.kind === 'duct' ? 'Ducts' : first.kind === 'pipe' ? 'Pipes' : 'Cable Trays'}`, `${runs.filter(r => sel.includes(r.id) && r.kind === first.kind).length || 1} selected`],
+    ['System', first.label.replace(/ (duct|pipe)$/, '')], ['Size', first.size], ['Offset', `${Math.round(first.pts[0][1] * 1000)} mm`], ['Reference Level', 'Level 1']
+  ]
+  const ctl = useRef<any>(null)
   return (
-    <div className="rv" aria-label="Interactive Hanger Manager demo in a Revit-style window">
-      <div className="rv-title">
-        <i className="rv-logo">R</i>
-        <span>Autodesk Revit 2024 - DG_Office_MEP.rvt - 3D View: {'{3D - MEP}'}</span>
-        <span className="rv-win"><i>–</i><i>▢</i><i>×</i></span>
-      </div>
-      <div className="rv-tabs">{tabs.map(t => <span key={t} className={t === 'BIMLABS' ? 'on' : t === 'File' ? 'file' : ''}>{t}</span>)}</div>
-      <div className="rv-ribbon">
-        <div className="rv-panel">
-          <button className="rv-big"><b>⇱</b>Modify</button>
-          <small>Select</small>
-        </div>
-        <div className="rv-panel">
-          <button className={`rv-big ${dialog ? 'on' : ''}`} onClick={() => setDialog(true)}><b className="rv-ico">⊓</b>Hanger<br />Manager</button>
-          <button className="rv-big dim"><b className="rv-ico">▭</b>Wall<br />Openings</button>
-          <button className="rv-big dim"><b className="rv-ico">➜</b>Airflow<br />Arrows</button>
-          <small>BIMLABS · MEP</small>
-        </div>
-        <div className="rv-panel hide-s">
-          <button className="rv-big dim"><b className="rv-ico">⌗</b>Tag<br />Align</button>
-          <button className="rv-big dim"><b className="rv-ico">✎</b>Smart<br />Annotate</button>
-          <small>BIMLABS · Annotation</small>
-        </div>
-      </div>
-
-      <div className="rv-body">
-        <aside className="rv-side">
-          <div className="rv-pal">
-            <h4>Properties</h4>
-            {first ? (
-              <>
-                <p className="rv-fam">{family[first.kind]}</p>
-                <dl>
-                  <dt>{first.kind === 'duct' ? 'Ducts' : first.kind === 'pipe' ? 'Pipes' : 'Cable Trays'} ({runs.filter(r => sel.includes(r.id) && r.kind === first.kind).length || 1})</dt><dd />
-                  <dt>System</dt><dd>{first.label.replace(/ (duct|pipe)$/, '')}</dd>
-                  <dt>Size</dt><dd>{first.size}</dd>
-                  <dt>Offset</dt><dd>{Math.round(first.pts[0][1] * 1000)} mm</dd>
-                  <dt>Reference Level</dt><dd>Level 1</dd>
-                </dl>
-              </>
-            ) : <p className="rv-fam">No selection</p>}
-          </div>
-          <div className="rv-pal">
-            <h4>Project Browser</h4>
-            <ul className="rv-tree">
-              <li>Views (all)<ul>
-                <li>Floor Plans<ul><li>Level 1</li><li>Level 1 - MEP</li></ul></li>
-                <li className="on">3D Views<ul><li className="on">{'{3D - MEP}'}</li></ul></li>
-                <li>Sections</li>
-              </ul></li>
-              <li>Sheets (all)</li>
-              <li>Families</li>
-            </ul>
-          </div>
-        </aside>
-
-        <div className="rv-view">
-          <Canvas camera={{ position: [7, 5.5, 12], fov: 42 }} dpr={[1, 2]} onPointerMissed={() => setHover(null)}>
-            <Clock onTime={t => (now.current = t)} />
-            <color attach="background" args={['#ffffff']} />
-            <ambientLight intensity={1.1} />
-            <directionalLight position={[6, 12, 8]} intensity={1.3} />
-            <group position={[0, -2.6, -1.5]}>
-              <Slab />
-              {runs.map(r => <RunMesh key={r.id} r={r} selected={sel.includes(r.id)} hover={hover === r.id} onPick={() => toggle(r.id)} onHover={h => setHover(h ? r.id : null)} />)}
-              {placed?.list.map((h, i) => <HangerMesh key={`${placed.born}-${i}`} h={h} delay={i * 0.04} born={placed.born} />)}
-            </group>
-            <OrbitControls makeDefault enablePan={false} enableZoom={false} target={[-2.6, 0.4, 0.4]} minPolarAngle={0.5} maxPolarAngle={1.5} />
-            <GizmoHelper alignment="top-right" margin={[62, 62]}>
-              <GizmoViewcube color="#eef1f5" hoverColor="#cfe3ff" textColor="#1f2733" strokeColor="#6b7686" opacity={1} />
-            </GizmoHelper>
-          </Canvas>
-
-          {dialog && (
-            <div className="rv-dlg" role="dialog" aria-label="Hanger Manager">
-              <div className="rv-dlg-t"><i className="rv-logo sm">R</i>Hanger Manager · BIMLABS<button onClick={() => setDialog(false)} aria-label="Close dialog">×</button></div>
-              <div className="rv-dlg-b">
+    <Shell active="hanger-placer" file="DG_Office_MEP.rvt" view="3D View: {3D - MEP}" onTool={() => setDialog(true)}
+      propsTitle={first ? family[first.kind] : undefined} props={props}
+      browser={[{ label: 'Views (all)', children: [{ label: 'Floor Plans', children: [{ label: 'Level 1' }, { label: 'Level 1 - MEP' }] }, { label: '3D Views', children: [{ label: '{3D - MEP}', on: true }] }, { label: 'Sections' }] }, { label: 'Sheets (all)' }, { label: 'Families' }]}
+      status={hover ? `${first?.label} : ${first?.size}` : 'Click to select · drag to orbit · right-drag to pan · wheel to zoom'}
+      dialog={dialog ? (
+        <Dialog title="Hanger Manager · BIMLABS" onClose={() => setDialog(false)}>
                 <p className="rv-lbl">Categories</p>
                 <div className="rv-checks">
                   {([['duct', 'Ducts'], ['tray', 'Cable Trays'], ['pipe', 'Pipes']] as const).map(([k, l]) => (
@@ -288,16 +221,26 @@ export default function HangerDemo() {
                     {summary.map(({ r, n, max }) => <div key={r.id}><span>{r.label} {r.size}</span><span>{n} · max {max.toFixed(1)} m</span></div>)}
                   </div>
                 )}
-              </div>
-            </div>
-          )}
-          {!dialog && <button className="rv-reopen" onClick={() => setDialog(true)}>Open Hanger Manager</button>}
-        </div>
+        </Dialog>
+      ) : <button className="rv-reopen" onClick={() => setDialog(true)}>Open Hanger Manager</button>}>
+      <Canvas camera={{ position: [7, 5.5, 12], fov: 42 }} dpr={[1, 2]} onPointerMissed={() => setHover(null)}>
+        <Clock onTime={t => (now.current = t)} />
+        <color attach="background" args={['#ffffff']} />
+        <ambientLight intensity={1.1} />
+        <directionalLight position={[6, 12, 8]} intensity={1.3} />
+        <group position={[0, -2.6, -1.5]}>
+          <Slab />
+          {runs.map(r => <RunMesh key={r.id} r={r} selected={sel.includes(r.id)} hover={hover === r.id} onPick={() => toggle(r.id)} onHover={h => setHover(h ? r.id : null)} />)}
+          {placed?.list.map((h, i) => <HangerMesh key={`${placed.born}-${i}`} h={h} delay={i * 0.04} born={placed.born} />)}
+        </group>
+        <OrbitControls ref={ctl} makeDefault enablePan enableZoom zoomToCursor minDistance={4} maxDistance={30} target={[-2.6, 0.4, 0.4]} minPolarAngle={0.2} maxPolarAngle={1.55} />
+        <GizmoHelper alignment="top-right" margin={[62, 62]}>
+          <GizmoViewcube color="#eef1f5" hoverColor="#cfe3ff" textColor="#1f2733" strokeColor="#6b7686" opacity={1} />
+        </GizmoHelper>
+      </Canvas>
+      <div className="rv-navbar">
+        <button onClick={() => ctl.current?.reset()} aria-label="Zoom to fit">⤢</button>
       </div>
-      <div className="rv-status">
-        <span>{hover ? `${first?.label} : ${first?.size}` : 'Click to select, click again to deselect · drag to orbit'}</span>
-        <span className="hide-s">1 : 100 · Medium · Shaded</span>
-      </div>
-    </div>
+    </Shell>
   )
 }

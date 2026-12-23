@@ -5,7 +5,16 @@ import Magnetic from '../components/Magnetic'
 import Cover from '../components/Cover'
 import { lazy, Suspense } from 'react'
 
-const HangerDemo = lazy(() => import('../components/HangerDemo'))
+const demos: Record<string, ReturnType<typeof lazy>> = {
+  'hanger-placer': lazy(() => import('../components/HangerDemo')),
+  'sleeve-opening': lazy(() => import('../components/demos/WallOpenings')),
+  'airflow-arrows': lazy(() => import('../components/demos/AirflowArrows')),
+  'tag-align': lazy(() => import('../components/demos/TagAlign')),
+  'smart-annotate': lazy(() => import('../components/demos/SmartAnnotate')),
+  'view-purger': lazy(() => import('../components/demos/ViewPurger')),
+  'unplaced-views': lazy(() => import('../components/demos/UnplacedViews')),
+  'unplaced-legends': lazy(() => import('../components/demos/UnplacedLegends'))
+}
 import { projects } from '../data/content'
 
 export default function Project() {
@@ -17,6 +26,7 @@ export default function Project() {
   const j = pool.findIndex(x => x.slug === slug)
   const next = pool[(j + 1) % pool.length]
   const has3d = p.model || p.demo
+  const Demo = demos[p.slug]
   return (
     <article className="page">
       <div className="wrap">
@@ -29,12 +39,20 @@ export default function Project() {
           {p.link && <div className="meta-cta"><Magnetic><a href={p.link.href} target="_blank" rel="noopener" className="btn">{p.link.label} ↗</a></Magnetic></div>}
         </div>
       </div>
-      <div className="wrap-wide">
-        <div className={p.slug === 'hanger-placer' ? 'proj-demo' : 'proj-media'}>
-          {p.slug === 'hanger-placer' ? <Suspense fallback={<div className="viewer-wait">Loading demo</div>}><HangerDemo /></Suspense>
-            : has3d ? <ModelViewer model={p.model} layers={p.layers} demo={p.demo} /> : <div className="proj-art"><Cover slug={p.slug} alt={p.title} eager /></div>}
+      {Demo ? (
+        <div className="wrap">
+          <div className="proj-demo">
+            <p className="demo-label">Live demo · try it like the real add-in</p>
+            <Suspense fallback={<div className="viewer-wait">Loading demo</div>}><Demo /></Suspense>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="wrap-wide">
+          <div className="proj-media">
+            {has3d ? <ModelViewer model={p.model} layers={p.layers} demo={p.demo} /> : <div className="proj-art"><Cover slug={p.slug} alt={p.title} eager /></div>}
+          </div>
+        </div>
+      )}
       <div className="wrap">
         <Reveal className="lead"><p>{p.summary}</p></Reveal>
         <div className="case">
