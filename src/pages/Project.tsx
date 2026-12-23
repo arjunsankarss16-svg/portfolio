@@ -13,7 +13,9 @@ export default function Project() {
   const i = projects.findIndex(p => p.slug === slug)
   const p = projects[i]
   if (!p) return <section className="wrap page"><h1 className="title">Project not found</h1><Link to="/work" className="btn">Back to work</Link></section>
-  const next = projects[(i + 1) % projects.length]
+  const pool = p && p.kind.includes('add-in') ? projects.filter(x => x.kind.includes('add-in')) : projects
+  const j = pool.findIndex(x => x.slug === slug)
+  const next = pool[(j + 1) % pool.length]
   const has3d = p.model || p.demo
   return (
     <article className="page">

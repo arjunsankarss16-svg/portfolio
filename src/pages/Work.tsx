@@ -4,21 +4,23 @@ import WorkList from '../components/WorkList'
 import Cover from '../components/Cover'
 import { inDevelopment, projects } from '../data/content'
 
+// Work shows AI & BIM automation only; digital twins and modelling have their own pages.
+const addins = projects.filter(p => p.kind.includes('add-in'))
 const filters: [string, (k: string) => boolean][] = [
-  ['All', () => true],
-  ['AI & BIM automation', k => k.includes('add-in')],
-  ['Digital twins', k => k.includes('APS')],
-  ['BIM modelling', k => k.includes('BIM modelling')]
+  ['All add-ins', () => true],
+  ['MEP & HVAC', k => /MEP|HVAC/.test(k)],
+  ['Annotation', k => k.includes('Annotation')],
+  ['Model audit', k => k.includes('Model audit')]
 ]
 
 export default function Work() {
   const [f, setF] = useState(0)
   const [grid, setGrid] = useState(false)
-  const list = projects.filter(p => filters[f][1](p.kind))
+  const list = addins.filter(p => filters[f][1](p.kind))
   return (
     <section className="wrap page">
-      <p className="label">Work</p>
-      <h1 className="title">Automation, twins and<br /><em>the engineering</em> behind them</h1>
+      <p className="label">AI &amp; BIM automation</p>
+      <h1 className="title">Revit add-ins,<br /><em>engineered for delivery</em></h1>
       <div className="toolbar">
         <div className="chips">
           {filters.map(([l], i) => <button key={l} className={f === i ? 'on' : ''} onClick={() => setF(i)}>{l}{f === i && <sup>{list.length}</sup>}</button>)}

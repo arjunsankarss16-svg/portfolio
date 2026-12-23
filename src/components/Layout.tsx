@@ -7,8 +7,8 @@ import Clock from './Clock'
 import { Icon, SocialRail, socials } from './Social'
 import { companies, profile, projects } from '../data/content'
 
-const links: [string, string][] = [['/work', 'Work'], ['/modelling', 'Modelling & families'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
-const names: Record<string, string> = { '/': 'Home', '/work': 'Work', '/modelling': 'Modelling & families', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact' }
+const links: [string, string][] = [['/work', 'Automation'], ['/modelling', 'Modelling & families'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
+const names: Record<string, string> = { '/': 'Home', '/work': 'Automation', '/modelling': 'Modelling & families', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact' }
 let lenis: Lenis | null = null
 
 export default function Layout() {

@@ -229,23 +229,44 @@ export const projects: Project[] = [
   },
   {
     slug: 'unplaced-views',
-    title: 'Unplaced Views & Legends',
+    title: 'Unplaced Views',
     kind: 'Revit add-in · Model audit',
     area: 'Model audit',
     year: '2026',
-    version: '1.0.1 / 1.0.0',
+    version: '1.0.1',
     status: 'Released',
     revit: '2022',
-    summary: 'Two read-only audit tools that show at a glance which views and legends are on sheets, and which are not.',
-    problem: 'Projects collect working views that never reach a sheet, and legends can sit on many sheets or none. Revit does not show either in one place.',
-    objective: 'Show at a glance which views and legends are placed on sheets, and where.',
-    scope: 'Plans, sections, elevations, 3D, drafting views, legends and schedules. Read only: nothing in the model changes.',
+    summary: 'A read-only audit for Revit 2022 that lists every view and the sheets it sits on, so unplaced views stand out at once.',
+    problem: 'Projects collect working views that never reach a sheet. Revit 2023 and later can filter these in the Project Browser, but Revit 2022 has no built-in way to see them in one place.',
+    objective: 'Bring a “not on sheets” view audit to teams still working in Revit 2022.',
+    scope: 'Floor plans, sections, elevations, 3D and drafting views. Read only: nothing in the model changes.',
     built: [
-      'Unplaced Views lists every view with the sheets it is on, filtered by view type',
-      'Unplaced Legends lists each legend with its element count and sheets',
-      'Any view or legend opens directly from the list'
+      'Lists every view with the sheets it is placed on, or “Not placed”',
+      'Filters by view type, with totals for placed and unplaced views',
+      'Opens any view straight from the list'
     ],
-    outcome: ['Released as model audit utilities'],
+    outcome: ['Released for Revit 2022 projects'],
+    stack: ['C#', 'Revit API']
+  },
+  {
+    slug: 'unplaced-legends',
+    title: 'Unplaced Legends',
+    kind: 'Revit add-in · Model audit',
+    area: 'Model audit',
+    year: '2026',
+    version: '1.0.0',
+    status: 'Released',
+    revit: '2022',
+    summary: 'A read-only audit for Revit 2022 that shows which legends are on sheets, which sheets, and which are not placed at all.',
+    problem: 'Legends can sit on many sheets or none, and Revit 2022 gives no single view of where each one is used. Later Revit versions cover this natively.',
+    objective: 'Show legend placement and usage at a glance for Revit 2022 users.',
+    scope: 'All project legends, their element counts and sheet placements. Read only: nothing in the model changes.',
+    built: [
+      'Lists each legend with its element count and the sheets it is on',
+      'Tabs for all, unplaced, placed and multi-sheet legends',
+      'Opens any legend straight from the list'
+    ],
+    outcome: ['Released for Revit 2022 projects'],
     stack: ['C#', 'Revit API']
   },
   {
