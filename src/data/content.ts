@@ -18,6 +18,7 @@ export type Project = {
   scope?: string
   status?: string
   revit?: string
+  video?: string // add-in walkthrough: a file in public/video/ (e.g. 'video/hanger-manager.mp4') or a YouTube embed URL
   area?: string
   featured?: boolean
 }

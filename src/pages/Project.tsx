@@ -42,6 +42,16 @@ export default function Project() {
           {p.objective ? <Reveal delay={0.06}><h2>Objective</h2><p>{p.objective}</p></Reveal> : <Reveal delay={0.06}><h2>What I built</h2><ul>{p.built.map(b => <li key={b}>{b}</li>)}</ul></Reveal>}
           {p.scope ? <Reveal delay={0.12}><h2>Scope</h2><p>{p.scope}</p></Reveal> : <Reveal delay={0.12}><h2>Result</h2><ul className="res">{p.outcome.map(b => <li key={b}>{b}</li>)}</ul></Reveal>}
         </div>
+        {p.kind.includes('add-in') && (
+          <Reveal className="pvid">
+            <h2 className="pvid-h">See it <em>in Revit</em></h2>
+            {p.video
+              ? (p.video.startsWith('http')
+                ? <iframe src={p.video} title={`${p.title} walkthrough`} allow="fullscreen; picture-in-picture" loading="lazy" />
+                : <video src={import.meta.env.BASE_URL + p.video} controls preload="metadata" playsInline poster={`${import.meta.env.BASE_URL}img/work/${p.slug}.webp`} />)
+              : <div className="pvid-soon"><span>▶</span><p>Walkthrough video of {p.title} in Revit, coming soon</p></div>}
+          </Reveal>
+        )}
         {p.objective && <div className="case two">
           <Reveal><h2>What it does</h2><ul>{p.built.map(b => <li key={b}>{b}</li>)}</ul></Reveal>
           <Reveal delay={0.06}><h2>Status</h2><ul className="res">{[p.status, ...p.outcome].filter(Boolean).map(b => <li key={b}>{b}</li>)}</ul></Reveal>

@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Edges, OrbitControls } from '@react-three/drei'
+import { Edges, GizmoHelper, GizmoViewcube, OrbitControls } from '@react-three/drei'
 import { useMemo, useRef, useState } from 'react'
 import type { Group } from 'three'
 
@@ -19,11 +19,15 @@ type HType = 'trapeze' | 'clevis'
 
 const CEIL = 3.6
 const runs: Run[] = [
-  { id: 'd1', label: 'Supply duct', kind: 'duct', size: '600 × 400', w: 0.6, h: 0.4, pts: [[-8, 2.95, -2], [3.5, 2.95, -2], [3.5, 2.95, 5.5]] },
-  { id: 'p1', label: 'Chilled water pipe', kind: 'pipe', size: 'Ø100', w: 0.11, h: 0.11, pts: [[-8, 3.15, 0.6], [6, 3.15, 0.6]] },
+  { id: 'd1', label: 'Supply Air duct', kind: 'duct', size: '600 × 400', w: 0.6, h: 0.4, pts: [[-8, 2.95, -2], [3.5, 2.95, -2], [3.5, 2.95, 5.5]] },
+  { id: 'd2', label: 'Return Air duct', kind: 'duct', size: '500 × 300', w: 0.5, h: 0.3, pts: [[-8, 3.05, -0.6], [5.5, 3.05, -0.6]] },
+  { id: 'p1', label: 'Chilled Water pipe', kind: 'pipe', size: 'Ø100', w: 0.11, h: 0.11, pts: [[-8, 3.15, 0.6], [6, 3.15, 0.6]] },
   { id: 'p2', label: 'Condensate pipe', kind: 'pipe', size: 'Ø50', w: 0.06, h: 0.06, pts: [[-8, 3.25, 1.4], [1.5, 3.25, 1.4], [1.5, 3.25, 5.5]] },
-  { id: 't1', label: 'Cable tray', kind: 'tray', size: '300 W', w: 0.3, h: 0.1, pts: [[-8, 3.2, 3], [-0.5, 3.2, 3]] }
+  { id: 't1', label: 'Cable tray', kind: 'tray', size: '300 W', w: 0.3, h: 0.1, pts: [[-8, 3.2, 3], [-0.5, 3.2, 3]] },
+  { id: 't2', label: 'Cable tray', kind: 'tray', size: '450 W', w: 0.45, h: 0.1, pts: [[-8, 3.25, 4.4], [6, 3.25, 4.4]] }
 ]
+const sysColor: Record<string, string> = { d1: '#9fc3e6', d2: '#c9a3d6', p1: '#5f8fd6', p2: '#6dbb8c', t1: '#c8b59a', t2: '#c8b59a' }
+const family: Record<Kind, string> = { duct: 'Rectangular Duct : Mitered Elbows', pipe: 'Pipe Types : Standard', tray: 'Cable Tray with Fittings : Ladder' }
 
 // Typical maximum spacings (m). Replace with the plugin's own table.
 export function maxSpacing(r: Run) {
@@ -50,7 +54,7 @@ export function place(r: Run, endOffset: number, override: number | null, type: 
   return out
 }
 
-const INK = '#8a96ab', BLUE = '#0f8b74', ORANGE = '#ff8a3d'
+const INK = '#6b7686', SEL = '#2f7fe0', ORANGE = '#e8772e'
 
 function Segment({ a, b, r, color }: { a: V3; b: V3; r: Run; color: string }) {
   const axis = a[0] !== b[0] ? 0 : 2
@@ -73,7 +77,7 @@ function Segment({ a, b, r, color }: { a: V3; b: V3; r: Run; color: string }) {
 }
 
 function RunMesh({ r, selected, hover, onPick, onHover }: { r: Run; selected: boolean; hover: boolean; onPick: () => void; onHover: (h: boolean) => void }) {
-  const color = selected ? BLUE : hover ? '#7fd9c5' : r.kind === 'duct' ? '#b9c3d1' : r.kind === 'tray' ? '#c8b59a' : '#9fb0c8'
+  const color = selected ? SEL : hover ? '#8fc0ff' : sysColor[r.id]
   return (
     <group onClick={e => { e.stopPropagation(); onPick() }}
       onPointerOver={e => { e.stopPropagation(); onHover(true); document.body.style.cursor = 'pointer' }}
@@ -125,6 +129,28 @@ function Clock({ onTime }: { onTime: (t: number) => void }) {
   return null
 }
 
+function Slab() {
+  // Concrete slab with downstand beams and columns, drawn semi-transparent like Revit's see-through slab.
+  return (
+    <group>
+      <mesh position={[-1, CEIL + 0.12, 1.75]}>
+        <boxGeometry args={[16.5, 0.24, 9.5]} />
+        <meshStandardMaterial color="#c9c6bf" transparent opacity={0.38} depthWrite={false} />
+        <Edges color="#8f8a80" />
+      </mesh>
+      {[-2.75, 6.25].map(z => (
+        <mesh key={z} position={[-1, CEIL - 0.25, z]}><boxGeometry args={[16.5, 0.5, 0.35]} /><meshStandardMaterial color="#d6d3cc" /><Edges color="#8f8a80" /></mesh>
+      ))}
+      {[[-9, -2.75], [-9, 6.25], [7, -2.75], [7, 6.25]].map(([x, z]) => (
+        <mesh key={`${x}${z}`} position={[x, CEIL / 2, z]}><boxGeometry args={[0.45, CEIL, 0.45]} /><meshStandardMaterial color="#d6d3cc" /><Edges color="#8f8a80" /></mesh>
+      ))}
+      <mesh position={[-1, -0.01, 1.75]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[16.5, 9.5]} /><meshStandardMaterial color="#e7e5df" /></mesh>
+    </group>
+  )
+}
+
+const tabs = ['File', 'Architecture', 'Structure', 'Systems', 'Insert', 'Annotate', 'Analyze', 'Manage', 'Add-Ins', 'BIMLABS']
+
 export default function HangerDemo() {
   const [sel, setSel] = useState<string[]>(['d1'])
   const [hover, setHover] = useState<string | null>(null)
@@ -132,74 +158,145 @@ export default function HangerDemo() {
   const [offset, setOffset] = useState(0.6)
   const [custom, setCustom] = useState<number | null>(null)
   const [placed, setPlaced] = useState<{ list: Hanger[]; born: number } | null>(null)
+  const [dialog, setDialog] = useState(true)
+  const [kinds, setKinds] = useState<Kind[]>(['duct', 'pipe', 'tray'])
   const now = useRef(0)
 
   const toggle = (id: string) => { setSel(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]); setPlaced(null) }
-  const run = () => setPlaced({ list: runs.filter(r => sel.includes(r.id)).flatMap(r => place(r, offset, custom, type)), born: now.current })
-  const summary = useMemo(() => !placed ? [] : runs.filter(r => sel.includes(r.id)).map(r => {
-    const hs = placed.list.filter(h => h.run === r.id)
-    return { r, n: hs.length, max: custom ?? maxSpacing(r) }
-  }), [placed])
+  const active = runs.filter(r => sel.includes(r.id) && kinds.includes(r.kind))
+  const run = () => setPlaced({ list: active.flatMap(r => place(r, offset, custom, type)), born: now.current })
+  const summary = useMemo(() => !placed ? [] : active.map(r => ({ r, n: placed.list.filter(h => h.run === r.id).length, max: custom ?? maxSpacing(r) })), [placed])
+  const first = runs.find(r => r.id === (hover ?? sel[0]))
+  const flipKind = (k: Kind) => { setKinds(v => v.includes(k) ? v.filter(x => x !== k) : [...v, k]); setPlaced(null) }
 
   return (
-    <div className="hd">
-      <div className="hd-view">
-        <Canvas camera={{ position: [7.5, 5, 10], fov: 42 }} dpr={[1, 2]} onPointerMissed={() => setHover(null)}>
-          <Clock onTime={t => (now.current = t)} />
-          <ambientLight intensity={1.1} />
-          <directionalLight position={[6, 12, 8]} intensity={1.4} />
-          <group position={[0, -2.6, -1.5]}>
-            <mesh position={[-1, CEIL + 0.1, 1.75]}>
-              <boxGeometry args={[16.5, 0.2, 9.5]} />
-              <meshStandardMaterial color="#3aa8ff" transparent opacity={0.05} />
-              <Edges color="#b5bfcd" />
-            </mesh>
-            {[-2.75, 6.25].map(z => (
-              <mesh key={z} position={[-1, CEIL - 0.25, z]}><boxGeometry args={[16.5, 0.3, 0.3]} /><meshStandardMaterial color="#e9edf2" /><Edges color="#b5bfcd" /></mesh>
-            ))}
-            <gridHelper args={[18, 18, '#c3ccd8', '#dde2e9']} position={[-1, 0, 1.75]} />
-            {runs.map(r => <RunMesh key={r.id} r={r} selected={sel.includes(r.id)} hover={hover === r.id} onPick={() => toggle(r.id)} onHover={h => setHover(h ? r.id : null)} />)}
-            {placed?.list.map((h, i) => <HangerMesh key={`${placed.born}-${i}`} h={h} delay={i * 0.05} born={placed.born} />)}
-          </group>
-          <OrbitControls enablePan={false} enableZoom={false} target={[-1, 0.6, 0]} minPolarAngle={0.4} maxPolarAngle={1.45} />
-        </Canvas>
-        <p className="hd-hint">{hover ? `${runs.find(r => r.id === hover)!.label} · ${runs.find(r => r.id === hover)!.size}` : 'Click a duct, pipe or tray to select it · drag to rotate'}</p>
+    <div className="rv" aria-label="Interactive Hanger Manager demo in a Revit-style window">
+      <div className="rv-title">
+        <i className="rv-logo">R</i>
+        <span>Autodesk Revit 2024 - DG_Office_MEP.rvt - 3D View: {'{3D - MEP}'}</span>
+        <span className="rv-win"><i>–</i><i>▢</i><i>×</i></span>
+      </div>
+      <div className="rv-tabs">{tabs.map(t => <span key={t} className={t === 'BIMLABS' ? 'on' : t === 'File' ? 'file' : ''}>{t}</span>)}</div>
+      <div className="rv-ribbon">
+        <div className="rv-panel">
+          <button className="rv-big"><b>⇱</b>Modify</button>
+          <small>Select</small>
+        </div>
+        <div className="rv-panel">
+          <button className={`rv-big ${dialog ? 'on' : ''}`} onClick={() => setDialog(true)}><b className="rv-ico">⊓</b>Hanger<br />Manager</button>
+          <button className="rv-big dim"><b className="rv-ico">▭</b>Wall<br />Openings</button>
+          <button className="rv-big dim"><b className="rv-ico">➜</b>Airflow<br />Arrows</button>
+          <small>BIMLABS · MEP</small>
+        </div>
+        <div className="rv-panel hide-s">
+          <button className="rv-big dim"><b className="rv-ico">⌗</b>Tag<br />Align</button>
+          <button className="rv-big dim"><b className="rv-ico">✎</b>Smart<br />Annotate</button>
+          <small>BIMLABS · Annotation</small>
+        </div>
       </div>
 
-      <div className="hd-panel">
-        <div className="hd-step"><span>1</span><b>Select runs</b></div>
-        <div className="hd-runs">
-          {runs.map(r => (
-            <button key={r.id} className={sel.includes(r.id) ? 'on' : ''} aria-pressed={sel.includes(r.id)} onClick={() => toggle(r.id)}>
-              <b>{r.label}</b><small>{r.size}</small>
-            </button>
-          ))}
-        </div>
-        <div className="hd-step"><span>2</span><b>Hanger settings</b></div>
-        <label htmlFor="hd-type">Hanger type</label>
-        <div className="chips sm" id="hd-type">
-          {([['auto', 'Auto'], ['trapeze', 'Trapeze'], ['clevis', 'Clevis']] as const).map(([v, l]) => (
-            <button key={v} className={type === v ? 'on' : ''} onClick={() => { setType(v); setPlaced(null) }}>{l}</button>
-          ))}
-        </div>
-        <label htmlFor="hd-off">Clearance from ends and fittings <b>{offset.toFixed(2)} m</b></label>
-        <input id="hd-off" type="range" min="0.2" max="1.2" step="0.05" value={offset} onChange={e => { setOffset(+e.target.value); setPlaced(null) }} />
-        <label htmlFor="hd-sp">Maximum spacing <b>{custom ? `${custom.toFixed(1)} m` : 'By size'}</b></label>
-        <div className="hd-sp">
-          <input id="hd-sp" type="range" min="1.5" max="4.5" step="0.1" value={custom ?? 3} disabled={custom === null} onChange={e => { setCustom(+e.target.value); setPlaced(null) }} />
-          <button className={custom === null ? 'on' : ''} onClick={() => { setCustom(custom === null ? 3 : null); setPlaced(null) }}>By size</button>
-        </div>
-        <div className="hd-step"><span>3</span><b>Run</b></div>
-        <div className="hd-actions">
-          <button className="btn pri" disabled={!sel.length} onClick={run}>Place hangers</button>
-          <button className="btn" onClick={() => setPlaced(null)}>Reset</button>
-        </div>
-        {placed && (
-          <div className="hd-out" aria-live="polite">
-            <p><b>{placed.list.length}</b> hangers placed</p>
-            {summary.map(({ r, n, max }) => <div key={r.id}><span>{r.label}</span><span>{n} · max {max.toFixed(1)} m</span></div>)}
+      <div className="rv-body">
+        <aside className="rv-side">
+          <div className="rv-pal">
+            <h4>Properties</h4>
+            {first ? (
+              <>
+                <p className="rv-fam">{family[first.kind]}</p>
+                <dl>
+                  <dt>{first.kind === 'duct' ? 'Ducts' : first.kind === 'pipe' ? 'Pipes' : 'Cable Trays'} ({runs.filter(r => sel.includes(r.id) && r.kind === first.kind).length || 1})</dt><dd />
+                  <dt>System</dt><dd>{first.label.replace(/ (duct|pipe)$/, '')}</dd>
+                  <dt>Size</dt><dd>{first.size}</dd>
+                  <dt>Offset</dt><dd>{Math.round(first.pts[0][1] * 1000)} mm</dd>
+                  <dt>Reference Level</dt><dd>Level 1</dd>
+                </dl>
+              </>
+            ) : <p className="rv-fam">No selection</p>}
           </div>
-        )}
+          <div className="rv-pal">
+            <h4>Project Browser</h4>
+            <ul className="rv-tree">
+              <li>Views (all)<ul>
+                <li>Floor Plans<ul><li>Level 1</li><li>Level 1 - MEP</li></ul></li>
+                <li className="on">3D Views<ul><li className="on">{'{3D - MEP}'}</li></ul></li>
+                <li>Sections</li>
+              </ul></li>
+              <li>Sheets (all)</li>
+              <li>Families</li>
+            </ul>
+          </div>
+        </aside>
+
+        <div className="rv-view">
+          <Canvas camera={{ position: [7, 5.5, 12], fov: 42 }} dpr={[1, 2]} onPointerMissed={() => setHover(null)}>
+            <Clock onTime={t => (now.current = t)} />
+            <color attach="background" args={['#ffffff']} />
+            <ambientLight intensity={1.1} />
+            <directionalLight position={[6, 12, 8]} intensity={1.3} />
+            <group position={[0, -2.6, -1.5]}>
+              <Slab />
+              {runs.map(r => <RunMesh key={r.id} r={r} selected={sel.includes(r.id)} hover={hover === r.id} onPick={() => toggle(r.id)} onHover={h => setHover(h ? r.id : null)} />)}
+              {placed?.list.map((h, i) => <HangerMesh key={`${placed.born}-${i}`} h={h} delay={i * 0.04} born={placed.born} />)}
+            </group>
+            <OrbitControls makeDefault enablePan={false} enableZoom={false} target={[-2.6, 0.4, 0.4]} minPolarAngle={0.5} maxPolarAngle={1.5} />
+            <GizmoHelper alignment="top-right" margin={[62, 62]}>
+              <GizmoViewcube color="#eef1f5" hoverColor="#cfe3ff" textColor="#1f2733" strokeColor="#6b7686" opacity={1} />
+            </GizmoHelper>
+          </Canvas>
+
+          {dialog && (
+            <div className="rv-dlg" role="dialog" aria-label="Hanger Manager">
+              <div className="rv-dlg-t"><i className="rv-logo sm">R</i>Hanger Manager · BIMLABS<button onClick={() => setDialog(false)} aria-label="Close dialog">×</button></div>
+              <div className="rv-dlg-b">
+                <p className="rv-lbl">Categories</p>
+                <div className="rv-checks">
+                  {([['duct', 'Ducts'], ['tray', 'Cable Trays'], ['pipe', 'Pipes']] as const).map(([k, l]) => (
+                    <label key={k}><input type="checkbox" checked={kinds.includes(k)} onChange={() => flipKind(k)} />{l}</label>
+                  ))}
+                </div>
+                <p className="rv-lbl">Selected runs <span>{active.length} of {runs.length}</span></p>
+                <div className="rv-sel">
+                  {runs.map(r => (
+                    <button key={r.id} className={sel.includes(r.id) ? 'on' : ''} disabled={!kinds.includes(r.kind)} onClick={() => toggle(r.id)}>
+                      <i style={{ background: sysColor[r.id] }} />{r.label} <small>{r.size}</small>
+                    </button>
+                  ))}
+                </div>
+                <div className="rv-row">
+                  <span className="rv-lbl">Hanger type</span>
+                  <div className="rv-seg">
+                    {([['auto', 'Auto'], ['trapeze', 'Trapeze'], ['clevis', 'Clevis']] as const).map(([v, l]) => (
+                      <button key={v} className={type === v ? 'on' : ''} onClick={() => { setType(v); setPlaced(null) }}>{l}</button>
+                    ))}
+                  </div>
+                </div>
+                <label className="rv-range">End clearance <b>{offset.toFixed(2)} m</b>
+                  <input type="range" min="0.2" max="1.2" step="0.05" value={offset} onChange={e => { setOffset(+e.target.value); setPlaced(null) }} />
+                </label>
+                <label className="rv-range">Max spacing <b>{custom ? `${custom.toFixed(1)} m` : 'By size (table)'}</b>
+                  <span className="rv-sp">
+                    <input type="range" min="1.5" max="4.5" step="0.1" value={custom ?? 3} disabled={custom === null} onChange={e => { setCustom(+e.target.value); setPlaced(null) }} />
+                    <label className="rv-inline"><input type="checkbox" checked={custom === null} onChange={() => { setCustom(custom === null ? 3 : null); setPlaced(null) }} />By size</label>
+                  </span>
+                </label>
+                <div className="rv-btns">
+                  <button className="rv-go" disabled={!active.length} onClick={run}>Place Hangers</button>
+                  <button onClick={() => setPlaced(null)}>Reset</button>
+                </div>
+                {placed && (
+                  <div className="rv-out" aria-live="polite">
+                    <p>✓ <b>{placed.list.length}</b> hangers placed automatically</p>
+                    {summary.map(({ r, n, max }) => <div key={r.id}><span>{r.label} {r.size}</span><span>{n} · max {max.toFixed(1)} m</span></div>)}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          {!dialog && <button className="rv-reopen" onClick={() => setDialog(true)}>Open Hanger Manager</button>}
+        </div>
+      </div>
+      <div className="rv-status">
+        <span>{hover ? `${first?.label} : ${first?.size}` : 'Click to select, click again to deselect · drag to orbit'}</span>
+        <span className="hide-s">1 : 100 · Medium · Shaded</span>
       </div>
     </div>
   )
