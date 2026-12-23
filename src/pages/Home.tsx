@@ -8,6 +8,7 @@ import Magnetic from '../components/Magnetic'
 import Carousel from '../components/Carousel'
 import Toolkit from '../components/Toolkit'
 import Stage from '../components/Stage'
+import CountUp from '../components/CountUp'
 import { useSensors, healthColor } from '../components/useSensors'
 import { companies, previous, profile, projects, services } from '../data/content'
 
@@ -49,6 +50,17 @@ export default function Home() {
             <Link to="/about" className="link">About me →</Link>
           </div>
         </Reveal>
+      </section>
+
+      <section className="wrap stats">
+        {[
+          [projects.filter(p => p.kind.includes('add-in')).length, '', 'Revit add-ins built and released'],
+          [projects.filter(p => p.status?.startsWith('Delivered')).length, '', 'Add-ins delivered to an engineering client'],
+          [6, '', 'Revit versions supported, 2022 to 2027'],
+          [4, '', 'Universities and colleges trained']
+        ].map(([n, s, l], i) => (
+          <Reveal key={l as string} delay={i * 0.06} className="stat"><b><CountUp to={n as number} suffix={s as string} /></b><span>{l}</span></Reveal>
+        ))}
       </section>
 
       <section className="wrap section services">

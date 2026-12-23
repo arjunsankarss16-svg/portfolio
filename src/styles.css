@@ -831,3 +831,45 @@ a.shot{display:block;color:inherit;position:relative}
 .rv-pal.grow .rv-tree{max-height:340px;overflow:auto}
 @media(max-width:900px){.rv-dlg.right{right:auto}.rv-reopen.right{right:auto}}
 .rv-tabs span{flex:none}
+
+/* ── page wipe: accent band leads, paper follows ── */
+.wipe{position:fixed;inset:0;z-index:100;pointer-events:none}
+.wipe .curtain{position:absolute;inset:0;z-index:2}
+.wipe-a{position:absolute;inset:0;z-index:1;background:var(--blue);display:block}
+
+/* ── reactive cursor (fine pointers only) ── */
+.cursor{position:fixed;left:0;top:0;z-index:300;pointer-events:none;width:0;height:0}
+.cursor::before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink);transition:transform .25s var(--ease),background .25s,border-color .25s;mix-blend-mode:difference;border-color:#fff}
+.cursor.link::before{transform:scale(2.4);background:rgba(255,255,255,.9)}
+.cursor.drag::before,.cursor.plan::before{transform:scale(4.2);background:var(--blue);border-color:var(--blue);mix-blend-mode:normal;opacity:.92}
+.cursor span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:600 11px/1 var(--sans);letter-spacing:.04em;color:#fff;white-space:nowrap;opacity:0;transition:opacity .2s}
+.cursor.drag span,.cursor.plan span{opacity:1}
+.cursor.plan span{font-size:9.5px}
+
+/* ── stats strip ── */
+.stats{padding-top:clamp(20px,4vw,56px)}
+.stat b span{font-variant-numeric:tabular-nums}
+
+/* ── theme toggle ── */
+.theme-t{margin-left:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;color:var(--ink);backdrop-filter:blur(8px);transition:transform .3s var(--ease),background .3s}
+.theme-t:hover{transform:rotate(20deg) scale(1.06)}
+.nav.on-hero .theme-t{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:900px){.theme-t{margin-left:auto;margin-right:10px}.menu{margin-left:0}}
+
+/* ── dark mode ── */
+html[data-theme=dark]{color-scheme:dark;
+  --bg:#0b1220;--bg2:#111a2c;--paper:#131d31;--ink:#e9eef7;--ink2:#b5c0d3;--mute:#8693a8;--line:rgba(233,238,247,.10);
+  --blue:#35c9a8;--blue2:#6aa8ff;--darkline:rgba(233,238,247,.14);--glass:rgba(19,29,49,.78);--glassb:rgba(233,238,247,.10)}
+html[data-theme=dark] body{background:var(--bg) radial-gradient(1200px 700px at 80% -10%,rgba(53,201,168,.08),transparent 60%) no-repeat}
+html[data-theme=dark] .nav{background:linear-gradient(rgba(11,18,32,.8),rgba(11,18,32,0))}
+html[data-theme=dark] .nav.on-hero{background:none}
+html[data-theme=dark] :is(.svc,.tile,.cf-card,.fam,.fam-box,.mp-card,.intro-card,.plug-table,.pvid,.form,.field input,.field textarea,.chip,.btn:not(.pri),.feature-card,.rows li,.mp-about,.shot){background-color:var(--paper)!important;color:var(--ink);border-color:var(--line)!important}
+html[data-theme=dark] .btn.pri{background:var(--blue);color:#06140f}
+html[data-theme=dark] .menu{background:var(--ink)}html[data-theme=dark] .menu i{background:var(--bg)}
+html[data-theme=dark] img.cover,html[data-theme=dark] .mp-card img{filter:brightness(.92)}
+html[data-theme=dark] .foot{background:#070c16}
+html[data-theme=dark] .cursor.link::before{background:rgba(255,255,255,.85)}
+/* the Revit-style demos keep Revit's own light chrome in both themes */
+html[data-theme=dark] .rv{color-scheme:light;--ink:#10213f;--ink2:#4a576c;--mute:#7d8798;--line:rgba(16,33,63,.10);--paper:#fff;--bg:#f7f4ee;--bg2:#efeae1;--blue:#0f8b74}
+.stat b span{display:inline;font-size:inherit;color:inherit;margin:0;max-width:none}
+.stats{padding-bottom:clamp(40px,5vw,72px)}

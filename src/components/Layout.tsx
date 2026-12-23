@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import Magnetic from './Magnetic'
 import Clock from './Clock'
+import Cursor from './Cursor'
+import ThemeToggle from './ThemeToggle'
 import { Icon, SocialRail, socials } from './Social'
 import { companies, profile, projects } from '../data/content'
 
@@ -38,9 +40,11 @@ export default function Layout() {
     <>
       <AnimatePresence>
         {!still && (
-          <motion.div key={pathname} className="curtain" initial={{ y: 0 }} animate={{ y: '-100%' }}
-            transition={{ duration: 0.9, delay: 0.25, ease: [0.76, 0, 0.24, 1] }}>
-            <span>{label}</span>
+          <motion.div key={pathname} className="wipe" initial={{ opacity: 1 }} animate={{ opacity: 1 }}>
+            <motion.i className="wipe-a" initial={{ y: 0 }} animate={{ y: '-100%' }} transition={{ duration: 0.8, delay: 0.32, ease: [0.76, 0, 0.24, 1] }} />
+            <motion.div className="curtain" initial={{ y: 0 }} animate={{ y: '-100%' }} transition={{ duration: 0.8, delay: 0.2, ease: [0.76, 0, 0.24, 1] }}>
+              <motion.span initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>{label}</motion.span>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -49,9 +53,11 @@ export default function Layout() {
         <nav className={open ? 'open' : ''}>
           {links.map(([to, l]) => <Magnetic key={to} strength={0.25}><NavLink to={to}>{l}</NavLink></Magnetic>)}
         </nav>
+        <ThemeToggle />
         <button className="menu" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><i /><i /></button>
       </header>
       <SocialRail />
+      <Cursor />
       <main><Outlet /></main>
       <footer className="foot">
         <div className="foot-in">
