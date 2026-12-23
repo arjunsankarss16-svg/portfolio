@@ -14,6 +14,8 @@ import { companies, previous, profile, projects, services } from '../data/conten
 const ease = [0.16, 1, 0.3, 1] as const
 const base = import.meta.env.BASE_URL
 
+const addins = projects.filter(p => p.kind.includes('add-in'))
+
 export default function Home() {
   const still = useReducedMotion()
   const { scrollY } = useScroll()
@@ -85,11 +87,11 @@ export default function Home() {
 
       <section className="section selected">
         <div className="wrap sel-head">
-          <Reveal><p className="label">Selected work</p></Reveal>
-          <Reveal><h2>Tools in <em>production,</em> not prototypes</h2></Reveal>
+          <Reveal><p className="label">AI &amp; BIM automation</p></Reveal>
+          <Reveal><h2>Revit add-ins, <em>engineered for delivery</em></h2></Reveal>
         </div>
-        <Carousel items={projects} />
-        <div className="center"><Magnetic><Link to="/work" className="btn">All projects <sup>{projects.length}</sup></Link></Magnetic></div>
+        <Carousel items={addins} />
+        <div className="center"><Magnetic><Link to="/work" className="btn">All add-ins <sup>{addins.length}</sup></Link></Magnetic></div>
       </section>
 
       <section className="wrap section toolkit">

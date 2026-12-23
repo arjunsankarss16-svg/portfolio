@@ -704,3 +704,7 @@ a.shot{display:block;color:inherit;position:relative}
 .mp-img span{display:block;padding:12px 16px;font-size:14px}
 .mp-more{margin-top:50px}
 @media(max-width:760px){.mp-grid{grid-template-columns:1fr!important}}
+
+/* plugin covers are finished 16:9 artwork: show them full-bleed, uncropped */
+.cf-art{padding:0!important;background:#eef0ee!important}
+.tile-art:has(img.cover){padding:0;aspect-ratio:16/9}
