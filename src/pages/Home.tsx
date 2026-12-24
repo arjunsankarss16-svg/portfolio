@@ -43,7 +43,7 @@ export default function Home() {
           <p>Engineering teams spend thousands of hours on work a model could do for them. I build the tools that take that time back, and the platforms that keep building data <em>useful long after handover.</em></p>
         </Reveal>
         <Reveal className="intro-card" delay={0.1}>
-          <img src={`${base}img/arjun-portrait.webp`} alt="Arjun Sankar SS" width="1000" height="1333" loading="lazy" />
+          <img src={`${base}img/arjun-speaking.webp`} alt="Arjun Sankar SS speaking at NIT Calicut" width="1000" height="1333" loading="lazy" />
           <div>
             <b>{profile.name}</b>
             <span>{profile.role} at BIM Studio and BIMLABS Global</span>

@@ -15,7 +15,7 @@ export default function About() {
         <h1 className="title">Engineering background.<br /><em>Software mindset.</em></h1>
       </div>
       <div className="wrap about">
-        <Reveal className="about-photo"><img src={`${base}img/arjun-portrait.webp`} alt="Arjun Sankar SS" width="1000" height="1333" loading="lazy" /></Reveal>
+        <Reveal className="about-photo"><img src={`${base}img/arjun-speaking.webp`} alt="Arjun Sankar SS speaking at NIT Calicut" width="1000" height="1333" loading="lazy" /></Reveal>
         <div className="about-text">
           <p className="lead-s">I’m a BIM developer working where building information modelling, software and AI meet.</p>
           <p>My background is civil and infrastructure engineering, with an M.Tech in Infrastructure Engineering and Management. That shapes how I build: a tool is only useful if it fits the way engineers and project teams already work.</p>
