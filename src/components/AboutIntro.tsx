@@ -1,4 +1,4 @@
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import { profile, projects } from '../data/content'
 
@@ -21,10 +21,23 @@ export default function AboutIntro() {
   const go = still || seen
   const t = (d: number) => (still ? { duration: 0 } : { duration: 0.9, delay: d, ease })
   const addins = projects.filter(p => p.kind.includes('add-in')).length
+  // camera feel: pointer parallax (desktop) plus a slow scroll push-out
+  const mx = useMotionValue(0), my = useMotionValue(0)
+  const sx = useSpring(mx, { stiffness: 60, damping: 18 }), sy = useSpring(my, { stiffness: 60, damping: 18 })
+  const photoX = useTransform(sx, v => v * -14), photoY = useTransform(sy, v => v * -8)
+  const wordX = useTransform(sx, v => v * 26), wordY = useTransform(sy, v => v * 12)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const lift = useTransform(scrollYProgress, [0, 1], [0, -90]), zoom = useTransform(scrollYProgress, [0, 1], [1, 1.08])
+  const onMove = (e: React.PointerEvent) => {
+    if (still || e.pointerType !== 'mouse') return
+    const r = e.currentTarget.getBoundingClientRect()
+    mx.set((e.clientX - r.left) / r.width - 0.5); my.set((e.clientY - r.top) / r.height - 0.5)
+  }
 
   return (
-    <section ref={ref} className="ai-intro" aria-label="About Arjun Sankar SS">
+    <section ref={ref} className="ai-intro" aria-label="About Arjun Sankar SS" onPointerMove={onMove}>
       <div className="ai-glow" aria-hidden />
+      <motion.div className="ai-word-w" style={{ x: wordX, y: wordY }}>
       <svg className="ai-word" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid meet" aria-hidden>
         <defs>
           <linearGradient id="aiFill" x1="0" y1="0" x2="0" y2="1">
@@ -38,12 +51,28 @@ export default function AboutIntro() {
           PORTFOLIO
         </motion.text>
       </svg>
+      </motion.div>
 
       <motion.p className="ai-role l" initial={{ opacity: 0, y: 12 }} animate={go ? { opacity: 1, y: 0 } : {}} transition={t(1.6)}>BIM Developer</motion.p>
       <motion.p className="ai-role r" initial={{ opacity: 0, y: 12 }} animate={go ? { opacity: 1, y: 0 } : {}} transition={t(1.75)}>Digital Twin Engineer</motion.p>
 
-      <motion.img className="ai-photo" src={`${base}img/arjun-cutout.webp`} alt="Arjun Sankar SS" width="966" height="1021"
-        initial={{ opacity: 0, y: 80, scale: 0.96 }} animate={go ? { opacity: 1, y: 0, scale: 1 } : {}} transition={t(1.2)} />
+      <motion.div className="ai-stage" style={{ x: photoX, y: photoY }}>
+        <motion.div className="ai-cam" style={{ y: lift, scale: zoom }}>
+          <motion.div className="ai-person" initial={{ opacity: 0, y: 90, scale: 1.12, filter: 'blur(10px) brightness(.4)' }}
+            animate={go ? { opacity: 1, y: 0, scale: 1, filter: 'blur(0px) brightness(1)' } : {}}
+            transition={still ? { duration: 0 } : { duration: 1.6, delay: 1.1, ease }}>
+            <div className="ai-float">
+              <img src={`${base}img/arjun-about.webp`} alt="Arjun Sankar SS" width="904" height="1500" />
+              <i className="ai-rim" aria-hidden style={{ WebkitMaskImage: `url(${base}img/arjun-about.webp)`, maskImage: `url(${base}img/arjun-about.webp)` }} />
+              <motion.i className="ai-sweep" aria-hidden style={{ WebkitMaskImage: `url(${base}img/arjun-about.webp)`, maskImage: `url(${base}img/arjun-about.webp)` }}
+                initial={{ backgroundPositionX: '-120%' }} animate={go ? { backgroundPositionX: '220%' } : {}}
+                transition={still ? { duration: 0 } : { duration: 1.8, delay: 2.4, ease: 'easeInOut' }} />
+            </div>
+          </motion.div>
+          <motion.i className="ai-floor" aria-hidden initial={{ opacity: 0, scaleX: 0.4 }} animate={go ? { opacity: 1, scaleX: 1 } : {}} transition={t(1.6)} />
+        </motion.div>
+      </motion.div>
+      <i className="ai-dust" aria-hidden />
 
       <div className="ai-left">
         <motion.p className="ai-hi" initial={{ opacity: 0, x: -20 }} animate={go ? { opacity: 1, x: 0 } : {}} transition={t(2.2)}>Hi, I am</motion.p>

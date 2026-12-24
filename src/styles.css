@@ -916,3 +916,22 @@ html[data-theme=dark] .rv{color-scheme:light;--ink:#10213f;--ink2:#4a576c;--mute
 .ai-badge{left:calc(50% + min(9vw,130px));top:auto;bottom:34%}
 @media(max-width:900px){.ai-word{width:94vw}.ai-photo{height:auto;width:min(86vw,420px)}.ai-left,.ai-skills{align-self:auto}.ai-left{padding-bottom:0}.ai-skills{padding-bottom:110px}.ai-badge{bottom:auto;left:auto}}
 @media(max-width:900px){.ai-badge{top:min(62vw,300px);right:var(--pad)}}
+
+/* realistic photo layer: rim light, light sweep, floor shadow, breathing float, parallax */
+.ai-word-w{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ai-stage{grid-column:2;grid-row:1;justify-self:center;align-self:end;z-index:1;position:relative;height:min(82vh,780px);aspect-ratio:904/1500}
+.ai-cam{position:absolute;inset:0;transform-origin:50% 100%}
+.ai-person{position:absolute;inset:0}
+.ai-float{position:absolute;inset:0;animation:aiBreathe 7s ease-in-out infinite}
+.ai-float img{width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 40px 50px rgba(0,0,0,.6)) contrast(1.04) saturate(1.05)}
+.ai-rim,.ai-sweep{position:absolute;inset:0;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:bottom;mask-position:bottom;pointer-events:none}
+.ai-rim{background:linear-gradient(100deg,rgba(53,201,168,.55) 0%,transparent 22%,transparent 78%,rgba(106,168,255,.4) 100%);mix-blend-mode:screen}
+.ai-sweep{background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%) no-repeat;background-size:60% 100%;mix-blend-mode:overlay}
+.ai-floor{position:absolute;left:8%;right:8%;bottom:-2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(6px);z-index:-1}
+.ai-dust{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20% 30%,rgba(127,240,210,.6),transparent),radial-gradient(1px 1px at 70% 20%,rgba(255,255,255,.5),transparent),radial-gradient(1.5px 1.5px at 85% 60%,rgba(127,240,210,.5),transparent),radial-gradient(1px 1px at 35% 75%,rgba(255,255,255,.4),transparent),radial-gradient(1.2px 1.2px at 55% 45%,rgba(106,168,255,.5),transparent);animation:aiDust 18s linear infinite}
+.ai-glow{animation:aiGlow 9s ease-in-out infinite alternate}
+@keyframes aiBreathe{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-.25deg)}}
+@keyframes aiDust{from{transform:translateY(0)}to{transform:translateY(-60px)}}
+@keyframes aiGlow{from{opacity:.85;transform:scale(1)}to{opacity:1;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.ai-float,.ai-dust,.ai-glow{animation:none}}
+@media(max-width:900px){.ai-stage{grid-column:1;grid-row:1;height:auto;width:min(80vw,400px);margin-top:10vw}}
