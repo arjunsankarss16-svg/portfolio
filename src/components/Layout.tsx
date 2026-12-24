@@ -35,7 +35,7 @@ export default function Layout() {
     const page = slug ? projects.find(p => p.slug === slug)?.title : label && label !== 'Home' ? label : ''
     document.title = page ? `${page} · Arjun Sankar S S` : 'Arjun Sankar S S · BIM Developer & Digital Twin Engineer'
   }, [pathname, label])
-  const dark = !/\/(work|modelling|families|twin|about|contact)(\/|$)/.test(pathname)
+  const dark = !/\/(work|modelling|families|twin|contact)(\/|$)/.test(pathname)
   return (
     <>
       <AnimatePresence>

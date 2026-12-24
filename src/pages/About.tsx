@@ -1,4 +1,5 @@
 import Reveal from '../components/Reveal'
+import AboutIntro from '../components/AboutIntro'
 import TalkGallery from '../components/TalkGallery'
 import { companies, learning, skills, timeline } from '../data/content'
 
@@ -6,7 +7,9 @@ const base = import.meta.env.BASE_URL
 
 export default function About() {
   return (
-    <section className="page">
+    <>
+    <AboutIntro />
+    <section className="page about-page">
       <div className="wrap">
         <p className="label">About</p>
         <h1 className="title">Engineering background.<br /><em>Software mindset.</em></h1>
@@ -45,5 +48,6 @@ export default function About() {
         <ul className="rows single">{learning.map(l => <li key={l}><b>{l}</b></li>)}</ul>
       </div>
     </section>
+    </>
   )
 }
