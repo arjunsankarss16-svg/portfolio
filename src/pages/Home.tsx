@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { useState } from 'react'
 import HeroSlider from '../components/HeroSlider'
 import ModelViewer from '../components/ModelViewer'
+import Cover from '../components/Cover'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
 import Carousel from '../components/Carousel'
@@ -95,6 +96,22 @@ export default function Home() {
           <Reveal delay={0.16}><b>COBie out</b><span>Asset data exported in the format facility teams already use</span></Reveal>
         </div>
         <div className="center"><Magnetic><Link to="/twin" className="btn">Open the live twin</Link></Magnetic></div>
+      </section>
+
+      <section className="feature wrap section">
+        <Reveal className="feature-head">
+          <p className="label">Interactive 3D</p>
+          <h2>Walk through a building, <em>right in the browser</em></h2>
+        </Reveal>
+        <Link to="/work/theater-study" className="app-launch">
+          <Cover slug="theater-study" alt="Interactive study of the Steve Jobs Theater" />
+          <span className="feature-cta">See the project</span>
+        </Link>
+        <div className="feature-facts">
+          <Reveal><b>Five levels</b><span>Walk from the lobby to the stage, with working lifts and doors</span></Reveal>
+          <Reveal delay={0.08}><b>Four views</b><span>Exterior, exploded, section cut and X-ray of one model</span></Reveal>
+          <Reveal delay={0.16}><b>Live plans</b><span>Floor plans that show where you are as you move</span></Reveal>
+        </div>
       </section>
 
       <section className="section selected">

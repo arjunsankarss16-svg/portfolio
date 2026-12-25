@@ -27,6 +27,7 @@ export default function Project() {
   const next = pool[(j + 1) % pool.length]
   const has3d = p.model || p.demo
   const Demo = demos[p.slug]
+  const base = import.meta.env.BASE_URL
   return (
     <article className="page">
       <div className="wrap">
@@ -34,7 +35,7 @@ export default function Project() {
         <h1 className="title">{p.title}</h1>
         <div className="meta">
           <div><small>{p.version ? 'Version' : 'Year'}</small>{p.version ? `v${p.version} · ${p.year}` : p.year}</div>
-          {p.revit ? <div><small>Revit</small>{p.revit}</div> : <div><small>Role</small>{p.kind.includes('add-in') ? 'Developer' : 'Engineer'}</div>}
+          {p.revit ? <div><small>Revit</small>{p.revit}</div> : <div><small>Role</small>{p.kind.includes('add-in') || p.app ? 'Developer' : 'Engineer'}</div>}
           <div><small>Tools</small>{p.stack.slice(0, 3).join(', ')}</div>
           {p.link && <div className="meta-cta"><Magnetic><a href={p.link.href} target="_blank" rel="noopener" className="btn">{p.link.label} ↗</a></Magnetic></div>}
         </div>
@@ -45,6 +46,13 @@ export default function Project() {
             <p className="demo-label">Live demo · try it like the real add-in</p>
             <Suspense fallback={<div className="viewer-wait">Loading demo</div>}><Demo /></Suspense>
           </div>
+        </div>
+      ) : p.app ? (
+        <div className="wrap-wide">
+          <a className="app-launch" href={`${base}${p.app}`} target="_blank" rel="noopener">
+            <Cover slug={p.slug} alt={p.title} eager />
+            <span className="feature-cta">Explore the building ↗</span>
+          </a>
         </div>
       ) : (
         <div className="wrap-wide">
@@ -74,6 +82,10 @@ export default function Project() {
           <Reveal><h2>What it does</h2><ul>{p.built.map(b => <li key={b}>{b}</li>)}</ul></Reveal>
           <Reveal delay={0.06}><h2>Status</h2><ul className="res">{[p.status, ...p.outcome].filter(Boolean).map(b => <li key={b}>{b}</li>)}</ul></Reveal>
         </div>}
+        {p.shots && <div className="app-shots">
+          {p.shots.map((s, n) => <Reveal key={s.src} delay={n * 0.06}><figure><img src={base + s.src} alt={s.caption} width="1400" height="788" loading="lazy" /><figcaption>{s.caption}</figcaption></figure></Reveal>)}
+        </div>}
+        {p.credit && <p className="app-credit">{p.credit}</p>}
         <div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div>
       </div>
       <Link to={`/work/${next.slug}`} className="next">

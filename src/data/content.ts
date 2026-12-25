@@ -21,6 +21,9 @@ export type Project = {
   video?: string // add-in walkthrough: a file in public/video/ (e.g. 'video/hanger-manager.mp4') or a YouTube embed URL
   area?: string
   featured?: boolean
+  app?: string // interactive app served from public/, e.g. 'theater/'
+  shots?: { src: string; caption: string }[]
+  credit?: string
 }
 
 export const profile = {
@@ -288,7 +291,35 @@ export const projects: Project[] = [
     outcome: ['Base model of the campus digital twin'],
     stack: ['Revit', 'AutoCAD', 'Shared parameters']
   },
-
+  {
+    slug: 'theater-study',
+    title: 'Steve Jobs Theater, an interactive building study',
+    kind: 'Interactive 3D · Web',
+    year: '2026',
+    app: 'theater/',
+    summary:
+      'A building you can explore in the browser. Walk through five levels of the Steve Jobs Theater, ride the lift, open the doors and take a seat, or pull the whole structure apart to see how it fits together.',
+    problem:
+      'Most of this building is underground, so photographs of the glass pavilion say little about how its levels, stairs, lifts and rooms connect.',
+    built: [
+      'Third-person and first-person walkthrough with working lifts, doors, seats and visitors',
+      'Exterior, exploded, section cut and X-ray views of the same model',
+      'Floor plans for five levels and a section, with a live position marker',
+      'Clickable building parts that separate published facts from estimates'
+    ],
+    outcome: [
+      'The full building is readable level by level, on desktop or phone, with nothing to install',
+      'Every part carries its own ID, so live data could be attached later'
+    ],
+    stack: ['Three.js', 'JavaScript', 'WebGL', 'Parametric geometry'],
+    shots: [
+      { src: 'img/theater/cut.webp', caption: 'Section cut through the lobby, exhibit level and auditorium' },
+      { src: 'img/theater/exhibit.webp', caption: 'Walking the exhibit level' },
+      { src: 'img/theater/aud.webp', caption: 'The 1,000-seat auditorium' }
+    ],
+    credit:
+      'Independent study, not affiliated with Apple. Architecture by Foster + Partners. Layout follows the planning drawings filed with the City of Cupertino in 2012, so the completed building may differ; finishes and furniture are estimated. People from the Microsoft Rocketbox library (MIT licence). Built with AI assistance.'
+  }
 ]
 
 export const timeline = [
