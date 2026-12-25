@@ -21,7 +21,8 @@ export type Project = {
   video?: string // add-in walkthrough: a file in public/video/ (e.g. 'video/hanger-manager.mp4') or a YouTube embed URL
   area?: string
   featured?: boolean
-  app?: string // interactive app served from public/, e.g. 'theater/'
+  app?: string // address of an interactive app that has its own site
+  repo?: string // its source on GitHub
   shots?: { src: string; caption: string }[]
   credit?: string
 }
@@ -296,7 +297,8 @@ export const projects: Project[] = [
     title: 'Steve Jobs Theater, an interactive building study',
     kind: 'Interactive 3D · Web',
     year: '2026',
-    app: 'theater/',
+    app: 'https://arjunsankarss16-svg.github.io/theater-building-study/',
+    repo: 'https://github.com/arjunsankarss16-svg/theater-building-study',
     summary:
       'A building you can explore in the browser. Walk through five levels of the Steve Jobs Theater, ride the lift, open the doors and take a seat, or pull the whole structure apart to see how it fits together.',
     problem:
