@@ -42,12 +42,17 @@ input[type=range]{flex:1;accent-color:var(--teal);height:32px}
 #tour{background:var(--teal)!important;color:#fff}
 [data-mode=walk].places #hint{bottom:150px}[data-mode=walk].places #info{max-height:calc(100vh - 310px)}#stick{display:none;position:fixed;left:20px;bottom:206px;width:124px;height:124px;border-radius:50%;background:#f7f4ee8c;border:2px solid #f7f4ee;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--ink)}
-@media(pointer:coarse){[data-mode=walk] #stick{display:block}#prompt kbd{display:none}}
+@media(pointer:coarse){[data-mode=walk] #stick{display:block}#prompt kbd,#lightBtn kbd{display:none}}
 #mini{display:none;position:fixed;left:22px;top:22px;width:150px;height:150px;border-radius:50%;border:4px solid var(--paper);box-shadow:0 6px 22px #10213f40;cursor:pointer}
 [data-mode=walk] #mini,[data-mode=walk] #who{display:flex}
 #who{display:none;position:fixed;left:22px;top:184px;flex-direction:column;gap:6px;align-items:flex-start}#here{padding:8px 14px;font-weight:600;font-size:14px}#who button{background:var(--paper);box-shadow:0 1px 2px #10213f2e;font-size:14px}
+[data-mode=mep] #hint{bottom:150px}
+#who button[aria-pressed]{background:var(--paper);color:var(--ink)}
 #prompt{position:fixed;left:50%;bottom:164px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-weight:500;padding:0 18px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 26px #10213f55;white-space:nowrap}
 #prompt:hover{background:#1d3a62}kbd{font:600 13px "Inter Tight",sans-serif;background:var(--paper);color:var(--ink);border-radius:5px;padding:3px 8px}
+#lightBtn{position:fixed;left:50%;bottom:216px;transform:translateX(-50%);background:var(--paper);font-weight:500;padding:0 18px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 26px #10213f40;white-space:nowrap}#lightBtn:hover{background:#fff}#lightBtn kbd{background:var(--ink);color:var(--paper)}
+#systems{display:none;padding:5px;max-width:100%;overflow-x:auto;scrollbar-width:none}[data-mode=mep] #systems{display:flex}#systems button{flex:none;font-size:14px;padding:0 12px}#systems i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 1px #10213f40}
+#guide{position:fixed;right:22px;top:142px;width:350px;max-height:calc(100vh - 310px);overflow:auto;padding:20px 22px 16px;border-top:6px solid var(--sys)}#guide h2{font:400 31px/1.08 "Instrument Serif",Georgia,serif;margin:0 40px 4px 0}#guide p{margin:10px 0}#gFlow{list-style:none;margin:12px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px}#gFlow li{position:relative;border:1.5px solid var(--sys);border-radius:7px;padding:3px 9px;font-size:13px;font-weight:500}#gFlow li:not(:last-child)::after{content:"";position:absolute;right:-15px;top:8px;border:5px solid transparent;border-left:7px solid var(--ink);border-right:0}#gGo{background:var(--teal);color:#fff}
 #bubble{position:fixed;left:0;top:0;max-width:240px;background:var(--paper);border-radius:13px;padding:9px 14px;font-size:14px;pointer-events:none;box-shadow:0 6px 20px #10213f40}
 #peopleLoad{position:fixed;right:22px;bottom:22px;padding:9px 14px;font-size:13px}
 #plan{position:fixed;inset:22px;z-index:7;padding:22px 28px;overflow:auto}
@@ -96,7 +101,7 @@ header{left:16px;top:14px;right:16px;max-width:none}h1{font-size:29px;margin-bot
 #side{right:10px;top:12px;flex-direction:column}#side button{font-size:14px;padding:0 11px}
 #dock{bottom:12px;left:12px;right:12px;gap:0}#modes{width:100%;justify-content:space-between}#modes button{padding:0 9px;font-size:14px}
 #tool,#walk{position:fixed;bottom:136px;left:12px;right:12px;width:auto;max-width:none}
-#walk:not(.open){right:auto}#mini{width:96px;height:96px;left:12px;top:12px}#who{left:116px;top:12px}#here{padding:8px 14px;font-weight:600;font-size:14px}#who button{font-size:13px;padding:0 10px;min-height:40px}#stick{left:16px;bottom:204px}#prompt{left:auto;right:12px;transform:none;bottom:240px}
+#walk:not(.open){right:auto}#mini{width:96px;height:96px;left:12px;top:12px}#who{left:116px;top:12px}#here{padding:8px 14px;font-weight:600;font-size:14px}#who button{font-size:13px;padding:0 10px;min-height:40px}#stick{left:16px;bottom:204px}#prompt{left:auto;right:12px;transform:none;bottom:240px}#lightBtn{left:auto;right:12px;transform:none;bottom:292px;font-size:14px}#guide{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:52vh;z-index:5}[data-mode=mep] #guide{bottom:196px;max-height:42vh}#systems{position:fixed;bottom:136px;left:12px;right:12px}#modes button{padding:0 8px}
 #plan{inset:8px;padding:18px 10px}#planSvg,#secSvg{width:210%;max-width:none}#peopleLoad{bottom:204px;right:12px}
 #hint{left:12px;bottom:206px!important}[data-mode=walk].places #info{max-height:56vh}#info{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:56vh;z-index:5}
 #list{left:12px;right:12px;width:auto;top:auto;bottom:12px;max-height:64vh;z-index:6}
@@ -120,9 +125,11 @@ header{left:16px;top:14px;right:16px;max-width:none}h1{font-size:29px;margin-bot
 </aside>
 <div id="hint" class="panel"><button class="x" id="hintX" aria-label="Close help">×</button><span id="hintText">Drag to turn, scroll to zoom. Click a part for details. Click again for the part behind it.</span></div>
 <canvas id="mini" width="300" height="300" aria-label="Map of this level. Click to open the plan."></canvas>
-<div id="who"><b id="here" class="panel" role="status">Park</b><button id="camBtn">First person</button><button id="castBtn">Change character</button><button id="helpBtn" aria-expanded="true">Controls</button></div>
+<div id="who"><b id="here" class="panel" role="status">Park</b><button id="camBtn">First person</button><button id="castBtn">Change character</button><button id="soundBtn" aria-pressed="true">Sound on</button><button id="helpBtn" aria-expanded="true">Controls</button></div>
 <div id="stick" aria-label="Walk"><div id="knob"></div></div>
 <button id="prompt" hidden><kbd>E</kbd><span></span></button>
+<button id="lightBtn" hidden><kbd>F</kbd><span></span></button>
+<aside id="guide" class="panel" hidden aria-live="polite"><button class="x" id="gX" aria-label="Close this board">×</button><h2 id="gName"></h2><p id="gText"></p><ol id="gFlow"></ol><div id="gSteps"></div><p class="small" id="gLook"></p><p class="small" id="gEst">A general guide. The equipment and routes in this model are estimated, not the building's real services design.</p><div class="acts"><button id="gShow">Show this system</button><button id="gGo">Walk there</button></div></aside>
 <div id="bubble" role="status" hidden></div>
 <div id="peopleLoad" class="panel" hidden></div>
 <section id="plan" class="panel" hidden aria-label="Floor plans"><button class="x" id="planX" aria-label="Close the plan">×</button>
@@ -133,7 +140,8 @@ header{left:16px;top:14px;right:16px;max-width:none}h1{font-size:29px;margin-bot
 <div id="dock">
 <div id="tool" class="panel"><label for="slider" id="sliderName">Separation</label><input id="slider" type="range" min="0" max="1" step="0.01" value="0"></div>
 <div id="walk" class="panel"><button id="tour" aria-pressed="false">Guided tour</button><div id="stops"></div><button id="walkX" aria-label="Close the places bar">×</button></div>
-<nav id="modes" class="panel" aria-label="View"><button data-mode-btn="exterior" aria-pressed="true">Exterior</button><button data-mode-btn="exploded" aria-pressed="false">Exploded</button><button data-mode-btn="cut" aria-pressed="false">Cut</button><button data-mode-btn="xray" aria-pressed="false">X-ray</button><button data-mode-btn="walk" aria-pressed="false">Walk</button></nav>
+<div id="systems" class="panel" role="group" aria-label="Building systems"></div>
+<nav id="modes" class="panel" aria-label="View"><button data-mode-btn="exterior" aria-pressed="true">Exterior</button><button data-mode-btn="exploded" aria-pressed="false">Exploded</button><button data-mode-btn="cut" aria-pressed="false">Cut</button><button data-mode-btn="xray" aria-pressed="false">X-ray</button><button data-mode-btn="mep" aria-pressed="false">MEP</button><button data-mode-btn="walk" aria-pressed="false">Walk</button></nav>
 </div>
 <div id="load" role="status"><b>Theater building study</b><i><span id="loadBar"></span></i><span id="loadText">Loading the 3D engine</span></div>
 <script type="module" src="js/main.js"></script>

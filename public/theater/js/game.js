@@ -6,11 +6,12 @@ import { outdoors, inRamp } from './ramp.js';
 import { roomAt } from './plan.js';
 import { step, landing, state as W, STOPS, TOUR, ENTRY } from './walk.js';
 import { CAST, face } from './people.js';
+import { zones, zoneOf, zoneName, toggle } from './zones.js';
 import { D } from './geometry.js';
 
 const $ = id => document.getElementById(id), V = (...a) => new THREE.Vector3(...a), ang = d => Math.atan2(Math.sin(d), Math.cos(d));
 
-export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm, pickCentre }) {
+export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm, pickCentre, sound, openCard, closeCard }) {
   const g = { on: false, people: null, me: null, cast: 0, pos: V(0, 0, 40), yaw: 0, camYaw: 0, pitch: -.08, dist: 3.3, first: false, speed: 0, sitting: null, ride: null, tour: false, tt: 0, near: null, up: 0, calls: [null, null] };
   const keys = new Set(), joy = { x: 0, y: 0 }, KEY = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
   const ray = new THREE.Raycaster(), solidParts = ['FY-01', 'ST-01', 'ST-02', 'DW-01', 'DM-01', 'FL-01', 'AU-01', 'AU-03', 'AU-04', 'AU-05', 'RF-01', 'RM-01', 'RP-01', 'UP-01', 'RS-01', 'SH-01', 'BS-01', 'LD-01', 'PL-01']; const walls = solidParts.flatMap(id => B.parts[id].meshes.filter(m => !m.material.transparent && !m.isInstancedMesh));
@@ -27,11 +28,11 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
   g.go = (x, z, y, look) => { stand(true); g.ride = null; g.setTour(false); g.pos.set(x, y, z); if (look) { g.camYaw = face(-(look[0] - x), -(look[1] - z)); g.yaw = g.camYaw + Math.PI; } g.pitch = -.08; dist = .8; g.speed = 0; clock = 0; refresh(); wake(); };
   g.stop = i => { const s = STOPS[i]; if (s.open) moveWall(1, true); g.go(s.p[0], s.p[1], s.y === null ? height(...s.p) : s.y, s.look); };
   g.enter = () => { g.on = true; if (g.me) g.me.obj.visible = true; cam.fov = 58; cam.near = .12; cam.updateProjectionMatrix(); };
-  g.leave = () => { g.on = false; keys.clear(); if (g.me) g.me.obj.visible = false; if (document.pointerLockElement) document.exitPointerLock(); $('prompt').hidden = true; $('bubble').hidden = true; };
+  g.leave = () => { g.on = false; keys.clear(); if (g.me) g.me.obj.visible = false; if (document.pointerLockElement) document.exitPointerLock(); $('prompt').hidden = true; $('lightBtn').hidden = true; $('bubble').hidden = true; sound.level(0, 0); };
 
   // Lifts. calls[k]: { from, to, t } while car k is moving
   const closest = (p, max) => { let k = -1, d = max; LIFTS.forEach((l, i) => { const q = Math.hypot(p.x - l.x, p.z - l.z); if (q < d) { d = q; k = i; } }); return k; };
-  function sendLift(k, to, withMe) { if (g.calls[k]) return; const L = LIFTS[k]; g.calls[k] = { to, from: W.lift[k], t: 0, me: withMe ? g.pos.clone().sub(V(L.x, g.pos.y, L.z)) : null, yaw: g.yaw }; if (withMe) { g.ride = true; g.setTour(false); } wake(); }
+  function sendLift(k, to, withMe) { if (g.calls[k]) return; const L = LIFTS[k]; g.calls[k] = { to, from: W.lift[k], t: 0, me: withMe ? g.pos.clone().sub(V(L.x, g.pos.y, L.z)) : null, yaw: g.yaw }; if (withMe) { g.ride = true; g.setTour(false); } if (g.on) sound.play('lift', withMe ? 1 : .5); wake(); }
   function liftStep(dt) {
     LIFTS.forEach((L, k) => {
       const c = g.calls[k], near = g.on && Math.hypot(g.pos.x - L.x, g.pos.z - L.z) < 3.4, dr = W.door[k];
@@ -39,7 +40,7 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
       if (!c || dr[0] > 0 || dr[1] > 0) return;
       c.t = Math.min(1, c.t + dt / (calm ? 2 : 8.5)); const e = c.t * c.t * (3 - 2 * c.t), v = c.from + (c.to - c.from) * e; W.lift[k] = v; B.live.lift(k, v);
       if (c.me) { const turn = -171 * D * (c.from - v) * L.turn, o = c.me.clone().applyAxisAngle(V(0, 1, 0), turn); g.pos.set(L.x + o.x, LOW * (1 - v), L.z + o.z); g.yaw = c.yaw + turn; g.camYaw += turn - (c.last || 0); c.last = turn; }
-      wake(); if (c.t >= 1) { W.lift[k] = c.to; g.calls[k] = null; if (c.me) g.ride = null; refresh(); }
+      wake(); if (c.t >= 1) { W.lift[k] = c.to; g.calls[k] = null; if (g.on) sound.play('ding', c.me ? 1 : .5); if (c.me) g.ride = null; refresh(); }
     });
   }
   g.sendLift = k => sendLift(k, W.lift[k] > .5 ? 0 : 1, false);
@@ -52,7 +53,7 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
   }
 
   // Sitting
-  function sit(s) { if (s.row !== undefined) { g.camYaw = s.ry + Math.PI; g.pitch = -.1; } g.setTour(false); g.sitting = { s, from: g.pos.clone(), yaw0: g.yaw, t: 0, out: false }; g.speed = 0; s.taken = g; }
+  function sit(s) { if (s.row !== undefined) { g.camYaw = s.ry + Math.PI; g.pitch = -.1; } g.setTour(false); g.sitting = { s, from: g.pos.clone(), yaw0: g.yaw, t: 0, out: false }; g.speed = 0; s.taken = g; sound.play('sit'); }
   function stand(now) { const q = g.sitting; if (!q) return; if (now) { q.s.taken = null; g.pos.copy(q.from); g.sitting = null; } else if (!q.out) { q.out = true; q.t = 1 - q.t; } wake(); }
 
   // What can be done from here?
@@ -60,21 +61,27 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
     const p = g.pos; if (g.sitting) return { t: 'Stand up', f: () => stand() }; if (g.ride) return null;
     const k = closest(p, 3.4), lr = k < 0 ? 99 : Math.hypot(p.x - LIFTS[k].x, p.z - LIFTS[k].z), lvl = p.y > -4 ? 1 : 0;
     if (lr < .98 && !g.calls[k]) return lvl ? { t: 'Go down to the exhibit level', f: () => sendLift(k, 0, true) } : { t: 'Go up to the lobby', f: () => sendLift(k, 1, true) };
-    if (k >= 0 && W.lift[k] !== lvl && !g.calls[k] && Math.abs(p.y - (lvl ? 0 : LOW)) < 1) return { t: 'Call the lift', f: () => sendLift(k, lvl, false) };
+    if (k >= 0 && lr < 2.5 && W.lift[k] !== lvl && !g.calls[k] && Math.abs(p.y - (lvl ? 0 : LOW)) < 1) return { t: 'Call the lift', f: () => sendLift(k, lvl, false) };
     if (B.live.truck.leg < 0 && !B.live.truck.away && p.z < -98 && Math.hypot(p.x - 2, p.z + 101.5) < 6) return { t: 'Send the truck out', f: () => B.live.truck.call() };
-    const dr = nearDoor(); if (dr && !dr.locked) return { t: dr.want ? 'Close the door' : 'Open the door', f: () => { const me = Math.abs((g.pos.x - dr.x) * -dr.uz + (g.pos.z - dr.z) * dr.ux); if (dr.want && me < .45) return; dr.want = dr.want ? 0 : 1; } };
-    if (g.people) for (const q of g.people.crowd) if (q.obj.visible && q.seat === undefined && q.line && q.obj.position.distanceTo(p) < 1.9) return { t: 'Say hello', f: () => { q.greet = 5; g.say = { q, t: 5 }; $('bubble').textContent = q.line; } };
+    const use = B.live.uses.find(u => Math.abs(u.y - p.y) < .6 && Math.abs(u.x - p.x) < u.r && Math.abs(u.z - p.z) < (u.along || u.r)); if (use) return { t: use.t, f: () => sound.play(use.snd) };
+    const dr = nearDoor(); if (dr && !dr.locked) return { t: dr.want ? 'Close the door' : 'Open the door', f: () => { const me = Math.abs((g.pos.x - dr.x) * -dr.uz + (g.pos.z - dr.z) * dr.ux); if (dr.want && me < .45) return; dr.want = dr.want ? 0 : 1; sound.play(dr.want ? 'door' : 'shut', dr.stall ? .5 : 1); } };
+    { let b = null, bd = 2.1; for (const o of B.live.boards) if (Math.abs(o.y - p.y) < .6) { const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < bd) { bd = d; b = o; } } if (b) return $('guide').hidden ? { t: 'Read the board', f: () => { sound.play('page'); openCard(b.id); } } : { t: 'Close the board', f: closeCard }; }
+    if (g.people) for (const q of g.people.crowd) if (q.obj.visible && q.seat === undefined && q.line && q.obj.position.distanceTo(p) < 1.9) return { t: 'Say hello', f: () => { q.greet = 5; g.say = { q, t: 5 }; $('bubble').textContent = q.line; const k = g.people.crowd.indexOf(q); sound.say(q.line, q.g === 'f', k); } };
     if (p.y < -5) {
       const r = Math.hypot(p.x, p.z), e = Math.abs(Math.atan2(p.z, p.x) / D - 90); if (Math.abs(p.y - LOW) < .5 && p.z > 0 && (W.wall > .5 ? e < 54 && Math.abs(r - 12.6) < .9 : e < 50 && Math.abs(r - 12.9) < 1.5) && lr > 2.4) return { t: W.wall > .5 ? 'Close the wall' : 'Open the hidden area', f: () => moveWall(W.wall > .5 ? 0 : 1) };
       if (Math.abs(p.y - STAGE) < .4 && Math.hypot(p.x - 3.9, p.z + 65) < 1.4) return { t: 'Next slide', f: nextSlide };
-      let best = null, bd = 1.25; for (const s of p.z < -37 && p.z > -64 ? B.live.seatList : B.live.benches) if (!s.taken && Math.abs(s.y - p.y) < .5) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < bd) { bd = d; best = s; } } if (best) return { t: 'Sit down', f: () => sit(best) };
+      let best = null, bd = 1.25; for (const s of p.z < -37 && zoneOf(p) === 3 ? B.live.seatList : B.live.benches) if (!s.taken && Math.abs(s.y - p.y) < .5) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < bd) { bd = d; best = s; } } if (best) return { t: 'Sit down', f: () => sit(best) };
     }
     return null;
   }
+  // Light switches: F, or the button beside the prompt
+  const nearSwitch = () => { if (g.pos.y < -2) { let b = null, bd = 1.5; for (const q of B.live.switches) if (q.zone && Math.abs(q.y - g.pos.y) < .6) { const d = Math.hypot(q.x - g.pos.x, q.z - g.pos.z) + (q.zone === zoneOf(g.pos) ? 0 : .6); if (d < bd) { bd = d; b = q; } } return b; } return null; };
+  g.flick = () => { if (!g.sw) return; sound.play('click'); toggle(g.sw.zone); wake(); };
   g.act = () => { if (g.near) { g.near.f(); wake(); } };
 
   // Input
-  addEventListener('keydown', e => { if (!g.on || (e.target.matches && e.target.matches('input')) || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyE' || e.code === 'Enter' && e.target === cv) { if (!e.repeat) g.act(); return; } if (e.code === 'KeyV') return g.setFirst(!g.first); if (e.code === 'KeyC') return g.setCast(g.cast + 1); const k = KEY[e.code]; if (!k) return; e.preventDefault(); if (k !== 'run') g.setTour(false); keys.add(k); wake(); });
+  for (const n of ['keydown', 'pointerdown']) addEventListener(n, () => { if (g.on) sound.start(); });
+  addEventListener('keydown', e => { if (!g.on || (e.target.matches && e.target.matches('input')) || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyE' || e.code === 'Enter' && e.target === cv) { if (!e.repeat) g.act(); return; } if (e.code === 'KeyF') { if (!e.repeat) g.flick(); return; } if (e.code === 'KeyV') return g.setFirst(!g.first); if (e.code === 'KeyC') return g.setCast(g.cast + 1); const k = KEY[e.code]; if (!k) return; e.preventDefault(); if (k !== 'run') g.setTour(false); keys.add(k); wake(); });
   addEventListener('keyup', e => keys.delete(KEY[e.code])); addEventListener('blur', () => keys.clear());
   const turn = (dx, dy, k) => { g.camYaw -= dx * k; g.pitch = Math.max(-1.15, Math.min(1.1, g.pitch - dy * k)); lastDrag = clock; wake(); };
   let drag = null;
@@ -84,7 +91,7 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
   cv.addEventListener('wheel', e => { if (!g.on) return; e.preventDefault(); g.dist = Math.max(1.4, Math.min(6, g.dist + e.deltaY * .003)); wake(); }, { passive: false });
   const st = $('stick'), kn = $('knob'); let sid = null; const move = e => { const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1, l = Math.max(1, Math.hypot(x, y)); joy.x = x / l; joy.y = y / l; kn.style.transform = `translate(${joy.x * 36}px,${joy.y * 36}px)`; wake(); };
   st.onpointerdown = e => { sid = e.pointerId; st.setPointerCapture(sid); g.setTour(false); move(e); }; st.onpointermove = e => e.pointerId === sid && move(e); st.onpointerup = st.onpointercancel = () => { sid = null; joy.x = joy.y = 0; kn.style.transform = ''; };
-  $('prompt').onclick = g.act; $('camBtn').onclick = () => g.setFirst(!g.first); $('castBtn').onclick = () => g.setCast(g.cast + 1);
+  $('prompt').onclick = g.act; $('lightBtn').onclick = g.flick; $('camBtn').onclick = () => g.setFirst(!g.first); $('castBtn').onclick = () => g.setCast(g.cast + 1);
   g.busy = () => g.on || g.calls.some(Boolean) || W.door.some(d => d[0] > 0 || d[1] > 0);
 
   g.update = dt => {
@@ -109,6 +116,9 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
     if (g.sitting || g.tour || g.ride) g.y0 = undefined;
     if (B.live.traffic(dt, g.pos)) wake(); const out = outdoors(g.pos), zone = [out, g.pos.y > -1.2, g.pos.x < -24, g.pos.z < -97].join(); if (zone !== g.zone) { g.zone = zone; refresh(); }
     if (g.me) { g.me.zone(!out && g.pos.y < -1.2); g.me.play(anim, .22, rate); g.me.mixer.update(dt); g.me.put(g.pos.x, g.pos.y, g.pos.z, g.yaw); }
+    // Footsteps on the beat of the walk, softer on grass and in the auditorium; plant hum and room murmur
+    if (anim === 'walk' || anim === 'run') { const v = g.tour ? 2.1 : g.speed; g.foot = (g.foot || 0) + v * dt; if (g.foot > (anim === 'run' ? 1.15 : .74)) { g.foot = 0; const soft = (g.pos.y > -1.4 && Math.hypot(g.pos.x, g.pos.z) > 26) || zoneOf(g.pos) === 3; sound.play('step', anim === 'run' ? 1.2 : .8, !soft); } } else g.foot = .5;
+    { const pl = g.pos.y < -16 ? .3 : zoneName(zoneOf(g.pos)) === 'Mechanical' ? .16 : g.pos.y < -2 ? .02 : 0, near = g.people ? g.people.crowd.reduce((n, q) => n + (q.obj.visible ? Math.max(0, 1 - q.obj.position.distanceTo(g.pos) / 12) : 0), 0) : 0; sound.level(pl, Math.min(.05, near * .008) + (out ? .012 : 0)); }
     // Camera
     const low = g.sitting && !g.sitting.out ? 1.12 : 1.58; eyeY += (low - eyeY) * Math.min(1, dt * 5); const cp = Math.cos(g.pitch), back = V(Math.sin(g.camYaw) * cp, -Math.sin(g.pitch), Math.cos(g.camYaw) * cp), eye = V(g.pos.x, g.pos.y + eyeY, g.pos.z), seated = g.sitting && g.sitting.s.row !== undefined, one = g.first || !g.me || seated;
     if (one) { cam.position.copy(eye).addScaledVector(back, g.sitting ? -.12 : -.1); if (g.me) g.me.body.visible = false; }
@@ -122,6 +132,7 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
     cam.rotation.set(g.pitch - (one ? 0 : Math.min(.3, g.up * .16)), g.camYaw, 0, 'YXZ'); B.live.detail(g.pos);
     const here = roomAt(g.pos.x, g.pos.z, g.pos.y); if (here !== g.here) { g.here = here; $('here').textContent = here; }
     // Prompt, speech bubble
+    g.sw = g.tour || g.sitting || g.ride ? null : nearSwitch(); { const b = $('lightBtn'); b.hidden = !g.sw; if (g.sw) { const t = `${zones.want[g.sw.zone] ? 'Lights off' : 'Lights on'}: ${zoneName(g.sw.zone).toLowerCase()}`; if (b.lastChild.textContent !== t) b.lastChild.textContent = t; } if (!$('guide').hidden && g.speed > 1.2) closeCard(); }
     g.near = g.tour ? null : options(); const pr = $('prompt'); pr.hidden = !g.near; if (g.near && pr.lastChild.textContent !== g.near.t) pr.lastChild.textContent = g.near.t;
     if (g.say) { g.say.t -= dt; const p = g.say.q.obj.position.clone(); p.y += 1.95; p.project(cam); const b = $('bubble'); b.hidden = g.say.t <= 0 || p.z > 1; b.style.transform = `translate(-50%,-100%) translate(${((p.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - p.y) / 2 * innerHeight).toFixed(1)}px)`; if (g.say.t <= 0) { g.say = null; } }
   };

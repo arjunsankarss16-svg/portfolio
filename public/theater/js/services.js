@@ -3,11 +3,22 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { makeKit, soffit } from './kit.js';
-import { LOW, STAGE, CAT, PLANT, SLAB, WALLS, wallX, FAN } from './layout.js';
+import { merge } from './geometry.js';
+import { zoneAt } from './zones.js';
+import { drawnMaterials } from './boards.js';
+import { LOW, STAGE, CAT, PLANT, SLAB, WALLS, DOORS, wallX, FAN } from './layout.js';
 
 const PI = Math.PI, F = PLANT;
 
+// Cubicle door, hinged at the origin and running along z. part 0: panel, part 1: hinges and handles
+function leafGeo(w, y0, H, part) {
+  const L = [], b = (x, y, z, W, h, d) => L.push(new THREE.BoxGeometry(W, h, d).toNonIndexed().translate(x, y, z));
+  if (!part) b(0, y0 + H / 2, w / 2, .024, H - .08, w - .02); else for (const e of [-1, 1]) { b(0, y0 + H / 2 + e * .78, 0, .026, .13, .026); b(e * .022, 1.02, w - .1, .03, .04, .04); b(e * .034, .98, w - .1, .012, .1, .02); }
+  return merge(L);
+}
+
 export function makeServices(M, add, live, solids) {
+  drawnMaterials(M); live.uses = [];
   const K = makeKit(M, add, solids), { box, rbox, cyl, ring, ball, lathe, tube, label, at } = K;
   const lamps = [], lampAt = (x, y, z, i = 17, d = 13, c = 0xfff0dc) => lamps.push({ x, y, z, i, d, c });
 
@@ -85,8 +96,11 @@ export function makeServices(M, add, live, solids) {
     [-.36, -.24, -.12, .02, .17, .3].forEach((f, i) => { const g = [c[0], c[1] + .006, c[2]]; g[alongX ? 2 : 0] += f * w; cyl(i === 3 ? 'red' : 'rubber', .02 + (i % 3) * .006, L, ...g, alongX ? 'x' : 'z', 8); });
     const n = Math.max(1, Math.round(L / 1.8)); for (let i = 0; i < n; i++) { const u = -L / 2 + L * (i + .5) / n; if (wall) { P('steelIn', u, 0, -.07, .045, w, .045); P('steelIn', u, wall * (w / 2 + .06), -.07, .045, .14, .045); P('steelIn', u, wall * (w / 2 + .11), -.12, .1, .02, .3); } else { P('steelIn', u, 0, -.07, .045, w + .2, .045); for (const e of [-1, 1]) { const x = c[0] + (alongX ? u : e * (w / 2 + .06)), z = c[2] + (alongX ? e * (w / 2 + .06) : u); K.rod(x, z, c[1] - .1, typeof top === 'function' ? top(x, z) : top, .007, name); } } }
   }
+  ahu = K.wrap('air', ahu); chiller = K.wrap('cooling', chiller); pump = K.wrap('cooling', pump); board = K.wrap('power', board); ladder = K.wrap('power', ladder); toilet = K.wrap('water', toilet); urinal = K.wrap('water', urinal);
+  { const t = tank; tank = (n, ...a) => K.as(/hot|heater/i.test(n) ? 'hot' : 'cooling', () => t(n, ...a)); }
+  live.ladder = ladder;
   const up = (p, y) => [p[0], y, p[2]];
-  const extinguisher = (x, y, z, ry) => at(x, y, z, ry, () => { box('red', .26, .8, .02, 0, 1.05, .01); cyl('red', .075, .46, 0, .95, .1, 'y', 18); ball('red', .075, 0, 1.18, .1, 1, .6); cyl('valve', .02, .08, 0, 1.25, .1, 'y', 8); box('valve', .03, .025, .16, 0, 1.3, .13); tube('rubber', [[.02, 1.26, .1], [.11, 1.26, .1], [.11, .92, .1]], .011, .06, 7); });
+  const extinguisher = K.wrap('fire', (x, y, z, ry) => at(x, y, z, ry, () => { box('red', .26, .8, .02, 0, 1.05, .01); cyl('red', .075, .46, 0, .95, .1, 'y', 18); ball('red', .075, 0, 1.18, .1, 1, .6); cyl('valve', .02, .08, 0, 1.25, .1, 'y', 8); box('valve', .03, .025, .16, 0, 1.3, .13); tube('rubber', [[.02, 1.26, .1], [.11, 1.26, .1], [.11, .92, .1]], .011, .06, 7); }));
 
   // ---- Plant level: two mirrored halls beside the auditorium, 8.8 m tall ----
   for (const s of [1, -1]) {
@@ -119,11 +133,11 @@ export function makeServices(M, add, live, solids) {
     const ty = []; for (const z of [-88.6, -91.4, -94.2]) at(X(21.6), F, z, A, () => ty.push([z, tank('Buffer tank' + z + s, .78, 1.75, 'jacket', 'BUFFER TANK')]));
     for (const [z, y] of ty) K.pipe('Tank branch', [[X(21.6), F + y, z], [X(21.6), F + 3.02, z], [X(19.4), F + 3.02, z]], .06, 'pGreen', { flange: 0, step: 1.6 });
     K.pipe('Buffer main' + s, [[X(19.4), F + 3.02, -94.6], [X(19.4), F + 3.02, -87.4], [X(15.6), F + 3.02, -87.4], [X(15.6), F + 3.02, -66.6], [X(18.6), F + 3.02, -66.6], [X(18.6), F + 4.7, -66.6], [X(18.6), F + 4.7, -65.7]], .08, 'pGreen', { label: 'CHW RETURN' });
-    // Heat exchangers and hot water between the columns
+    K.use('hot'); // Heat exchangers and hot water between the columns
     for (const z of [-71.2, -78.6]) at(X(8.2), F, z, A, () => { K.unit('Heat exchanger', .9, 1.8, 1.9); pad(1.2, 2.1); for (const e of [-.62, .62]) box('pumpBlue', .74, 1.6, .06, 0, .95, e); for (let i = 0; i < 34; i++) box(i % 2 ? 'steelIn' : 'chrome', .64 + (i % 2) * .03, 1.42, .018, 0, .95, -.56 + i * .033); for (const x of [-.31, .31]) for (const y of [.35, .75, 1.15, 1.6]) { cyl('steelIn', .017, 1.66, x * 1.07, y, 0, 'z', 8); for (const e of [-.72, .72]) cyl('valve', .032, .05, x * 1.07, y, e, 'z', 6); } for (const y of [.5, 1.4]) for (const x of [-.18, .18]) { cyl('steelIn', .12, .04, x, y, .68, 'z', 18); cyl(x > 0 ? 'red' : 'pGreen', .075, .16, x, y, .76, 'z', 16); } label('HEAT EXCHANGER', .5, .063, 0, 1.68, .652); });
     for (const z of [-85.6, -88.2]) { let y; at(X(8.2), F, z, A, () => { y = tank('Hot water' + z + s, .62, 1.5, 'cab', 'HOT WATER'); }); K.pipe('Hot water branch', [[X(8.2), F + y, z], [X(8.2), F + 2.95, z], [X(6.6), F + 2.95, z]], .045, 'jacket', { flange: 0, hang: false }); }
     K.pipe('Hot water main' + s, [[X(6.6), F + 2.95, -89], [X(6.6), F + 2.95, -68.6]], .06, 'jacket', { label: 'HOT WATER' });
-    // Back wall: battery cabinets; sprinkler main and heads; extinguishers
+    K.use(); // Back wall: battery cabinets; sprinkler main and heads; extinguishers
     at(X(8.4), F, -97.55, PI / 2, () => board('UPS', 8, .75, 1.95, .7)); ladder('UPS ladder' + s, [X(5.4), F + 2.6, -97.5], [X(13.2), F + 2.6, -97.5], .4);
     K.pipe('Fire main' + s, [[X(2.6), F + 3.05, -95.8], [X(2.6), F + 3.05, -68.2]], .055, 'red', { label: 'FIRE MAIN' }); for (let z = -94.6; z < -68; z += 3.2) K.head(X(2.6), F + 2.92, z);
     K.pipe('Hall fire main' + s, [[X(20.2), F + 7.9, -66.4], [X(20.2), F + 7.9, -42.2]], .055, 'red', { label: 'FIRE MAIN', skip: () => false }); for (let z = -65.5; z < -42; z += 3.2) K.head(X(20.2), F + 7.77, z);
@@ -139,10 +153,10 @@ export function makeServices(M, add, live, solids) {
     for (const [x, z] of [[8.7, -44.6], [8.4, -50.2], [3.4, -50.2], [2.2, -37], [10.6, -37.4]]) K.batten(X(x), soffit(X(x), z) - .3, z, 'x', 1.4, soffit(X(x), z)); for (const x of [6, 13, 20]) K.batten(X(x), F + 4, -33, 'x', 1.5, LOW - .45);
     for (const [x, z, h] of [[17.6, -48, 4.6], [16.6, -56, 4.6], [16, -62.6, 5], [21, -70, 2.7], [21, -77.5, 2.7], [13.2, -75.8, 2.7], [6, -82, 2.7], [10.2, -92.2, 2.7], [19, -91, 2.7], [8.8, -44.4, 4.2], [8, -51, 2.9], [12, -33, 4]]) lampAt(X(x), F + h - .35, z, 17, 14);
   }
-  // Fire pump set and the scissor lift under the stage
+  K.use('fire'); // Fire pump set and the scissor lift under the stage
   at(-1.6, F, -78, PI / 2, () => { K.unit('Fire pump', 1.2, 1.5, 2.6); pad(1.5, 2.9); box('cabDark', .7, .16, 2.4, 0, .18, 0); cyl('red', .24, .8, 0, .72, .55, 'z', 24); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; box('red', .03, .012, .7, Math.cos(a) * .25, .72 + Math.sin(a) * .25, .55, 0, 0, a); } cyl('yellow', .14, .24, 0, .72, .02, 'z', 16); cyl('red', .32, .4, 0, .72, -.42, 'z', 28); ring('red', .28, .1, 0, .72, -.42, 'z', 28); for (const e of [-1, 1]) { cyl('steelIn', .17, .04, e * .5, .72, -.42, 'x', 18); cyl('red', .11, .24, e * .4, .72, -.42, 'x', 16); } rbox('red', .3, 1.2, .7, .02, .0, .9, 1.62); box('device', .006, .14, .22, -.155, 1.2, 1.62); label('FIRE PUMP', .5, .063, -.156, 1.42, 1.62, -PI / 2); });
   { const a = [-2.02, F + .72, -78.5], y = F + 3.05; K.pipe('Fire pump riser', [[-1.18, F + .72, -77.5], [-1.18, F + .72, -77.05], [-1.18, y, -77.05], [-2.6, y, -77.05]], .09, 'red', { hang: false, flange: 0 }); void a; }
-  at(0, F, -65, 0, () => { K.unit('Stage lift', 5.8, 1.6, 3.2); box('cabDark', 5.8, .12, 3.2, 0, .06, 0); for (const z of [-1.35, 1.35]) for (const [x, e] of [[-1.35, 1], [-1.35, -1], [1.35, 1], [1.35, -1]]) box('steelIn', 2.75, .12, .07, x, .8, z + e * .045, 0, 0, e * .46); for (const x of [-2.55, -.15, .15, 2.55]) for (const y of [.2, 1.4]) cyl('steelIn', .045, 2.9, x, y, 0, 'z', 12); for (const x of [-1.35, 1.35]) { cyl('steelIn', .07, 2.8, x, .8, 0, 'z', 14); for (const z of [-.7, .7]) { cyl('chrome', .045, .8, x, .85, z, 'y', 14); cyl('cabDark', .075, .55, x, .4, z, 'y', 16); } } box('cabDark', 5.8, .14, 3.2, 0, 1.53, 0); box('laminate', 5.76, .03, 3.16, 0, 1.615, 0); for (const e of [-1, 1]) { box('yellow', 5.82, .05, .02, 0, 1.53, e * 1.605); box('yellow', .02, .05, 3.2, e * 2.905, 1.53, 0); } label('STAGE LIFT', .8, .1, 0, 1.53, 1.62); label('KEEP CLEAR', .8, .1, 1.6, .06, 1.611); });
+  K.use(); at(0, F, -65, 0, () => { K.unit('Stage lift', 5.8, 1.6, 3.2); box('cabDark', 5.8, .12, 3.2, 0, .06, 0); for (const z of [-1.35, 1.35]) for (const [x, e] of [[-1.35, 1], [-1.35, -1], [1.35, 1], [1.35, -1]]) box('steelIn', 2.75, .12, .07, x, .8, z + e * .045, 0, 0, e * .46); for (const x of [-2.55, -.15, .15, 2.55]) for (const y of [.2, 1.4]) cyl('steelIn', .045, 2.9, x, y, 0, 'z', 12); for (const x of [-1.35, 1.35]) { cyl('steelIn', .07, 2.8, x, .8, 0, 'z', 14); for (const z of [-.7, .7]) { cyl('chrome', .045, .8, x, .85, z, 'y', 14); cyl('cabDark', .075, .55, x, .4, z, 'y', 16); } } box('cabDark', 5.8, .14, 3.2, 0, 1.53, 0); box('laminate', 5.76, .03, 3.16, 0, 1.615, 0); for (const e of [-1, 1]) { box('yellow', 5.82, .05, .02, 0, 1.53, e * 1.605); box('yellow', .02, .05, 3.2, e * 2.905, 1.53, 0); } label('STAGE LIFT', .8, .1, 0, 1.53, 1.62); label('KEEP CLEAR', .8, .1, 1.6, .06, 1.611); });
   // Painted walkway through the plant
   for (const s of [1, -1]) for (const e of [-.65, .65]) { box('yellow', .08, .006, 30, s * (14.6 + e) , F + .003, -82.6); } for (const e of [-.65, .65]) box('yellow', 26, .006, .08, 0, F + .003, -83.9 + e);
   K.flush('PL-01');
@@ -150,7 +164,7 @@ export function makeServices(M, add, live, solids) {
   // ---- Exhibit level and upper support rooms ----
   for (const s of [1, -1]) {
     const A = s > 0 ? 0 : PI, X = v => v * s, id = s > 0 ? 'AHU-01' : 'AHU-02';
-    { let q; at(X(17.1), LOW, -22.6, A + PI, () => { q = ahu(id, 5.6, 2, 1.9); }); const y = LOW + 4.6; for (const [e, wx, n] of [[1, 14.9, 'foyer supply'], [-1, 21.35, 'corridor return']]) K.duct(n + s, [[X(17.1), LOW + q.top, -22.6 + e * q.out], [X(17.1), y, -22.6 + e * q.out], [X(wx), y, -22.6 + e * q.out]], .8, .5, { top: SLAB });
+    { let q; at(X(17.1), LOW, -22.6, A + PI, () => { q = ahu(id, 5.6, 2, 1.9); }); const y = LOW + 4.6; for (const [e, wx, n] of [[1, 14.9, 'foyer supply'], [-1, 21.8, 'corridor return']]) K.duct(n + s, [[X(17.1), LOW + q.top, -22.6 + e * q.out], [X(17.1), y, -22.6 + e * q.out], [X(wx), y, -22.6 + e * q.out]], .8, .5, { top: SLAB });
       const c = [-.2, .2].map(d => at(X(17.1), LOW, -22.6, A + PI, () => K.world(q.coil[0], q.coil[1], q.coil[2] + d))); c.forEach((p, i) => K.pipe('Coil ' + i + s, [p, up(p, LOW + 3.3 + i * .35), ...((s > 0) === !!i ? [[p[0] + .4 * s, LOW + 3.3 + i * .35, p[2]]] : []), [p[0] + ((s > 0) === !!i ? .4 * s : 0), LOW + 3.3 + i * .35, -14.6]], .055, i ? 'pGreen' : 'pBlue', { top: SLAB, flange: 0, label: i ? 'CHW RETURN' : 'CHW SUPPLY' }));
       for (const x of [16.2, 17.8]) { let p; at(X(x), LOW, -15.6, PI, () => { p = pump('Room pump' + x + s); p = [K.world(...p.suction), K.world(...p.out)]; }); K.pipe('Room pump pipe', [p[0], up(p[0], LOW + 2.7), [p[0][0], LOW + 2.7, -13.8]], .06, 'pGreen', { hang: false, flange: 0 }); K.pipe('Room pump pipe out', [p[1], up(p[1], LOW + 2.3), [p[1][0], LOW + 2.3, -13.8]], .06, 'pBlue', { hang: false, flange: 0 }); }
       for (const z of [-24.5, -19.8, -15.4]) K.batten(X(20), LOW + 3.2, z, 'z', 1.5, SLAB); lampAt(X(19.7), LOW + 2.8, -21); lampAt(X(19), LOW + 2.8, -15.5); extinguisher(X(21.24), LOW, -19.2, -s * PI / 2); }
@@ -158,7 +172,7 @@ export function makeServices(M, add, live, solids) {
     at(X(18), LOW, 14.55, -PI / 2, () => board('DISTRIBUTION BOARD', 6, .8, 2.1, .6)); ladder('Board ladder' + s, [X(15.6), LOW + 2.65, 14.64], [X(20.6), LOW + 2.65, 14.64], .4, { wall: 1 }); K.batten(X(19.6), LOW + 3.1, 11.8, 'x', 1.4, SLAB); lampAt(X(19.4), LOW + 2.7, 11);
     at(X(23.5), LOW, -73.4, A, () => board('SWITCHBOARD', 10, .8, 2.1, .7)); ladder('Stage power' + s, [X(23.6), LOW + 2.75, -78.4], [X(23.6), LOW + 2.75, -67.7], .5, { wall: s }); for (const z of [-75.6, -70.6]) K.batten(X(20.4), LOW + 3.2, z, 'z', 1.5, SLAB); lampAt(X(20.4), LOW + 2.8, -73);
     // Small plant room by the meeting rooms: hot water and pumps
-    { const top = CAT - .2; for (const z of [18.6, 20.8]) { let y; at(X(17.3), LOW, z, A + PI, () => { y = tank('Heater' + z + s, .7, 1.7, 'cab', 'HOT WATER'); }); K.pipe('Heater flow', [[X(17.3), LOW + y, z], [X(17.3), LOW + 3.2, z], [X(18.9), LOW + 3.2, z]], .05, 'jacket', { top, flange: 0, hang: false }); } K.pipe('Hot water header' + s, [[X(18.9), LOW + 3.2, 18.1], [X(18.9), LOW + 3.2, 26.95]], .06, 'jacket', { top, label: 'HOT WATER' }); at(X(16.35), LOW, 24.4, A + PI, () => board('DISTRIBUTION BOARD', 5, .7, 2, .5)); for (const z of [18.9, 22.6]) K.batten(X(20.2), LOW + 3.2, z, 'z', 1.4, top); K.batten(X(18), LOW + 3.2, 25, 'z', 1.4, top); lampAt(X(19.4), LOW + 2.8, 21.5); }
+    { const top = CAT - .2; for (const z of [18.6, 20.8]) { let y; at(X(17.3), LOW, z, A + PI, () => { y = tank('Heater' + z + s, .7, 1.7, 'cab', 'HOT WATER'); }); K.pipe('Heater flow', [[X(17.3), LOW + y, z], [X(17.3), LOW + 3.2, z], [X(18.9), LOW + 3.2, z]], .05, 'jacket', { top, flange: 0, hang: false }); } K.pipe('Hot water header' + s, [[X(18.9), LOW + 3.2, 18.1], [X(18.9), LOW + 3.2, 26.95]], .06, 'jacket', { top, label: 'HOT WATER', skip: p => Math.abs(p[2] - 19.8) < .4 }); at(X(16.35), LOW, 24.4, A + PI, () => board('DISTRIBUTION BOARD', 5, .7, 2, .5)); for (const z of [18.9, 22.6]) K.batten(X(20.2), LOW + 3.2, z, 'z', 1.4, top); K.batten(X(18), LOW + 3.2, 25, 'z', 1.4, top); lampAt(X(19.4), LOW + 2.8, 21.5); }
     // Upper support rooms: a low air handler each side, joined by one return duct
     { let q; at(X(10.3), CAT, 23, s > 0 ? PI / 2 : -PI / 2, () => { q = ahu(s > 0 ? 'AHU-03' : 'AHU-04', 4.6, 1.8, 1.5); }); const y = CAT + 2.75, o = q.out; K.duct('Upper supply' + s, [[X(10.3 + o), CAT + q.top, 23], [X(10.3 + o), y, 23], [X(21.35), y, 23]], .8, .4, { top: SLAB }); K.duct('Upper return' + s, [[X(10.3 - o), CAT + q.top, 23], [X(10.3 - o), y, 23], [X(0), y, 23]], .8, .4, { top: SLAB });
       for (const x of [14.6, 18]) { cyl('galv', .16, .3, X(x), y - .33, 23, 'y', 18); cyl('white', .27, .03, X(x), y - .49, 23, 'y', 24, .2); cyl('rubber', .13, .012, X(x), y - .507, 23, 'y', 20); } for (const x of [1.6, 4.8]) { box('white', .62, .03, .62, X(x), y - .22, 23); for (let k = -4; k <= 4; k++) box('cabDark', .54, .01, .02, X(x), y - .24, 23 + k * .06); }
@@ -168,12 +182,14 @@ export function makeServices(M, add, live, solids) {
     for (const z of [-25, -17, -8, 1, 10, 19, 28]) { K.batten(X(22.7), LOW + 3.1, z, 'z', 1.5, SLAB); } for (const z of [-46, -54, -62]) K.batten(X(22.7), LOW + 3.1, z, 'z', 1.5, SLAB); for (const z of [-22, -4, 14, 26, -50, -60]) lampAt(X(22.7), LOW + 2.7, z, 16, 10);
   }
   lampAt(0, CAT + 2.6, 22);
-  // Switch and socket plates beside every room door
+  live.switches = [];
+  // Switch plates beside every room door
   for (const q of WALLS) for (const d of q.doors) {
     if (d[2] === 'gap' || d[2] === 'roll' || !d.at.length || d.at[0].w === undefined) continue; const L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]), ux = (q.b[0] - q.a[0]) / L, uz = (q.b[1] - q.a[1]) / L;
     let t = d[0] + d[1] / 2 + .24; const free = v => v > .3 && v < L - .3 && !q.doors.some(o => o !== d && Math.abs(o[0] - v) < o[1] / 2 + .12) && !WALLS.some(o => o !== q && o.y0 < d.at[0].y + 1.2 && o.y1 > d.at[0].y + 1.2 && (() => { const wx = o.b[0] - o.a[0], wz = o.b[1] - o.a[1], W = Math.hypot(wx, wz), x = q.a[0] + ux * v - o.a[0], z = q.a[1] + uz * v - o.a[1], a = (x * wx + z * wz) / W; return a > -.1 && a < W + .1 && Math.abs(x * wz - z * wx) / W < o.t / 2 + .16; })()); if (!free(t)) t = d[0] - d[1] / 2 - .24; if (!free(t)) continue;
-    for (const o of d.at) for (const e of [1, -1]) at(q.a[0] + ux * t - uz * e * (q.t / 2 + .006), o.y, q.a[1] + uz * t + ux * e * (q.t / 2 + .006), Math.atan2(-uz * e, ux * e), () => { rbox('white', .13, .13, .014, .006, 0, 1.16, 0); for (const x of [-.028, .028]) rbox('white', .046, .085, .014, .004, x, 1.16, .009, .06); if (o.metal) { box('red', .1, .1, .04, 0, 1.45, .015); box('white', .06, .035, .004, 0, 1.45, .037); } });
+    for (const o of d.at) for (const e of [1, -1]) at(q.a[0] + ux * t - uz * e * (q.t / 2 + .006), o.y, q.a[1] + uz * t + ux * e * (q.t / 2 + .006), Math.atan2(-uz * e, ux * e), () => { K.use('light'); { const px = q.a[0] + ux * t - uz * e * (q.t / 2 + .5), pz = q.a[1] + uz * t + ux * e * (q.t / 2 + .5); live.switches.push({ x: px, y: o.y, z: pz, zone: zoneAt(px, pz, o.y) }); } rbox('white', .13, .13, .014, .006, 0, 1.16, 0); for (const x of [-.028, .028]) rbox('white', .046, .085, .014, .004, x, 1.16, .009, .06); if (o.metal) { box('red', .1, .1, .04, 0, 1.45, .015); box('white', .06, .035, .004, 0, 1.45, .037); } });
   }
+  K.use();
 
   // ---- Restrooms ----
   live.mirrors = [];
@@ -182,7 +198,7 @@ export function makeServices(M, add, live, solids) {
     const arcZ = x => -Math.sqrt(20.42 ** 2 - x * x);
     // Ceiling, following the curved wall, with a shadow gap and downlights
     { const pts = [[X(wB), -24.8], [X(wW), -24.8]]; for (let i = 0; i <= 12; i++) { const x = wW + (wB - wW) * i / 12; pts.push([X(x), arcZ(x) - .02]); } const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], -p[1]))), g = new THREE.ExtrudeGeometry(sh, { depth: .08, bevelEnabled: false }).rotateX(-PI / 2).translate(0, ce, 0); K.put('white', g); box('white', wW - wB, .08, 2.34, X((wW + wB) / 2), ce + .04, -26.06); }
-    const down = (x, z) => { cyl('chrome', .062, .012, X(x), ce - .005, z, 'y', 20); cyl('glowIn', .046, .014, X(x), ce - .007, z, 'y', 18); K.reg.lights.push([X(x), ce, z]); };
+    const down = K.wrap('light', (x, z) => { cyl('chrome', .062, .012, X(x), ce - .005, z, 'y', 20); cyl('glowIn', .046, .014, X(x), ce - .007, z, 'y', 18); K.reg.lights.push([X(x), ce, z]); });
     for (const z of [-23.6, -22, -20.4, -18.9]) { down(10.4, z); down(12.4, z); } for (let i = 0; i < 6; i++) if (-22.8 + i * 1.05 < -17) down(14, -22.8 + i * 1.05); for (const x of [10, 12, 14]) down(x, -26.1); lampAt(X(11.4), LOW + 2.2, -22.6, 9.5, 9, 0xfff3e2); lampAt(X(11.8), LOW + 2.2, -18.8, 8.5, 8, 0xfff3e2);
     box('white', .6, .02, .6, X(11.4), ce - .01, -21.2); for (let k = -4; k <= 4; k++) box('cabDark', .5, .008, .022, X(11.4), ce - .022, -21.2 + k * .058); K.head(X(11.4), ce - .02, -19.6); cyl('white', .055, .04, X(11.4), ce - .02, -22.9, 'y', 18); cyl('led', .006, .01, X(11.43), ce - .042, -22.9, 'y', 6);
     // Tiled walls and skirting
@@ -191,14 +207,14 @@ export function makeServices(M, add, live, solids) {
 
     // Vanity: stone counter on a timber apron, four basins, taps, soap, lit mirror
     const vz = -21.1, vl = 4.6, cx = wB + .3; rbox('counter', .58, .05, vl, .008, X(cx), y + .86, vz); box('counter', .03, .14, vl, X(cx + .275), y + .79, vz); box('laminate', .025, .3, vl - .1, X(cx + .2), y + .69, vz); box('counter', .02, .1, vl, X(wB + .035), y + .93, vz); for (const e of [-1, 0, 1]) box('steelIn', .4, .05, .05, X(cx - .06), y + .8, vz + e * 2);
-    for (let i = 0; i < 4; i++) {
+    K.use('water'); for (let i = 0; i < 4; i++) {
       const z = vz - 1.65 + i * 1.1, bx = X(cx + .03);
       lathe('ceramic', [[.03, .885], [.06, .884], [.12, .892], [.17, .92], [.198, .965], [.205, 1.0], [.212, 1.003], [.215, .995], [.208, .96], [.18, .91], [.13, .885], [.0, .884]].map(([r, h]) => [r, y + h]), bx, 0, z, .92, 1.12, 36); cyl('chrome', .024, .008, bx, y + .896, z, 'y', 16); cyl('rubber', .008, .01, bx, y + .897, z, 'y', 8);
       const tx = X(wB + .1); cyl('chrome', .026, .012, tx, y + .892, z, 'y', 18); tube('chrome', [[tx, y + .885, z], [tx, y + 1.16, z], [tx + s * .17, y + 1.16, z], [tx + s * .17, y + 1.11, z]], .013, .07, 12); cyl('chrome', .016, .03, tx, y + .94, z + .028, 'z', 12); box('chrome', .012, .012, .07, tx, y + .945, z + .07);
       if (i < 3) { const q = z + .55; cyl('chrome', .032, .13, tx + s * .02, y + .95, q, 'y', 18); cyl('chrome', .012, .05, tx + s * .02, y + 1.035, q, 'y', 10); box('chrome', .07, .012, .018, tx + s * .045, y + 1.06, q); }
       tube('chrome', [[bx, y + .84, z], [bx, y + .62, z], [X(wB + .04), y + .62, z]], .017, .05, 10); cyl('chrome', .034, .09, bx, y + .66, z, 'y', 14);
     }
-    const mh = 1.15, my = y + 1.62; rbox('steelIn', .035, mh + .05, vl + .05, .008, X(wB + .042), my, vz); for (const e of [-1, 1]) { box('glowIn', .018, .018, vl - .04, X(wB + .034), my + e * (mh / 2 + .03), vz); }
+    K.use(); const mh = 1.15, my = y + 1.62; rbox('steelIn', .035, mh + .05, vl + .05, .008, X(wB + .042), my, vz); for (const e of [-1, 1]) { box('glowIn', .018, .018, vl - .04, X(wB + .034), my + e * (mh / 2 + .03), vz); }
     const mir = new Reflector(new THREE.PlaneGeometry(vl, mh), { textureWidth: 1024, textureHeight: 512, clipBias: 0, multisample: 4, color: 0xb9bdbc }); mir.position.set(X(wB + .066), my, vz); mir.rotation.y = s * PI / 2; mir.visible = false; mir.userData.x = null; live.mirrors.push({ mesh: mir, x: X(11.6), z: -21 });
     // Same size plain silver behind it, seen from far away and in the other views
     box('chrome', .004, mh, vl, X(wB + .06), my, vz);
@@ -211,7 +227,7 @@ export function makeServices(M, add, live, solids) {
     for (let i = 0; i <= n; i++) { const z = z0 + i * p; box('laminate', wW - fx, H, th, X((wW + fx) / 2), y + y0 + H / 2, z); box('laminate', th, H, .16, X(fx), y + y0 + H / 2, z + (i === 0 ? .08 : i === n ? -.08 : 0)); for (const x of [fx + .04, wW - .15]) { cyl('chrome', .02, y0, X(x), y + y0 / 2, z, 'y', 10); cyl('chrome', .035, .01, X(x), y + .005, z, 'y', 12); } for (let j = 0, x = fx + .1; x < wW; x += .28, j++) solids.push([X(x), z, .19, LOW]); }
     box('chrome', .035, .035, n * p, X(fx), y + y0 + H + .02, z0 + n * p / 2);
     for (let i = 0; i < n; i++) {
-      const z = z0 + (i + .5) * p, open = i % 3 === 1 ? 1.25 : .12, w = p - .19, hz = z - w / 2 - .0; at(X(fx), y, hz, 0, () => { at(0, 0, 0, s * open, () => { rbox('laminate', .024, H - .08, w - .02, .006, 0, y0 + H / 2, w / 2); for (const e of [-1, 1]) { cyl('chrome', .012, .13, 0, y0 + H / 2 + e * .78, .0, 'y', 10); cyl('chrome', .018, .05, e * .022, 1.02, w - .1, 'x', 14); box('chrome', .012, .1, .02, e * .034, .98, w - .1); } }); }); solids.push(open > 1 ? [X(fx + .42), hz, .1, LOW] : [X(fx), z, .3, LOW]);
+      const z = z0 + (i + .5) * p, w = p - .19, hz = z - w / 2; { const leaf = new THREE.Group(), stop = [X(fx), z, .3, LOW], d = { x: X(fx), z, y: LOW, ux: 0, uz: 1, w, h: 2, stall: true, metal: false, locked: false, o: i % 3 === 1 ? 1 : 0, want: i % 3 === 1 ? 1 : 0 }; leaf.position.set(X(fx), y, hz); leaf.name = 'stall'; solids.push(stop); const set = () => { const t = d.o * d.o * (3 - 2 * d.o); leaf.rotation.y = s * (.04 + t * 1.3); stop[2] = d.o > .5 ? 0 : .3; }; set(); d.leaves = [{ set }]; DOORS.push(d); (live.stalls ||= []).push({ leaf, w, y0, H }); }
       toilet(X(wW - .02), y, z, s);
     }
     if (men) for (let i = 0; i < 4; i++) { const z = -19.55 + i * .85; urinal(X(wW - .02), y, z, s); if (i) box('laminate', .42, .95, .022, X(wW - .22), y + .98, z - .425); solids.push([X(wW - .2), z, .42, LOW]); }
@@ -219,6 +235,7 @@ export function makeServices(M, add, live, solids) {
     // Floor drain, wet-floor board
     cyl('chrome', .075, .006, X(11.6), y + .003, -19, 'y', 24); for (let k = -2; k <= 2; k++) box('rubber', .1, .003, .008, X(11.6), y + .007, -19 + k * .022);
     for (const e of [-1, 1]) box('yellow', .3, .62, .015, X(9.6), y + .3, -17.9 - .75 + e * .12, -e * .36); 
+    live.uses.push({ x: X(cx + .75), y, z: vz, r: .55, along: vl / 2, t: 'Wash your hands', snd: 'tap' }, { x: X(11.1), y, z: -24.2, r: .6, t: 'Dry your hands', snd: 'dryer' }); live.switches.push({ x: X(12.2), y, z: -24.3, zone: zoneAt(X(12.2), -22, y) });
     // Switches just inside the entrance
     at(X(12.2), y, -24.8, 0, () => { rbox('white', .13, .13, .014, .006, 0, 1.16, .01); for (const x of [-.028, .028]) rbox('white', .046, .085, .014, .004, x, 1.16, .02, .06); });
   }
@@ -230,7 +247,7 @@ export function makeServices(M, add, live, solids) {
       const lid = new THREE.CylinderGeometry(.186, .186, .018, 36).scale(1, 1, 1.3).translate(0, 0, .24).rotateX(-1.72).translate(0, .43, .225); K.put('white', lid); for (const e of [-1, 1]) cyl('chrome', .013, .04, e * .08, .435, .22, 'x', 10);
       rbox('chrome', .24, .16, .012, .006, 0, .97, .166); for (const [q, r] of [[-.045, .042], [.055, .028]]) cyl('jacket', r, .012, q, .97, .174, 'z', 22);
       cyl('white', .055, .1, -.4, .72, .3, 'x', 22); cyl('rubber', .02, .102, -.4, .72, .3, 'x', 12); rbox('chrome', .12, .015, .13, .005, -.42, .785, .3); box('white', .098, .1, .002, -.4, .67, .355); cyl('chrome', .05, .3, .38, .16, .27, 'y', 18); cyl('chrome', .008, .2, .38, .4, .27, 'y', 8); rbox('white', .2, .4, .16, .02, .38, .22, .55 - .02);
-      solids.push([x - s * .42, z, .42, LOW]);
+      solids.push([x - s * .42, z, .42, LOW]); live.uses.push({ x: x - s * .95, y, z, r: .55, t: 'Flush', snd: 'flush' });
     });
   }
   function urinal(x, y, z, s) {
@@ -240,6 +257,7 @@ export function makeServices(M, add, live, solids) {
   }
   K.flush('RM-01');
   live.mirrors.forEach(m => { m.mesh.name = 'mirror'; });
+  for (const { leaf, w, y0, H } of live.stalls) { add('RM-01', leafGeo(w, y0, H, 0), M.laminate, { parent: leaf, shadow: false }); add('RM-01', leafGeo(w, y0, H, 1), M.chrome, { parent: leaf, shadow: false }); }
   live.lamps = lamps; live.reg = K.reg; live.kit = K;
   return K;
 }

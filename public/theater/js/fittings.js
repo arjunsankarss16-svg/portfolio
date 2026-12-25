@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Quads, merge, D } from './geometry.js';
 import { makeServices } from './services.js';
+import { makeInterior } from './interior.js';
+import { tile } from './boards.js';
 import { LOW, STAGE, CAT, SLAB, rowY, rowR, FAN, TABLES, TR, LIFTS } from './layout.js';
 
 const T = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry); return g.translate(x, y, z); };
@@ -30,8 +32,8 @@ export function seatGeometry(k, detail) {
 }
 
 export function makeFittings(M, add, live) {
-  const solids = [], K = makeServices(M, add, live, solids), Z = FAN.z, benches = [], wood = [], steel = [], dark = [], leather = [], scr = [], glow = [], paint = [], white = [];
-  const flush = id => { for (const [l, m, s] of [[wood, M.table, 1], [steel, M.steelIn, 1], [dark, M.dark, 1], [leather, M.leather, 1], [scr, M.device, 0], [glow, M.glowIn, 0], [paint, M.paint, 1], [white, M.plaster, 1]]) if (l.length) { add(id, merge(l.map(plain)), m, { shadow: !!s }); l.length = 0; } };
+  const solids = [], K = makeServices(M, add, live, solids), Z = FAN.z, benches = [], wood = [], steel = [], dark = [], leather = [], scr = [], glow = [], paint = [], white = [], gad = [], pic = (g, i) => { g = plain(g); gad.push(tile(g, i, 2, 2)); return g; };
+  const flush = id => { for (const [l, m, s] of [[wood, M.table, 1], [steel, M.steelIn, 1], [dark, M.dark, 1], [leather, M.leather, 1], [scr, M.device, 0], [glow, M.glowIn, 0], [paint, M.paint, 1], [white, M.plaster, 1], [gad, M.gadget, 0]]) if (l.length) { add(id, merge(l.map(plain)), m, { shadow: !!s }); l.length = 0; } };
   const S = STAGE, chair = (x, y, z, ry, c = leather) => { const at = (g, dx, dz) => { g.rotateY(ry); return g.translate(x + dx * Math.cos(ry) + dz * Math.sin(ry), y, z - dx * Math.sin(ry) + dz * Math.cos(ry)); }; c.push(at(rbox(.48, .07, .46, .03, 0, .46, 0), 0, 0), at(rbox(.46, .42, .05, .02, 0, .76, -.24, -.12), 0, 0)); steel.push(at(cyl(.025, .025, .38, 0, .24, 0, 0, 0, 8), 0, 0), at(cyl(.26, .28, .03, 0, .03, 0, 0, 0, 16), 0, 0)); };
 
   // Stage: hanging speakers, lighting bars, monitors, lectern, two chairs and cameras
@@ -85,9 +87,15 @@ export function makeFittings(M, add, live) {
     const ry = Math.PI / 2 - a, cx = TR * Math.cos(a), cz = TR * Math.sin(a), y = LOW + .91, at = (g, e, f, dy = 0) => { g.rotateY(ry); return g.translate(cx + Math.cos(a) * e - Math.sin(a) * f, y + dy, cz + Math.sin(a) * e + Math.cos(a) * f); };
     for (const s of [-1, 1]) {
       const flip = g => (s > 0 ? g.rotateY(Math.PI / 2) : g.rotateY(-Math.PI / 2));
-      steel.push(at(flip(plain(rbox(.31, .014, .22, .006, 0, .008, 0))), -.85, s * .26)); dark.push(at(flip(box(.27, .002, .1, 0, .0165, -.03)), -.85, s * .26)); steel.push(at(flip(plain(rbox(.31, .21, .008, .004, 0, .118, -.14, -.25))), -.85, s * .26)); scr.push(at(flip(box(.295, .195, .002, 0, .119, -.134, -.25)), -.85, s * .26));
-      for (const e of [-.3, .08]) { steel.push(at(plain(cyl(.045, .05, .012, 0, .006, 0)), e, s * .27), at(flip(box(.02, .1, .02, 0, .06, -.01, -.3)), e, s * .27)); dark.push(at(flip(plain(rbox(.075, .155, .008, .004, 0, .115, 0, -.45))), e, s * .27)); scr.push(at(flip(box(.069, .147, .002, 0, .1175, .0045, -.45)), e, s * .27)); }
-      dark.push(at(flip(plain(rbox(.25, .18, .008, .004, 0, .1, 0, -.6))), .72, s * .26)); scr.push(at(flip(box(.235, .165, .002, 0, .1025, .0045, -.6)), .72, s * .26)); steel.push(at(flip(box(.12, .012, .14, 0, .006, -.03)), .72, s * .26));
+      steel.push(at(flip(plain(rbox(.31, .014, .22, .006, 0, .008, 0))), -.85, s * .26)); { const k = pic(new THREE.PlaneGeometry(.27, .105).rotateX(-Math.PI / 2).translate(0, .0158, -.035), 3); at(flip(k), -.85, s * .26); dark.push(at(flip(box(.1, .0012, .064, 0, .0155, .062)), -.85, s * .26)); } steel.push(at(flip(plain(rbox(.31, .21, .008, .004, 0, .118, -.14, -.25))), -.85, s * .26)); at(flip(pic(box(.295, .195, .002, 0, .119, -.134, -.25), 0)), -.85, s * .26);
+      for (const e of [-.3, .08]) { steel.push(at(plain(cyl(.045, .05, .012, 0, .006, 0)), e, s * .27), at(flip(box(.02, .1, .02, 0, .06, -.01, -.3)), e, s * .27)); dark.push(at(flip(plain(rbox(.075, .155, .008, .004, 0, .115, 0, -.45))), e, s * .27)); at(flip(pic(box(.069, .147, .002, 0, .1175, .0045, -.45), 2)), e, s * .27); white.push(at(flip(box(.07, .045, .002, .09, .02, .02, -.5)), e, s * .27)); }
+      dark.push(at(flip(plain(rbox(.25, .18, .008, .004, 0, .1, 0, -.6))), .72, s * .26)); at(flip(pic(box(.235, .165, .002, 0, .1025, .0045, -.6), 1)), .72, s * .26); dark.push(at(plain(cyl(.004, .004, .1, 0, .004, 0, 0, Math.PI / 2, 6)), 1.0, s * .26)); { const c = at(plain(new THREE.TorusGeometry(.075, .01, 8, 26, 3.4).rotateZ(-.13).translate(0, .11, 0)), 1.12, s * .1); white.push(c); for (const q of [-.075, .075]) white.push(at(plain(cyl(.034, .034, .026, q, .07, 0, 0, Math.PI / 2, 16)), 1.12, s * .1)); steel.push(at(plain(cyl(.05, .055, .012, 0, .006, 0)), 1.12, s * .1), at(plain(cyl(.006, .006, .17, 0, .09, 0, 0, 0, 8)), 1.12, s * .1)); } steel.push(at(flip(box(.12, .012, .14, 0, .006, -.03)), .72, s * .26));
+      // Counter stools: padded seat, low back, foot ring
+      for (const e of [-.82, .5]) {
+        const f = s * .98, px = cx + Math.cos(a) * e - Math.sin(a) * f, pz = cz + Math.sin(a) * e + Math.cos(a) * f, sy = Math.atan2(s * Math.sin(a), -s * Math.cos(a)), put = g => { g = plain(g); g.rotateY(sy); return g.translate(px, LOW, pz); };
+        leather.push(put(rbox(.4, .07, .38, .033, 0, .655, 0, 0, 0, 4)), put(rbox(.38, .2, .045, .02, 0, .84, -.185, -.12, 0, 4))); steel.push(put(cyl(.022, .022, .6, 0, .32, 0)), put(cyl(.2, .21, .014, 0, .007, 0, 0, 0, 36)), put(new THREE.TorusGeometry(.15, .009, 8, 30).rotateX(Math.PI / 2).translate(0, .27, 0)), put(box(.03, .16, .012, 0, .74, -.19, -.12))); for (const q of [0, 1]) steel.push(put(box(.3, .012, .014, 0, .27, 0, 0, q * Math.PI / 2)));
+        benches.push({ x: px, y: LOW + .2, z: pz, ry: sy, stool: true }); solids.push([px, pz, .32, LOW]);
+      }
     }
   }
   flush('DM-01');
@@ -103,7 +111,8 @@ export function makeFittings(M, add, live) {
   add('FF-01', tb.geo(), M.stone);
   const dk = new Quads().sector({ r0: 12.2, r1: 12.95, a0: 262, a1: 278, y0: .001, y1: 1.02, n: 12 }), dt = new Quads().sector({ r0: 12.1, r1: 13.05, a0: 261.6, a1: 278.4, y0: 1.02, y1: 1.06, n: 12 }); add('FF-01', dk.geo(), M.stone); add('FF-01', dt.geo(), M.table); for (let a = 261; a <= 279; a += 2) solids.push([Math.cos(a * D) * 12.6, Math.sin(a * D) * 12.6, .6, 0]);
   for (const a of [266, 274]) { const t = a * D, ry = Math.PI / 2 - t, x = Math.cos(t) * 12.7, z = Math.sin(t) * 12.7; steel.push(rbox(.5, .32, .02, .008, x, 1.32, z, 0, ry), cyl(.02, .02, .14, x, 1.13, z), rbox(.2, .012, .16, .005, x, 1.068, z, 0, ry)); scr.push(box(.48, .3, .004, x + Math.cos(t) * .012, 1.32, z + Math.sin(t) * .012, 0, ry)); }
-  for (const [x, y, z] of [[0, LOW + 2.7, -27.1], [0, LOW + 2.7, Z + 42.1]]) { const t = z > -30 ? LOW + 3.55 : LOW + 3.55; dark.push(box(.56, .2, .05, x, y + .4, z)); for (const f of [.011, -.011]) glow.push(box(.5, .06, .036, x, y + .4, z + f)); for (const e of [-.2, .2]) K.rod(x + e, z, y + .5, t, .005, 'exit sign'); }
+  const signs = []; for (const [x, y, z] of [[0, LOW + 2.7, -27.1], [0, LOW + 2.7, Z + 42.1]]) { const t = z > -30 ? LOW + 3.55 : LOW + 3.55; signs.push([x, y + .4, z, t]); }
   K.flush('FF-01'); flush('FF-01');
+  makeInterior(K, M, live, solids, benches); for (const [x, y, z, t] of signs) live.exitSign(x, y, z, 0, t); K.flush('RM-01');
   return { solids, benches };
 }

@@ -99,6 +99,7 @@ export function makeMaterials() {
     pumpBlue: solid({ color: 0x2b5c93, roughness: .38, metalness: .15, clearcoat: .35 }),
     pBlue: solid({ color: 0x3d78b4, roughness: .42, clearcoat: .2 }),
     pGreen: solid({ color: 0x4d8a63, roughness: .42, clearcoat: .2 }),
+    copper: solid({ color: 0xc77a4a, metalness: .85, roughness: .28 }),
     red: solid({ color: 0xb3261c, roughness: .4, clearcoat: .3 }),
     yellow: solid({ color: 0xe0b01f, roughness: .55 }),
     valve: solid({ color: 0x39434a, roughness: .45, metalness: .3 }),
@@ -132,7 +133,7 @@ export function makeMaterials() {
     screen: new THREE.MeshBasicMaterial({ color: 0xffffff }),
   };
   M.asphalt.userData.lobby = M.concreteOut.userData.lobby = true; M.concreteOut.shadowSide = THREE.DoubleSide;
-  for (const k of ['stone', 'stoneIn', 'floorIn', 'concrete', 'plaster', 'paint', 'steelIn', 'oak', 'slats', 'dark', 'leather', 'table', 'truckBox', 'truckCab', 'galv', 'jacket', 'cab', 'cabDark', 'teal', 'pumpBlue', 'pBlue', 'pGreen', 'red', 'yellow', 'valve', 'rubber', 'white', 'ceramic', 'chrome', 'tile', 'tileDark', 'counter', 'laminate']) M[k].userData.inside = true;
+  for (const k of ['stone', 'stoneIn', 'floorIn', 'concrete', 'plaster', 'paint', 'steelIn', 'oak', 'slats', 'dark', 'leather', 'table', 'truckBox', 'truckCab', 'galv', 'jacket', 'cab', 'cabDark', 'teal', 'pumpBlue', 'pBlue', 'pGreen', 'copper', 'red', 'yellow', 'valve', 'rubber', 'white', 'ceramic', 'chrome', 'tile', 'tileDark', 'counter', 'laminate']) M[k].userData.inside = true;
   M.floor.userData.lobby = M.steel.userData.lobby = M.soffit.userData.lobby = true;
   const glass = (tint, lo, hi) => {
     const g = new THREE.MeshPhysicalMaterial({ color: tint, roughness: .02, metalness: 0, ior: 1.52, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.25, specularIntensity: 1 });
@@ -169,4 +170,14 @@ gl_FragColor=vec4(c,k*(.16+.6*pow(f,2.)));
 gl_FragColor=vec4(c*k*(.006+.2*pow(f,3.)),1.);
 #endif
 }`,
+});
+
+// Systems view: solid colour, softly shaded, with pulses that travel the way the air, water or power goes
+export const uFlow = { value: 0 };
+export const flowing = color => new THREE.ShaderMaterial({
+  uniforms: { c: { value: new THREE.Color(color) }, t: uFlow }, side: THREE.DoubleSide,
+  vertexShader: 'varying vec3 n,v;varying vec2 w;void main(){w=uv;vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
+  fragmentShader: `uniform vec3 c;uniform float t;varying vec3 n,v;varying vec2 w;void main(){float d=abs(dot(normalize(n),normalize(v)));vec3 q=c*(.3+.75*d);
+    if(w.y>40.){float s=w.y>100.?-1.:1.,k=fract(w.x/3.2-s*t*.45);if(s<0.)k=1.-k;float b=smoothstep(.55,.95,k)*(1.-smoothstep(.95,1.,k));q=q*.62+(c*.5+.6)*b*(.35+.65*d);}
+    gl_FragColor=vec4(q,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`,
 });

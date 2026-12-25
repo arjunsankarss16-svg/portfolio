@@ -303,7 +303,9 @@ export const projects: Project[] = [
       'Most of this building is underground, so photographs of the glass pavilion say little about how its levels, stairs, lifts and rooms connect.',
     built: [
       'Third-person and first-person walkthrough with working lifts, doors, seats, visitors and a truck that uses the loading ramp',
-      'Exterior, exploded, section cut and X-ray views of the same model',
+      'Exterior, exploded, section cut, X-ray and MEP views of the same model',
+      'An MEP guide that shows seven building systems one at a time, with information boards to read on the walk',
+      'Light switches for each room, safety equipment, and sound made in code',
       'Ducts, pipes, cable trays, hangers and lights checked for clashes against the structure, with sealed openings where they pass through walls',
       'Floor plans for five levels and a section, with a live position marker',
       'Clickable building parts that separate published facts from estimates'
@@ -315,10 +317,10 @@ export const projects: Project[] = [
     stack: ['Three.js', 'JavaScript', 'WebGL', 'Parametric geometry'],
     shots: [
       { src: 'img/theater/cut.webp', caption: 'Section cut through the lobby, exhibit level and auditorium' },
-      { src: 'img/theater/ramp.webp', caption: 'A truck leaving the loading bay by the ramp' },
+      { src: 'img/theater/mep.webp', caption: 'MEP view: each building system in its own colour' },
       { src: 'img/theater/aud.webp', caption: 'The 1,000-seat auditorium' },
       { src: 'img/theater/plant.webp', caption: 'Chiller hall with coordinated ducts and pipework' },
-      { src: 'img/theater/restroom.webp', caption: 'Restroom with a live mirror' }
+      { src: 'img/theater/hands.webp', caption: 'Hands-on area, seen in the walkthrough' }
     ],
     credit:
       'Independent study, not affiliated with Apple. Architecture by Foster + Partners. Layout follows the planning drawings filed with the City of Cupertino in 2012, so the completed building may differ; finishes, furniture and building services are estimated. People from the Microsoft Rocketbox library (MIT licence). Built with AI assistance.'
