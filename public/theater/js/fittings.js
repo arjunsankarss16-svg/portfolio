@@ -80,8 +80,9 @@ export function makeFittings(M, add) {
   for (const s of [1, -1]) for (let z = -96; z < -68; z += 5) glow.push(box(.12, .03, 1.6, 15.5 * s, -1.75, z), box(.12, .03, 1.6, 15.5 * s, LOW - .4, z));
   flush('BS-01');
 
-  // Loading bay: two trucks, dock lights
-  for (const [x, long] of [[-6, 1], [6.5, 0]]) { const y = Y.dock, z = -106; white.push(rbox(2.5, 2.6, 7.6, .05, x, y + 2.45, z + .7)); paint.push(rbox(2.4, 2.2, 1.7, .22, x, y + 1.65, z - 4.1, 0, 0, 3)); dark.push(box(2.1, .8, .05, x, y + 2.05, z - 4.93), box(2.3, .3, 9, x, y + .85, z - .2)); for (const d of [-3.9, 1.6, 3]) for (const e of [-1.05, 1.05]) { dark.push(cyl(.48, .48, .3, x + e, y + .48, z + d, 0, Math.PI / 2, 24)); steel.push(cyl(.24, .24, .32, x + e, y + .48, z + d, 0, Math.PI / 2, 16)); } for (const e of [-.9, .9]) glow.push(box(.3, .14, .02, x + e, y + 1.05, z - 4.96)); for (let d = -4; d <= 4.4; d += 1.2) solids.push([x, z + d, 1.45, y]); steel.push(box(2.2, .05, 1.2, x, S - .02, -101.4)); }
+  // Loading bay: dock plates, bumpers, a rail along the walkway and lights
+  for (const z of [-104.3, -108.7]) { steel.push(box(1.1, .05, 2.2, 7.6, S - .02, z)); for (const e of [-1.35, 1.35]) dark.push(rbox(.25, .7, .3, .04, 7.06, S - .42, z + e)); }
+  for (let x = 6.5; x > -11; x -= 2.4) paint.push(box(.05, .9, .05, x, S + .45, -100.9)); paint.push(box(18, .05, .05, -2.2, S + .92, -100.9)); for (let x = 7; x > -11; x -= .5) solids.push([x, -101, .3, S]);
   for (const z of [-101, -106, -110]) for (const x of [-15, -5, 5, 15]) { glow.push(box(2.4, .04, .2, x, -2.5, z)); dark.push(box(2.5, .1, .3, x, -2.42, z)); }
   flush('LD-01');
 
@@ -90,6 +91,17 @@ export function makeFittings(M, add) {
   for (const x of [-17, 17]) steel.push(cyl(.42, .42, 30, x, F + 2.75, -48, Math.PI / 2)); for (const [y, r, x] of [[2.9, .12, -20.6], [2.6, .09, -20.6], [2.9, .12, 20.6], [2.6, .09, 20.6], [3, .1, 6.6], [3, .1, -6.6]]) (y > 2.8 ? paint : steel).push(cyl(r, r, Math.abs(x) > 10 ? 62 : 18, x, F + y, Math.abs(x) > 10 ? -65 : -79, Math.PI / 2, 0, 12));
   for (const z of [-36, -44, -72, -80, -88]) for (const x of [-12, 0, 12]) glow.push(box(1.8, .04, .14, x, F + (z < -67 ? 3.2 : 4), z)); for (const x of [-10, 0, 10]) glow.push(box(1.4, .04, .12, x, F + 2.15, -57));
   for (const s of [1, -1]) { steel.push(box(6, .05, .05, 0, F + 1.05, -48 + s * 2), box(6, .05, .05, 0, F + 1.05, -65 + s * 2)); for (const zc of [-48, -65]) { steel.push(box(.05, .05, 4, s * 3, F + 1.05, zc)); for (let x = -3; x <= 3; x += 1.5) steel.push(box(.04, 1.05, .04, x, F + .52, zc + s * 2)); for (let k = -3; k <= 3; k += .7) solids.push([k, zc + s * 2, .4, F]); for (let k = -1.6; k <= 1.6; k += .7) solids.push([s * 3, zc + k, .4, F]); } }
+  // Chillers with their pipework, pump sets, electrical panels, tanks and cable trays
+  const pipe = (pts, r, l = steel) => pts.slice(1).forEach((q, i) => { const p = pts[i], d = [0, 1, 2].findIndex(k => Math.abs(q[k] - p[k]) > .01), L = Math.abs(q[d] - p[d]), c = [0, 1, 2].map(k => (p[k] + q[k]) / 2); l.push(cyl(r, r, L + r * .6, ...c, d === 2 ? Math.PI / 2 : 0, d === 0 ? Math.PI / 2 : 0, 14)); if (i) l.push(T(plain(new THREE.SphereGeometry(r * 1.18, 12, 8)), ...p)); });
+  for (const s of [1, -1]) {
+    for (const z of [-71.5, -87.5]) { const x = 9.2 * s, y = F + .75; paint.push(cyl(.62, .62, 4.6, x - .72, y, z, 0, Math.PI / 2, 28), cyl(.62, .62, 4.6, x - .72, y + .02, z + 1.4, 0, Math.PI / 2, 28)); steel.push(rbox(1.9, .8, .9, .12, x - .4, y + 1.05, z + .7, 0, 0, 3)); dark.push(rbox(.5, 1.5, 1.1, .03, x + 1.9, y + .55, z + .7)); scr.push(box(.3, .2, .01, x + 1.9, y + 1, z + .14)); for (const e of [-2.4, 1]) dark.push(box(.3, .2, 2.2, x + e - .1, F + .1, z + .7)); for (const e of [-2.2, -1.5]) pipe([[x + e, y + .5, z], [x + e, F + 2.8, z], [x + e, F + 2.8, z + 4.4]], .13, e < -2 ? steel : white); for (const e of [-2, -.6, .8, 2]) solids.push([x + e - .3, z + .7, 1.35, F]); }
+    for (let i = 0; i < 4; i++) { const x = 13 * s, z = -37 - i * 2.1; dark.push(box(1.7, .16, .8, x, F + .08, z)); paint.push(cyl(.27, .27, .8, x + .35, F + .52, z, 0, Math.PI / 2, 22)); steel.push(cyl(.33, .33, .28, x - .4, F + .5, z, 0, Math.PI / 2, 22), cyl(.05, .05, .4, x - .15, F + .52, z, 0, Math.PI / 2)); pipe([[x - .4, F + .7, z], [x - .4, F + 2.9, z], [x - 1.5 * s, F + 2.9, z]], .1); steel.push(T(plain(new THREE.TorusGeometry(.13, .018, 6, 18)), x - .4, F + 1.45, z + .17)); solids.push([x, z, .85, F]); }
+    pipe([[11.5 * s, F + 2.9, -35], [11.5 * s, F + 2.9, -62]], .16, white); pipe([[11.1 * s, F + 2.55, -35], [11.1 * s, F + 2.55, -62]], .12);
+    for (let i = 0; i < 9; i++) { const z = -66 - i * .82; paint.push(rbox(.7, 2.1, .78, .015, 23.2 * s, F + 1.12, z)); dark.push(box(.012, .35, .5, 22.84 * s, F + 1.65, z), box(.02, .2, .03, 22.83 * s, F + 1.1, z + .28)); if (i % 3 === 0) scr.push(box(.012, .16, .22, 22.83 * s, F + 1.68, z)); solids.push([23.2 * s, z, .55, F]); }
+    for (const z of [-91, -93.2]) { white.push(cyl(.8, .8, 2.3, 20.8 * s, F + 1.35, z, 0, 0, 30)); steel.push(cyl(.84, .84, .06, 20.8 * s, F + .5, z, 0, 0, 30), cyl(.84, .84, .06, 20.8 * s, F + 2.1, z, 0, 0, 30)); pipe([[20.8 * s, F + 2.4, z], [20.8 * s, F + 3, z], [16 * s, F + 3, z]], .09); solids.push([20.8 * s, z, 1.05, F]); }
+    for (const z of [-37, -48, -58]) { steel.push(box(.6, .02, 9, 9.7 * s, F + 3.25, z)); for (const e of [-.3, .3]) steel.push(box(.02, .1, 9, (9.7 + e) * s, F + 3.29, z)); for (const e of [-.18, -.06, .08, .2]) dark.push(cyl(.035, .035, 9, (9.7 + e) * s, F + 3.3, z, Math.PI / 2, 0, 6)); }
+    for (const [z, l] of [[-40, 1], [-50, 1], [-60, 0]]) { const x = (l ? 17 : 19) * s; steel.push(box(.9, .6, 1, x, F + 2.35, z - 1.6)); for (const e of [-.9, .9]) dark.push(cyl(.035, .035, .1, x - 1.35 * s, F + 1.1, z + e, 0, Math.PI / 2, 8)); }
+  }
   flush('PL-01');
 
   // Demonstration tables: laptops, tablets and phones on stands

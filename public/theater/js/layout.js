@@ -54,13 +54,14 @@ across([3], 14, -90, .3, [[-9.8, 1.8], [0, 3.4], [9.8, 1.8]], STAGE, SLAB); acro
 across([2, 3], 24, -98.3, .5, [[-9.8, 2.4, 'low'], [9.8, 2.4, 'low']], PLANT, SLAB);
 // Outer shell
 w([1, 2], E.x + .35, E.mid - .5, E.x + .35, E.east + .7, .7, [], LOW - .7, -.85); w([2, 3, 4], E.x + .35, E.dock - .7, E.x + .35, E.mid - .5, .7, [], PLANT - .8, -.85);
+WALLS[WALLS.length - 3].doors = [[2.25, 2.4, 'base', LOW]]; WALLS[WALLS.length - 1].doors = [[7.45, 12.9, 'roll', -14.6, 4.7]];      // south side: service tunnel and the vehicle door
 across([1, 2], 24.6, E.east + .35, .7, [], LOW - .7, -.85); across([2, 3], 24.6, E.dock - .35, .7, [], Y.dock - .8, -.85);
 
 // Doors that swing. o = how far open (0..1); a two-storey back-of-house wall has the same door on both floors
-export const DOORS = [];
+export const DOORS = [], ROLLER = { y: -14.6, h: 4.7, o: 0, want: 0 };
 for (const q of WALLS) {
   const dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
-  q.doors = q.doors.map(d => { const c = Object.assign([...d], { at: [] }); if (d[2] === 'gap') return c; const base = d[2] === 'low' ? STAGE : q.y0, ys = q.t === .22 && q.y0 === STAGE && Math.abs(dz) > Math.abs(dx) ? [base, LOW] : [base]; for (const y of ys) { const o = { x: q.a[0] + ux * d[0], z: q.a[1] + uz * d[0], y, ux, uz, w: d[1], h: d[1] > 1.7 ? 2.7 : 2.2, metal: d[2] === 'low' || d[1] > 1.7, locked: d[2] === 'shut', o: 0, want: 0 }; c.at.push(o); DOORS.push(o); } return c; });
+  q.doors = q.doors.map(d => { const c = Object.assign([...d], { at: [] }); if (d[2] === 'gap') return c; if (d[2] === 'roll') { c.at.push(ROLLER); return c; } const base = d[2] === 'low' ? STAGE : d[3] ?? q.y0, ys = q.t === .22 && q.y0 === STAGE && Math.abs(dz) > Math.abs(dx) ? [base, LOW] : [base]; for (const y of ys) { const o = { x: q.a[0] + ux * d[0], z: q.a[1] + uz * d[0], y, ux, uz, w: d[1], h: d[1] > 1.7 ? 2.7 : 2.2, metal: d[2] === 'low' || d[1] > 1.7, locked: d[2] === 'shut', o: 0, want: 0 }; c.at.push(o); DOORS.push(o); } return c; });
 }
 // Curved walls. a = plan angle from north (x) towards east (z)
 export const ARCS = [
@@ -77,7 +78,7 @@ export const ROOMS = [
   R(0, 'Lobby', 0, 0, 14, 14), 
   R(1, 'Support space', 0, 25.2, 6.8, 5.6), ...pair(1, 'Support', 14, 21.8, 7, 5), ...pair(1, 'Stairs', 17.4, 29, 3.9, 1.9, { s: 1 }), R(1, 'Technical catwalks', 0, -50, 9, 9, { est: 1 }),
   R(2, 'Exhibit space', 0, -4, 12, 12), R(2, 'Hands-on area', 0, 15.4, 9, 2), ...pair(2, 'Meeting room', 12.7, 22, 3.1, 4.8), ...pair(2, 'Meeting room', 7.2, 22.6, 2.2, 4.3), R(2, 'Storage', 0, 25.4, 4.7, 5.5), ...pair(2, 'Support', 9.1, 29, 4.2, 1.9, { s: 1 }), ...pair(2, 'Stairs', 17.4, 29, 3.9, 1.9, { s: 1 }), ...pair(2, 'Plant', 18.6, 21.8, 2.6, 5),
-  ...pair(2, 'Mechanical', 18.1, -20.5, 3.1, 6.6), ...pair(2, 'Service', 19.2, -10.4, 2, 2, { s: 1 }), ...pair(2, 'Electrical', 19.4, 10.6, 1.8, 2.6, { s: 1 }), R(2, 'Restroom', 11.6, -20.5, 2.9, 4.2), R(2, 'Restroom', -11.6, -20.5, 2.9, 4.2), ...pair(2, 'Control', 14.5, -33.6, 3.2, 2.6), ...pair(2, 'Stairs', 19.7, -34.6, 1.6, 3.8, { s: 1 }),
+  ...pair(2, 'Mechanical', 18.1, -20.5, 3.1, 6.6), ...pair(2, 'Service', 19.2, -10.4, 2, 2, { s: 1 }), ...pair(2, 'Electrical', 19.4, 10.6, 1.8, 2.6, { s: 1 }), R(2, 'Men’s restroom', 11.6, -20.5, 2.9, 4.2, { s: 1 }), R(2, 'Women’s restroom', -11.6, -20.5, 2.9, 4.2, { s: 1 }), ...pair(2, 'Control', 14.5, -33.6, 3.2, 2.6), ...pair(2, 'Stairs', 19.7, -34.6, 1.6, 3.8, { s: 1 }),
   R(2, 'Auditorium', 0, -44, 9, 6), ...pair(2, 'Support', 17.7, -61.4, 3.5, 2.3, { s: 1 }), ...pair(2, 'Support', 18.6, -56, 2.6, 2.7, { s: 1 }), ...pair(2, 'Electrical', 20.4, -73, 3.5, 5.6), ...pair(2, 'Stairs', 20.4, -84.5, 3.5, 1.5, { s: 1 }), ...pair(2, 'Lift', 20.4, -88, 3.5, 1.8, { s: 1 }), ...pair(2, 'Store', 20.4, -96.5, 3.5, 1.3, { s: 1 }),
   R(3, 'Auditorium', 0, -44, 9, 6), R(3, 'Stage', 0, -65, 6, 2), R(3, 'Backstage', 0, -79, 13.6, 10.5), R(3, 'Projector', 0, -92.4, 3.5, 2.3), ...pair(3, 'Support', 5.5, -92.4, 1.7, 2.3, { s: 1 }), R(3, 'Loading bay', 0, -105, 23, 6.4), ...pair(3, 'Green room', 20.4, -73, 3.5, 5.6, { est: 1 }), ...pair(3, 'Stairs', 20.4, -84.5, 3.5, 1.5, { s: 1 }), ...pair(3, 'Lift', 20.4, -88, 3.5, 1.8, { s: 1 }),
   R(4, 'Mechanical area', 0, -52, 12, 10), R(4, 'Under-stage', 0, -80, 12, 9), ...pair(4, 'Stairs', 20.4, -84.5, 3.5, 1.5, { s: 1 }),

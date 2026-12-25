@@ -1,7 +1,8 @@
 // The walkthrough: a person you steer in third or first person, lift rides, seats, conversations.
 import * as THREE from 'three';
 import { height } from './landscape.js';
-import { LOW, STAGE, LIFTS, DOORS } from './layout.js';
+import { LOW, STAGE, LIFTS, DOORS, FAN, CROSS, rowY } from './layout.js';
+import { outdoors, inRamp } from './ramp.js';
 import { roomAt } from './plan.js';
 import { step, landing, state as W, STOPS, TOUR, ENTRY } from './walk.js';
 import { CAST, face } from './people.js';
@@ -9,15 +10,15 @@ import { D } from './geometry.js';
 
 const $ = id => document.getElementById(id), V = (...a) => new THREE.Vector3(...a), ang = d => Math.atan2(Math.sin(d), Math.cos(d));
 
-export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm, openPlan }) {
-  const g = { on: false, people: null, me: null, cast: 0, pos: V(0, 0, 40), yaw: 0, camYaw: 0, pitch: -.08, dist: 3.3, first: false, speed: 0, sitting: null, ride: null, tour: false, tt: 0, near: null, calls: [null, null] };
+export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm, pickCentre }) {
+  const g = { on: false, people: null, me: null, cast: 0, pos: V(0, 0, 40), yaw: 0, camYaw: 0, pitch: -.08, dist: 3.3, first: false, speed: 0, sitting: null, ride: null, tour: false, tt: 0, near: null, up: 0, calls: [null, null] };
   const keys = new Set(), joy = { x: 0, y: 0 }, KEY = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', KeyD: 'r', ArrowLeft: 'tl', ArrowRight: 'tr', ShiftLeft: 'run', ShiftRight: 'run' };
-  const ray = new THREE.Raycaster(), solidParts = ['FY-01', 'ST-01', 'ST-02', 'DW-01', 'DM-01', 'FL-01', 'AU-01', 'AU-03', 'AU-04', 'AU-05', 'RF-01', 'RM-01', 'UP-01', 'RS-01', 'SH-01', 'BS-01', 'LD-01', 'PL-01']; const walls = solidParts.flatMap(id => B.parts[id].meshes.filter(m => !m.material.transparent && !m.isInstancedMesh));
+  const ray = new THREE.Raycaster(), solidParts = ['FY-01', 'ST-01', 'ST-02', 'DW-01', 'DM-01', 'FL-01', 'AU-01', 'AU-03', 'AU-04', 'AU-05', 'RF-01', 'RM-01', 'RP-01', 'UP-01', 'RS-01', 'SH-01', 'BS-01', 'LD-01', 'PL-01']; const walls = solidParts.flatMap(id => B.parts[id].meshes.filter(m => !m.material.transparent && !m.isInstancedMesh));
   let dist = 3.3, lastDrag = 0, eyeY = 1.6, clock = 0;
 
   // Tour path
   const pts = TOUR.map(([x, z, y]) => V(x, y === null ? height(x, z) : y, z)), curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); curve.arcLengthDivisions = 800; const LEN = curve.getLength();
-  g.setTour = on => { if (on && g.tt >= 1) g.tt = 0; if (on) { stand(); g.ride = null; } g.tour = on; $('tour').textContent = on ? 'Pause tour' : 'Guided tour'; $('tour').setAttribute('aria-pressed', on); wake(); };
+  g.setTour = on => { if (on && g.tt >= 1) g.tt = 0; if (on) { stand(); g.ride = null; } g.tour = on; $('tour').textContent = on ? 'Pause tour' : g.tt > 0 && g.tt < 1 ? 'Resume tour' : 'Guided tour'; $('tour').setAttribute('aria-pressed', on); wake(); };
 
   g.setPeople = p => { g.people = p; g.setCast(g.cast); };
   g.setCast = i => { if (!g.people) return; g.cast = i % CAST.length; const old = g.me; g.me = new g.people.Person(g.cast); if (old) old.obj.removeFromParent(); g.people.root.parent.add(g.me.obj); g.me.play('idle'); g.me.obj.visible = g.on; wake(); };
@@ -60,6 +61,7 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
     const k = closest(p, 3.4), lr = k < 0 ? 99 : Math.hypot(p.x - LIFTS[k].x, p.z - LIFTS[k].z), lvl = p.y > -4 ? 1 : 0;
     if (lr < .98 && !g.calls[k]) return lvl ? { t: 'Go down to the exhibit level', f: () => sendLift(k, 0, true) } : { t: 'Go up to the lobby', f: () => sendLift(k, 1, true) };
     if (k >= 0 && W.lift[k] !== lvl && !g.calls[k] && Math.abs(p.y - (lvl ? 0 : LOW)) < 1) return { t: 'Call the lift', f: () => sendLift(k, lvl, false) };
+    if (B.live.truck.leg < 0 && !B.live.truck.away && p.z < -98 && Math.hypot(p.x - 2, p.z + 101.5) < 6) return { t: 'Send the truck out', f: () => B.live.truck.call() };
     const dr = nearDoor(); if (dr && !dr.locked) return { t: dr.want ? 'Close the door' : 'Open the door', f: () => { const me = Math.abs((g.pos.x - dr.x) * -dr.uz + (g.pos.z - dr.z) * dr.ux); if (dr.want && me < .45) return; dr.want = dr.want ? 0 : 1; } };
     if (g.people) for (const q of g.people.crowd) if (q.obj.visible && q.seat === undefined && q.line && q.obj.position.distanceTo(p) < 1.9) return { t: 'Say hello', f: () => { q.greet = 5; g.say = { q, t: 5 }; $('bubble').textContent = q.line; } };
     if (p.y < -5) {
@@ -76,17 +78,17 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
   addEventListener('keyup', e => keys.delete(KEY[e.code])); addEventListener('blur', () => keys.clear());
   const turn = (dx, dy, k) => { g.camYaw -= dx * k; g.pitch = Math.max(-1.15, Math.min(1.1, g.pitch - dy * k)); lastDrag = clock; wake(); };
   let drag = null;
-  cv.addEventListener('pointerdown', e => { if (!g.on) return; cv.focus({ preventScroll: true }); drag = [e.clientX, e.clientY, e.pointerId]; if (e.pointerType === 'mouse') { try { const p = cv.requestPointerLock(); p && p.catch && p.catch(() => {}); } catch { /* dragging still works */ } } });
+  cv.addEventListener('pointerdown', e => { if (!g.on) return; cv.focus({ preventScroll: true }); drag = [e.clientX, e.clientY, e.pointerId]; if (e.pointerType === 'mouse') { if (document.pointerLockElement === cv) return pickCentre(); try { const p = cv.requestPointerLock(); p && p.catch && p.catch(() => {}); } catch { /* dragging still works */ } } });
   addEventListener('pointermove', e => { if (!g.on) return; if (document.pointerLockElement === cv) return turn(e.movementX, e.movementY, .0023); if (!drag || drag[2] !== e.pointerId) return; turn(e.clientX - drag[0], e.clientY - drag[1], .0045); drag[0] = e.clientX; drag[1] = e.clientY; });
   addEventListener('pointerup', e => { if (drag && drag[2] === e.pointerId) drag = null; });
   cv.addEventListener('wheel', e => { if (!g.on) return; e.preventDefault(); g.dist = Math.max(1.4, Math.min(6, g.dist + e.deltaY * .003)); wake(); }, { passive: false });
   const st = $('stick'), kn = $('knob'); let sid = null; const move = e => { const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1, l = Math.max(1, Math.hypot(x, y)); joy.x = x / l; joy.y = y / l; kn.style.transform = `translate(${joy.x * 36}px,${joy.y * 36}px)`; wake(); };
   st.onpointerdown = e => { sid = e.pointerId; st.setPointerCapture(sid); g.setTour(false); move(e); }; st.onpointermove = e => e.pointerId === sid && move(e); st.onpointerup = st.onpointercancel = () => { sid = null; joy.x = joy.y = 0; kn.style.transform = ''; };
-  $('prompt').onclick = g.act; $('camBtn').onclick = () => g.setFirst(!g.first); $('castBtn').onclick = () => g.setCast(g.cast + 1); $('tour').onclick = () => g.setTour(!g.tour);
+  $('prompt').onclick = g.act; $('camBtn').onclick = () => g.setFirst(!g.first); $('castBtn').onclick = () => g.setCast(g.cast + 1);
   g.busy = () => g.on || g.calls.some(Boolean) || W.door.some(d => d[0] > 0 || d[1] > 0);
 
   g.update = dt => {
-    clock += dt; liftStep(dt); doorStep(dt); if (!g.on) return; const old = g.pos.y; let anim = 'idle', rate = 1;
+    clock += dt; liftStep(dt); doorStep(dt); if (!g.on) return; let anim = 'idle', rate = 1;
     if (keys.has('tl')) turn(-dt * 1.9, 0, 1); if (keys.has('tr')) turn(dt * 1.9, 0, 1);
     let f = keys.has('f') - keys.has('b') - joy.y, s = keys.has('r') - keys.has('l') + joy.x; const mag = Math.min(1, Math.hypot(f, s)), want = mag > .12;
     if (g.sitting) {
@@ -105,17 +107,19 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
       if (g.speed > .15 && (want || g.speed > .6)) { anim = g.speed > 2.5 ? 'run' : 'walk'; rate = g.speed / (g.me ? g.me.pace(anim) : 1.4); }
     }
     if (g.sitting || g.tour || g.ride) g.y0 = undefined;
-    for (const h of [-1.2, -4.8]) if ((old > h) !== (g.pos.y > h)) refresh();
-    if (g.me) { g.me.zone(g.pos.y < -1.2); g.me.play(anim, .22, rate); g.me.mixer.update(dt); g.me.put(g.pos.x, g.pos.y, g.pos.z, g.yaw); }
+    if (B.live.traffic(dt, g.pos)) wake(); const out = outdoors(g.pos), zone = [out, g.pos.y > -1.2, g.pos.x < -24, g.pos.z < -97].join(); if (zone !== g.zone) { g.zone = zone; refresh(); }
+    if (g.me) { g.me.zone(!out && g.pos.y < -1.2); g.me.play(anim, .22, rate); g.me.mixer.update(dt); g.me.put(g.pos.x, g.pos.y, g.pos.z, g.yaw); }
     // Camera
     const low = g.sitting && !g.sitting.out ? 1.12 : 1.58; eyeY += (low - eyeY) * Math.min(1, dt * 5); const cp = Math.cos(g.pitch), back = V(Math.sin(g.camYaw) * cp, -Math.sin(g.pitch), Math.cos(g.camYaw) * cp), eye = V(g.pos.x, g.pos.y + eyeY, g.pos.z), seated = g.sitting && g.sitting.s.row !== undefined, one = g.first || !g.me || seated;
     if (one) { cam.position.copy(eye).addScaledVector(back, g.sitting ? -.12 : -.1); if (g.me) g.me.body.visible = false; }
     else {
-      const side = V(Math.cos(g.camYaw), 0, -Math.sin(g.camYaw)), inLift = closest(g.pos, 1.3) >= 0, reach = inLift ? 2.2 : g.dist, off = side.multiplyScalar(inLift ? .2 : .52 * Math.min(1, cam.aspect)).addScaledVector(back, reach); off.y += .12;
-      const L = off.length(); ray.set(eye, off.clone().divideScalar(L)); ray.near = 0; ray.far = L + .3; const h = ray.intersectObjects(walls.filter(m => m.parent.visible !== false), false).find(q => q.distance > .05); let max = h ? Math.max(.35, h.distance - .28) : L; const gy = g.pos.y > -4 && Math.hypot(eye.x + off.x, eye.z + off.z) > 26 ? height(eye.x + off.x, eye.z + off.z) + .3 : -99;
-      dist = max < dist ? max : dist + (max - dist) * Math.min(1, dt * 4); cam.position.copy(eye).addScaledVector(ray.ray.direction, Math.min(dist, L)); cam.position.y = Math.max(cam.position.y, gy); g.me.body.visible = Math.min(dist, L) > .75;
+      const side = V(Math.cos(g.camYaw), 0, -Math.sin(g.camYaw)), inLift = closest(g.pos, 1.3) >= 0, rake = p => { const q = Math.hypot(p.x, p.z - FAN.z); return p.y < LOW + .5 && p.y > STAGE - 1.2 && p.z > -62 && p.z < -33 && q > 15.5 && q < FAN.end + 1.2 ? q : 0; }, inFan = rake(g.pos), reach = inLift ? 2.2 : inFan ? Math.min(g.dist, 2.5) : g.dist, off = side.multiplyScalar(inLift ? .2 : .52 * Math.min(1, cam.aspect)).addScaledVector(back, reach); off.y += .12;
+      const L = off.length(); ray.set(eye, off.clone().divideScalar(L)); ray.near = 0; ray.far = L + .3; const h = ray.intersectObjects(walls.filter(m => m.parent.visible !== false), false).find(q => q.distance > .05); let max = h ? Math.max(.35, h.distance - .28) : L; const ex = eye.x + off.x, ez = eye.z + off.z, onTop = out && !inRamp(g.pos.x, g.pos.z) && g.pos.y > height(g.pos.x, g.pos.z) - 1.5, gy = onTop && Math.hypot(ex, ez) > 26 ? height(ex, ez) + .3 : -99;
+      dist = max < dist ? max : dist + (max - dist) * Math.min(1, dt * 4); cam.position.copy(eye).addScaledVector(ray.ray.direction, Math.min(dist, L)); cam.position.y = Math.max(cam.position.y, gy);
+      // Among the seats, stay above the backs of the row behind
+      const cq = inFan && rake(V(cam.position.x, LOW, cam.position.z)), i = cq < 26 ? Math.floor((cq - 15.5) / 1.05) : cq < 30 ? -1 : Math.min(20, Math.floor((cq - 30) / 1.02) + 10), lift = cq ? Math.max(0, (i < 0 ? CROSS : rowY(i)) + 1.62 - cam.position.y) : 0; g.up += (lift - g.up) * Math.min(1, dt * 6); cam.position.y += g.up; g.me.body.visible = Math.min(dist, L) > .75;
     }
-    cam.rotation.set(g.pitch, g.camYaw, 0, 'YXZ'); B.live.detail(g.pos);
+    cam.rotation.set(g.pitch - (one ? 0 : Math.min(.3, g.up * .16)), g.camYaw, 0, 'YXZ'); B.live.detail(g.pos);
     const here = roomAt(g.pos.x, g.pos.z, g.pos.y); if (here !== g.here) { g.here = here; $('here').textContent = here; }
     // Prompt, speech bubble
     g.near = g.tour ? null : options(); const pr = $('prompt'); pr.hidden = !g.near; if (g.near && pr.lastChild.textContent !== g.near.t) pr.lastChild.textContent = g.near.t;

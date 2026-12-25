@@ -75,6 +75,12 @@ export function makeMaterials() {
     floor: solid({ map: tex(terrazzo, 2.4), color: 0xfff3e2, roughness: .3 }),
     floorIn: solid({ map: tex(terrazzo, 2.4), roughness: .32 }),
     concrete: solid({ map: tex(concrete, 7), roughness: .9 }),
+    concreteOut: solid({ map: tex(concrete, 7), roughness: .95, color: 0xdcd6cc }),
+    asphalt: solid({ color: 0x4a4947, bumpMap: limeB, bumpScale: .8, roughness: .96 }),
+    line: solid({ color: 0xe9c65a, roughness: .8 }),
+    truckBox: solid({ color: 0xf1f1ee, roughness: .45 }),
+    truckCab: solid({ color: 0x1f5f73, roughness: .3, clearcoat: .7, clearcoatRoughness: .2 }),
+    tail: new THREE.MeshBasicMaterial({ color: 0xc0261c }),
     plaster: solid({ color: 0xe9e4da, bumpMap: limeB, bumpScale: .12, roughness: .92 }),
     paint: solid({ color: 0xa9b4bb, roughness: .55, metalness: .2 }),
     oak: solid({ map: tex(oak, 1.5), roughness: .5, clearcoat: .15, clearcoatRoughness: .4 }, 0x7d5630),
@@ -95,7 +101,8 @@ export function makeMaterials() {
     device: new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 64, 64); g.addColorStop(0, '#e8a06a'); g.addColorStop(.5, '#5c8fb8'); g.addColorStop(1, '#173a5e'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })() }),
     screen: new THREE.MeshBasicMaterial({ color: 0xffffff }),
   };
-  for (const k of ['stone', 'stoneIn', 'floorIn', 'concrete', 'plaster', 'paint', 'steelIn', 'oak', 'slats', 'dark', 'leather', 'table']) M[k].userData.inside = true;
+  M.asphalt.userData.lobby = M.concreteOut.userData.lobby = true; M.concreteOut.shadowSide = THREE.DoubleSide;
+  for (const k of ['stone', 'stoneIn', 'floorIn', 'concrete', 'plaster', 'paint', 'steelIn', 'oak', 'slats', 'dark', 'leather', 'table', 'truckBox', 'truckCab']) M[k].userData.inside = true;
   M.floor.userData.lobby = M.steel.userData.lobby = M.soffit.userData.lobby = true;
   const glass = (tint, lo, hi) => {
     const g = new THREE.MeshPhysicalMaterial({ color: tint, roughness: .02, metalness: 0, ior: 1.52, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.25, specularIntensity: 1 });

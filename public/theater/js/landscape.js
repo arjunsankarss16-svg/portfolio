@@ -1,10 +1,11 @@
 // Sky, hill, trees, grass and the ring building in the distance.
 import * as THREE from 'three';
 import { Quads, rng, merge, D } from './geometry.js';
+import { shapeGround, inRamp, nearRoad, NORTH, SOUTH, ROAD, LINK, Z0, Z1 } from './ramp.js';
 
 export const height = (x, z) => {
   const zz = z < 0 ? z * .5 : z, e = Math.hypot(x, zz), t = Math.min(1, Math.max(0, (e - 31) / 95)), s = t * t * (3 - 2 * t);
-  return -6.2 * s + 7.2 * Math.exp(-(((z + 76) / 25) ** 2) - ((x / 40) ** 2)) * Math.min(1, Math.max(0, (e - 13) / 10)) + Math.min(1, Math.max(0, (e - 34) / 40)) * (Math.sin(x * .045 + 1) * Math.cos(z * .038) * .8);
+  return shapeGround(-6.2 * s + 7.2 * Math.exp(-(((z + 76) / 25) ** 2) - ((x / 40) ** 2)) * Math.min(1, Math.max(0, (e - 13) / 10)) + Math.min(1, Math.max(0, (e - 34) / 40)) * (Math.sin(x * .045 + 1) * Math.cos(z * .038) * .8), x, z);
 };
 const GLSL_H = `float hgt(vec2 p){float zz=p.y<0.?p.y*.5:p.y,e=length(vec2(p.x,zz)),s=smoothstep(31.,126.,e);return -6.2*s+7.2*exp(-pow(abs(p.y+76.)/25.,2.)-pow(abs(p.x)/40.,2.))*clamp((e-13.)/10.,0.,1.)+clamp((e-34.)/40.,0.,1.)*(sin(p.x*.045+1.)*cos(p.y*.038)*.8);}`;
 const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+17.1;a*=.5;}return s;}`;
@@ -46,12 +47,14 @@ export function makeTerrain() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, envMapIntensity: .8 }), glow = { value: 0 }; m.userData.glow = glow;
   m.onBeforeCompile = s => {
-    s.uniforms.glow = glow;
+    s.uniforms.glow = glow; const v2 = L => L.map(p => new THREE.Vector2(...p)), seg = (L, n) => `for(int i=0;i<${L.length - 1};i++){vec2 a=${n}[i],b=${n}[i+1]-a,q=wp.xz-a;rd=min(rd,length(q-b*clamp(dot(q,b)/dot(b,b),0.,1.)));}`, edge = (L, n) => `for(int i=0;i<${L.length - 1};i++){if(wp.z>=${n}[i].x&&wp.z<=${n}[i+1].x)${n}x=mix(${n}[i].y,${n}[i+1].y,(wp.z-${n}[i].x)/(${n}[i+1].x-${n}[i].x));}`; Object.assign(s.uniforms, { rN: { value: v2(NORTH) }, rS: { value: v2(SOUTH) }, rR: { value: v2(ROAD) }, rL: { value: v2(LINK) } });
     s.vertexShader = 'varying vec3 wp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nwp=position;');
-    s.fragmentShader = `uniform float glow;varying vec3 wp;${NOISE}\n` + s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.8,.55)*glow*exp((26.-length(wp.xz))/8.);').replace('#include <color_fragment>', `
+    s.fragmentShader = `uniform float glow;uniform vec2 rN[${NORTH.length}],rS[${SOUTH.length}],rR[${ROAD.length}],rL[${LINK.length}];varying vec3 wp;${NOISE}\n` + s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.8,.55)*glow*exp((26.-length(wp.xz))/8.);').replace('#include <color_fragment>', `
+if(wp.x<-45.&&wp.z>${Z0.toFixed(1)}&&wp.z<${Z1.toFixed(1)}){float rNx=-999.,rSx=999.;${edge(NORTH, 'rN')}${edge(SOUTH, 'rS')}if(wp.x<rNx+.2&&wp.x>rSx-.2)discard;}
+float rd=99.;if(wp.x<-45.){${seg(ROAD, 'rR')}${seg(LINK, 'rL')}}
 float a1=fbm(wp.xz*.06),a2=fbm(wp.xz*.7),a3=ns(wp.xz*9.);vec3 G=mix(vec3(.085,.135,.035),vec3(.2,.215,.075),smoothstep(.3,.7,a1));G*=.72+.42*a2+.22*a3;
 float w=2.1,pd=abs(wp.x-9.*sin((wp.z-24.)*.028));float on=smoothstep(w+.12,w,pd)*step(20.,wp.z);vec3 P=vec3(.52,.485,.42)*(.9+.12*a3+.1*a2);
-G=mix(G,G*.6,smoothstep(w+.8,w+.1,pd)*step(20.,wp.z));diffuseColor.rgb=mix(G,P,on);`);
+G=mix(G,G*.6,smoothstep(w+.8,w+.1,pd)*step(20.,wp.z));diffuseColor.rgb=mix(G,P,on);vec3 K=mix(vec3(.5,.48,.44),vec3(.085,.088,.092)*(.85+.3*a3),smoothstep(3.75,3.65,rd));diffuseColor.rgb=mix(diffuseColor.rgb,K,smoothstep(4.02,3.95,rd));`);
   };
   const t = new THREE.Mesh(g, m); t.receiveShadow = true; return t;
 }
@@ -60,7 +63,7 @@ export function makeTrees(M) {
   const grp = new THREE.Group(), r = rng(11), spots = [];
   for (let i = 0; i < 4000 && spots.length < 96; i++) {
     const a = r() * 6.2832, d = 37 + Math.pow(r(), 1.5) * 170, x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (z > 20 && Math.abs(x - pathX(z)) < 8.5) continue;
+    if (z > 20 && Math.abs(x - pathX(z)) < 8.5 || inRamp(x, z, 5) || nearRoad(x, z, 8)) continue;
     if (x > 18 && z > 6 && d < 92 && Math.abs(a - .85) < .5) continue;          // keeps the main view open
     if (d < 215 && Math.abs(a - .785) < .16) continue;
     if (Math.hypot(x, z) < 62 && r() < .45) continue;

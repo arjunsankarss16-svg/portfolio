@@ -11,7 +11,7 @@ export class Quads {
     const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     let g = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
     const flip = g[0] * hint[0] + g[1] * hint[1] + g[2] * hint[2] < 0;
-    const l = Math.hypot(...g) || 1;
+    const l0 = Math.hypot(...g); if (l0 < 1e-7 && !normals) return this; const l = l0 || 1;
     g = g.map(v => (flip ? -v : v) / l);
     const P = [a, b, c, d], N = normals || [g, g, g, g];
     for (const i of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) {

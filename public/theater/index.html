@@ -37,10 +37,10 @@ input[type=range]{flex:1;accent-color:var(--teal);height:32px}
 [data-mode=exploded] #tool,[data-mode=cut] #tool{display:flex}
 #walk{display:none;padding:5px;max-width:100%;overflow-x:auto;scrollbar-width:none}
 [data-mode=walk] #walk{display:flex}
-#walk button{flex:none;font-size:14px;padding:0 12px}
-#stops{display:flex}
+#walk button{flex:none;font-size:14px;padding:0 9px}#walk #tour{padding:0 14px}
+#stops,#walk #walkX{display:none}#walk.open #stops{display:flex}#walk.open #walkX{display:block;font-size:22px;line-height:1;position:sticky;right:-5px;background:var(--paper)}
 #tour{background:var(--teal)!important;color:#fff}
-[data-mode=walk] #hint{bottom:150px}#stick{display:none;position:fixed;left:20px;bottom:206px;width:124px;height:124px;border-radius:50%;background:#f7f4ee8c;border:2px solid #f7f4ee;touch-action:none}
+[data-mode=walk].places #hint{bottom:150px}[data-mode=walk].places #info{max-height:calc(100vh - 310px)}#stick{display:none;position:fixed;left:20px;bottom:206px;width:124px;height:124px;border-radius:50%;background:#f7f4ee8c;border:2px solid #f7f4ee;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--ink)}
 @media(pointer:coarse){[data-mode=walk] #stick{display:block}#prompt kbd{display:none}}
 #mini{display:none;position:fixed;left:22px;top:22px;width:150px;height:150px;border-radius:50%;border:4px solid var(--paper);box-shadow:0 6px 22px #10213f40;cursor:pointer}
@@ -53,7 +53,7 @@ input[type=range]{flex:1;accent-color:var(--teal);height:32px}
 #plan{position:fixed;inset:22px;z-index:7;padding:22px 28px;overflow:auto}
 #plan h2{font:400 34px/1 "Instrument Serif",Georgia,serif;margin:0 50px 4px 0}#plan p{margin:0 0 14px;color:var(--soft)}
 #planSvg,#secSvg{display:block;width:min(100%,118vh);margin:0 auto}#planSvg{cursor:crosshair}
-#levels{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#levels button{border:1px solid var(--line)}
+#siteBtn{position:absolute;right:62px;top:14px;border:1px solid var(--line)}#levels{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#levels button{border:1px solid var(--line)}
 #key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft)}#key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 #info{position:fixed;right:22px;top:142px;width:330px;max-height:calc(100vh - 164px);overflow:auto;padding:20px 22px 16px}
 #info h2{font:400 29px/1.08 "Instrument Serif",Georgia,serif;margin:0 40px 2px 0}
@@ -82,23 +82,23 @@ dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
 .tag::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 2px #fff}
 [data-mode=xray] .tag{color:#eaf3ff;text-shadow:0 0 4px #050d1c,0 0 8px #050d1c}
 [data-mode=xray] .tag:hover{background:#1d3a62}
-#hint{position:fixed;left:22px;bottom:22px;max-width:225px;font-size:13px;padding:11px 14px;transition:opacity .5s;pointer-events:none}
-#hint.gone{opacity:0}
+#hint{position:fixed;left:22px;bottom:22px;max-width:250px;font-size:13px;padding:11px 44px 11px 14px;transition:opacity .5s}#hint .x{right:0;top:0}
+#hint.gone{opacity:0;pointer-events:none}
 #load{position:fixed;inset:0;background:var(--paper);display:grid;place-content:center;justify-items:start;padding:28px;transition:opacity .9s;z-index:9}
 #load.done{opacity:0;pointer-events:none}
 #load b{font:400 46px/1.02 "Instrument Serif",Georgia,serif;margin-bottom:16px}
 #load i{display:block;width:min(320px,80vw);height:3px;background:var(--line);margin-bottom:10px}
 #loadBar{display:block;height:100%;width:4%;background:var(--teal);transition:width .3s}
-@media(max-width:1180px){#hint{display:none}}
+@media(max-width:1180px){#hint{z-index:4;bottom:150px!important}}
 @media(max-width:700px){
 header{left:16px;top:14px;right:16px;max-width:none}h1{font-size:29px;margin-bottom:3px}header p{font-size:13px;max-width:250px}
 #sky{right:12px;top:auto;left:12px;bottom:78px;justify-content:space-between}#sky button{flex:1;padding:0 4px;font-size:14px}
 #side{right:10px;top:12px;flex-direction:column}#side button{font-size:14px;padding:0 11px}
 #dock{bottom:12px;left:12px;right:12px;gap:0}#modes{width:100%;justify-content:space-between}#modes button{padding:0 9px;font-size:14px}
 #tool,#walk{position:fixed;bottom:136px;left:12px;right:12px;width:auto;max-width:none}
-#mini{width:96px;height:96px;left:12px;top:12px}#who{left:116px;top:12px}#here{padding:8px 14px;font-weight:600;font-size:14px}#who button{font-size:13px;padding:0 10px;min-height:40px}#stick{left:16px;bottom:204px}#prompt{left:auto;right:12px;transform:none;bottom:240px}
+#walk:not(.open){right:auto}#mini{width:96px;height:96px;left:12px;top:12px}#who{left:116px;top:12px}#here{padding:8px 14px;font-weight:600;font-size:14px}#who button{font-size:13px;padding:0 10px;min-height:40px}#stick{left:16px;bottom:204px}#prompt{left:auto;right:12px;transform:none;bottom:240px}
 #plan{inset:8px;padding:18px 10px}#planSvg,#secSvg{width:210%;max-width:none}#peopleLoad{bottom:204px;right:12px}
-#info{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:56vh;z-index:5}
+#hint{left:12px;bottom:206px!important}[data-mode=walk].places #info{max-height:56vh}#info{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:56vh;z-index:5}
 #list{left:12px;right:12px;width:auto;top:auto;bottom:12px;max-height:64vh;z-index:6}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -118,21 +118,21 @@ header{left:16px;top:14px;right:16px;max-width:none}h1{font-size:29px;margin-bot
 <p class="small"><strong>Estimated:</strong> <span id="iEst"></span></p><p class="small" id="iSrcRow"><strong>Sources:</strong> <span id="iSrc"></span></p>
 <div class="acts"><button id="iAct"></button><button id="iSolo">Show only this</button></div>
 </aside>
-<div id="hint" class="panel">Drag to turn, scroll to zoom. Click a part for details. Click again for the part behind it.</div>
+<div id="hint" class="panel"><button class="x" id="hintX" aria-label="Close help">×</button><span id="hintText">Drag to turn, scroll to zoom. Click a part for details. Click again for the part behind it.</span></div>
 <canvas id="mini" width="300" height="300" aria-label="Map of this level. Click to open the plan."></canvas>
-<div id="who"><b id="here" class="panel" role="status">Park</b><button id="camBtn">First person</button><button id="castBtn">Change character</button></div>
+<div id="who"><b id="here" class="panel" role="status">Park</b><button id="camBtn">First person</button><button id="castBtn">Change character</button><button id="helpBtn" aria-expanded="true">Controls</button></div>
 <div id="stick" aria-label="Walk"><div id="knob"></div></div>
 <button id="prompt" hidden><kbd>E</kbd><span></span></button>
 <div id="bubble" role="status" hidden></div>
 <div id="peopleLoad" class="panel" hidden></div>
 <section id="plan" class="panel" hidden aria-label="Floor plans"><button class="x" id="planX" aria-label="Close the plan">×</button>
-<h2>Floor plans</h2><p id="planLevel"></p><div id="levels"></div>
+<h2>Floor plans</h2><p id="planLevel"></p><div id="levels"></div><button id="siteBtn">Show truck ramp</button>
 <svg id="planSvg" role="img" aria-label="Floor plan"></svg><svg id="secSvg" role="img" aria-label="Section through the building"></svg>
 <div id="key"><span><i style="background:#d2452d"></i>You</span><span><i style="background:#0f8b74"></i>Other people</span><span><i style="background:#ff8f6b"></i>Lifts</span><span><i style="background:#b58cff"></i>Retractable wall</span><span id="planNote">Click any floor on the plan to walk there.</span></div>
 <p class="small" style="margin:12px 0 0">Drawn from the 3D model, which follows the <a href="https://s3.amazonaws.com/apple-campus2-project/Floor_Plan_Part2_Submittal5.pdf" target="_blank" rel="noopener">2012 planning drawings filed with the City of Cupertino</a>. The finished building may differ.</p></section>
 <div id="dock">
 <div id="tool" class="panel"><label for="slider" id="sliderName">Separation</label><input id="slider" type="range" min="0" max="1" step="0.01" value="0"></div>
-<div id="walk" class="panel"><button id="tour" aria-pressed="false">Guided tour</button><div id="stops"></div></div>
+<div id="walk" class="panel"><button id="tour" aria-pressed="false">Guided tour</button><div id="stops"></div><button id="walkX" aria-label="Close the places bar">×</button></div>
 <nav id="modes" class="panel" aria-label="View"><button data-mode-btn="exterior" aria-pressed="true">Exterior</button><button data-mode-btn="exploded" aria-pressed="false">Exploded</button><button data-mode-btn="cut" aria-pressed="false">Cut</button><button data-mode-btn="xray" aria-pressed="false">X-ray</button><button data-mode-btn="walk" aria-pressed="false">Walk</button></nav>
 </div>
 <div id="load" role="status"><b>Theater building study</b><i><span id="loadBar"></span></i><span id="loadText">Loading the 3D engine</span></div>

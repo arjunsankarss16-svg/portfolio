@@ -302,7 +302,7 @@ export const projects: Project[] = [
     problem:
       'Most of this building is underground, so photographs of the glass pavilion say little about how its levels, stairs, lifts and rooms connect.',
     built: [
-      'Third-person and first-person walkthrough with working lifts, doors, seats and visitors',
+      'Third-person and first-person walkthrough with working lifts, doors, seats, visitors and a truck that uses the loading ramp',
       'Exterior, exploded, section cut and X-ray views of the same model',
       'Floor plans for five levels and a section, with a live position marker',
       'Clickable building parts that separate published facts from estimates'
@@ -314,7 +314,7 @@ export const projects: Project[] = [
     stack: ['Three.js', 'JavaScript', 'WebGL', 'Parametric geometry'],
     shots: [
       { src: 'img/theater/cut.webp', caption: 'Section cut through the lobby, exhibit level and auditorium' },
-      { src: 'img/theater/exhibit.webp', caption: 'Walking the exhibit level' },
+      { src: 'img/theater/ramp.webp', caption: 'A truck leaving the loading bay by the ramp' },
       { src: 'img/theater/aud.webp', caption: 'The 1,000-seat auditorium' }
     ],
     credit:

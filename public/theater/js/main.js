@@ -9,14 +9,15 @@ import { makeMaterials, uCut, xray } from './materials.js';
 import { makeSky, makeTerrain, makeTrees, makeGrass, makeRing, makeEarth, inSoil, height, SKIES } from './landscape.js';
 import { makeBuilding } from './building.js';
 import { PARTS } from './parts.js';
+import { outdoors } from './ramp.js';
 import { STOPS, state as W } from './walk.js';
 import { loadPeople } from './people.js';
 import { makeGame } from './game.js';
-import { LEVELS, VIEW, SVIEW, plan, section, levelOf } from './plan.js';
+import { LEVELS, VIEW, CLOSE, SVIEW, plan, section, levelOf, levelAt } from './plan.js';
 
 const $ = id => document.getElementById(id), tick = () => new Promise(r => setTimeout(r, 16));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
-const HINT = $('hint').textContent, V = (...a) => new THREE.Vector3(...a);
+const HINT = $('hintText').textContent, V = (...a) => new THREE.Vector3(...a);
 const say = (t, p) => { $('loadText').textContent = t; $('loadBar').style.width = p + '%'; return tick(); };
 
 async function start() {
@@ -34,10 +35,20 @@ async function start() {
   const sky = makeSky(), terrain = makeTerrain(), trees = makeTrees(M), grass = makeGrass(), ring = makeRing(M), earth = makeEarth(), land = new THREE.Group();
   land.add(terrain, trees, grass, ring); scene.add(sky, land, earth);
 
-  // Screen content: four slides, changed from the lectern
-  const slideCv = document.createElement('canvas'); slideCv.width = 1216; slideCv.height = 576; const slideTex = new THREE.CanvasTexture(slideCv); slideTex.colorSpace = THREE.SRGBColorSpace; M.screen.map = slideTex; let slide = -1;
-  const SLIDES = [['Theater building study', 'An independent study in Three.js'], ['47 m', 'Carbon-fibre roof, 44 segments'], ['171 degrees', 'How far the lift turns on its way down'], ['1,000 seats', 'In 21 curved rows']];
-  function nextSlide() { slide = (slide + 1) % SLIDES.length; const g = slideCv.getContext('2d'), b = g.createLinearGradient(0, 0, 1216, 576); [['#0b1c33', '#155a63', '#f0b277'], ['#10213f', '#23507a', '#9cc7d8'], ['#2a1f3d', '#7a4a63', '#f0b277'], ['#0c2a2a', '#0f6b5a', '#d8c79a']][slide].forEach((c, i) => b.addColorStop([0, .55, 1][i], c)); g.fillStyle = b; g.fillRect(0, 0, 1216, 576); g.lineWidth = 1.6; for (let i = 0; i < 44; i++) { g.strokeStyle = `rgba(255,255,255,${.03 + i / 260})`; g.beginPath(); for (let x = 0; x <= 1216; x += 12) g.lineTo(x, 330 + (i - 22) * 7 * Math.sin(x / 1216 * 3.1416 + slide) + Math.sin(x * .006 + i * .09 + slide * 2) * 70); g.stroke(); } g.fillStyle = '#fff'; g.font = `${slide ? 150 : 104}px "Instrument Serif", Georgia, serif`; g.fillText(SLIDES[slide][0], 70, 290); g.font = '40px "Inter Tight", system-ui, sans-serif'; g.fillText(SLIDES[slide][1], 76, 360); slideTex.needsUpdate = true; wake(); }
+  // Screen content: the opening slide credits the author, then facts. Changes by itself, or from the lectern
+  const slideCv = document.createElement('canvas'); slideCv.width = 1216; slideCv.height = 576; const slideTex = new THREE.CanvasTexture(slideCv); slideTex.colorSpace = THREE.SRGBColorSpace; slideTex.anisotropy = 4; M.screen.map = slideTex; let slide = -1, slideT = 0;
+  const SLIDES = [['Arjun Sankar SS', 'BIM Developer · Digital Twin Engineer'], ['47 m', 'Carbon-fibre roof, 44 segments'], ['171 degrees', 'How far the lift turns on its way down'], ['1,000 seats', 'In 21 curved rows']];
+  const COLORS = [['#0b1c33', '#14505a', '#3f8f86'], ['#10213f', '#23507a', '#9cc7d8'], ['#2a1f3d', '#7a4a63', '#f0b277'], ['#0c2a2a', '#0f6b5a', '#d8c79a']];
+  const photo = new Image(); photo.onload = () => { if (!slide) drawSlide(); }; photo.src = 'img/creator.webp';
+  function drawSlide() {
+    const g = slideCv.getContext('2d'), b = g.createLinearGradient(0, 0, 1216, 576), serif = '"Instrument Serif", Georgia, serif', sans = '"Inter Tight", system-ui, sans-serif'; COLORS[slide].forEach((c, i) => b.addColorStop([0, .55, 1][i], c)); g.fillStyle = b; g.fillRect(0, 0, 1216, 576); g.lineWidth = 1.6;
+    for (let i = 0; i < 44; i++) { g.strokeStyle = `rgba(255,255,255,${.03 + i / 260})`; g.beginPath(); for (let x = 0; x <= 1216; x += 12) g.lineTo(x, 330 + (i - 22) * 7 * Math.sin(x / 1216 * 3.1416 + slide) + Math.sin(x * .006 + i * .09 + slide * 2) * 70); g.stroke(); }
+    g.fillStyle = '#fff'; const [t, u] = SLIDES[slide];
+    if (slide) { g.font = `150px ${serif}`; g.fillText(t, 70, 290); g.font = `40px ${sans}`; g.fillText(u, 76, 360); }
+    else { if (photo.complete && photo.naturalWidth) { const w = 540; g.drawImage(photo, 690, 24, w, w * photo.naturalHeight / photo.naturalWidth); } g.font = `500 32px ${sans}`; g.fillText('Theater building study, created by', 70, 210); g.font = `108px ${serif}`; g.fillText(t, 66, 318); g.font = `34px ${sans}`; g.fillText(u, 72, 384); }
+    slideTex.needsUpdate = true; wake();
+  }
+  function nextSlide() { slide = (slide + 1) % SLIDES.length; slideT = 0; drawSlide(); }
 
   // Light
   const sun = new THREE.DirectionalLight(); sun.castShadow = true; sun.shadow.mapSize.set(touch ? 2048 : 4096, touch ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 46, bottom: -46, near: 20, far: 330 }); sun.shadow.normalBias = .06; sun.shadow.bias = -.0002; sun.shadow.radius = 2.5; scene.add(sun, sun.target);
@@ -63,7 +74,7 @@ async function start() {
 
   let dirty = 3;
   const wake = n => { dirty = Math.max(dirty, n || 3); };
-  function size() { const w = innerWidth, h = innerHeight; const d = Math.min(devicePixelRatio || 1, [2, 1.35, 1][tier]); renderer.setPixelRatio(d); renderer.setSize(w, h, false); comp.setPixelRatio(d); comp.setSize(w, h); ao.enabled = tier < 2; grass.visible = tier < 2 && !(st.mode === 'walk' && game.pos.y < -4.8); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); }
+  function size() { const w = innerWidth, h = innerHeight; const d = Math.min(devicePixelRatio || 1, [2, 1.35, 1][tier]); renderer.setPixelRatio(d); renderer.setSize(w, h, false); comp.setPixelRatio(d); comp.setSize(w, h); ao.enabled = tier < 2; grass.visible = tier < 2 && open(); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); }
 
   // State
   const st = { mode: 'exterior', sky: 'day', ex: 0, cut: 0, sel: null, hidden: new Set(), solo: null };
@@ -89,11 +100,13 @@ async function start() {
   }
 
   const under = ['AU-01', 'AU-02', 'AU-03', 'AU-04', 'AU-05', 'EQ-01', 'RM-01', 'UP-01', 'RS-01', 'SH-01', 'BS-01', 'LD-01', 'PL-01'];
+  // Is the sky in view? Always, except when walking below ground away from the loading bay
+  const open = () => st.mode !== 'walk' || outdoors(game.pos) || game.pos.z < -97;
   function visible() {
-    const outside = st.mode === 'exterior' || (st.mode === 'walk' && game.pos.y > -4.8), x = st.mode === 'xray';
-    for (const id in B.parts) B.parts[id].node.visible = !st.hidden.has(id) && (!st.solo || st.solo === id) && !(outside && !st.solo && under.includes(id));
+    const outside = st.mode === 'exterior' || (st.mode === 'walk' && outdoors(game.pos)), side = st.mode === 'walk' && game.pos.x < -24 && game.pos.z < 20, x = st.mode === 'xray';
+    for (const id in B.parts) B.parts[id].node.visible = !st.hidden.has(id) && (!st.solo || st.solo === id) && !(outside && !st.solo && under.includes(id) && !(side && ['RS-01', 'SH-01', 'LD-01', 'BS-01', 'RM-01'].includes(id)));
     const plain = st.mode === 'exploded' || x || !!st.solo; land.visible = !plain; earth.visible = st.mode === 'cut' && !st.solo;
-    grass.visible = tier < 2 && !(st.mode === 'walk' && game.pos.y < -4.8); sun.visible = !(st.mode === 'walk' && game.pos.y < -4.8); { const c = sun.shadow.camera, big = st.mode === 'cut' || st.mode === 'exploded', k = big ? 100 : 62; if (c.right !== k) { c.left = -k; c.right = k; c.top = k * .8; c.bottom = -k * .8; c.updateProjectionMatrix(); } sun.target.position.set(0, big ? -8 : 0, big ? -38 : 0); } trees.visible = ring.visible = grass.visible || tier > 1; renderer.shadowMap.needsUpdate = true; wake();
+    grass.visible = tier < 2 && open(); sun.visible = open(); { const c = sun.shadow.camera, big = st.mode === 'cut' || st.mode === 'exploded', k = big ? 100 : 62; if (c.right !== k) { c.left = -k; c.right = k; c.top = k * .8; c.bottom = -k * .8; c.updateProjectionMatrix(); } const ramp = st.mode === 'walk' && (side || game.pos.z < -97); sun.target.position.set(ramp ? -50 : 0, big || ramp ? -8 : 0, ramp ? -88 : big ? -38 : 0); sun.position.copy(U.sunD.value).multiplyScalar(170).add(sun.target.position); } trees.visible = ring.visible = open(); renderer.shadowMap.needsUpdate = true; wake();
   }
   function explode(e) { st.ex = e; for (const p of Object.values(B.parts)) p.node.position.set(p.ex[0] * e, p.ex[1] * e, p.ex[2] * e); B.live.petals(Math.max(0, e - .35) * 5.5); renderer.shadowMap.needsUpdate = true; }
   const clip = new THREE.Plane(V(-1, 0, 0), 0);
@@ -108,17 +121,17 @@ async function start() {
     renderer.clippingPlanes = m === 'cut' ? [clip] : []; uCut.value = m === 'cut' ? 1 : 0; if (m === 'cut') { $('slider').min = -24; $('slider').max = 27; tween('cut', 1700, e => { setCut(27 + (0.4 - 27) * e); $('slider').value = st.cut; }); $('sliderName').textContent = 'Cut position'; }
     if (m === 'exploded') { $('slider').min = 0; $('slider').max = 1; $('sliderName').textContent = 'Separation'; }
     const e0 = st.ex, e1 = m === 'exploded' ? 1 : 0; if (e0 !== e1) tween('ex', 1800, e => { explode(e0 + (e1 - e0) * e); if (m === 'exploded') $('slider').value = st.ex; });
-    cam.near = 1; cam.far = 3200; cam.updateProjectionMatrix(); $('hint').textContent = m === 'walk' ? WALKHINT : HINT; $('hint').classList.remove('gone');
+    cam.near = 1; cam.far = 3200; cam.updateProjectionMatrix(); $('hintText').textContent = m === 'walk' ? WALKHINT : HINT; $('hint').classList.remove('gone'); placesOpen(false);
     orbit.enabled = m !== 'walk'; orbit.maxPolarAngle = m === 'exterior' ? 1.56 : 3; orbit.minPolarAngle = .02;
     if (m === 'walk') { for (const t of tweens) if (t.key === 'cam') tweens.delete(t); select(null); game.enter(); game.stop(0); } else { select(st.sel); if (was === 'walk') { const v = VIEWS[m]; orbit.target.set(...v[1]); } fly(...VIEWS[m], 1700); }
     visible(); setSky(st.sky);
   }
 
   // Walkthrough and people
-  const WALKHINT = touch ? 'Left stick to walk, push it fully to run. Drag the view to look around.' : 'W A S D to walk, Shift to run, E to use things. Move the mouse to look: click the view to capture it, Esc to release. V changes the camera, C your character, M opens the plan.';
+  const WALKHINT = touch ? 'Left stick to walk, push it fully to run. Drag the view to look around.' : 'W A S D to walk, Shift to run, E to use things. Click the view, then move the mouse to look; Esc lets go. V changes the camera, C your character, M opens the plan.';
   Object.assign(W, { solids: B.live.solids });
-  const game = makeGame({ cam, cv, B, wake: () => wake(), refresh: () => visible(), moveWall: (to, now) => moveWall(to, now), nextSlide, calm });
-  let crowd = null; const show = z => { const m = st.mode, { y, z: pz } = game.pos; if (m === 'exploded' || m === 'xray' || st.solo) return false; if (m === 'cut') return true; if (m === 'exterior') return z === 'up'; if (z === 'up') return y > -4.8; if (z === 'stairs') return y > -4.8 || (pz > -34 && y > -9.4); if (y > -4.8) return false; if (z === 'hall') return pz < -12 && pz > -90 && y > -16; if (z === 'demo') return W.wall > .02 && pz > -32; if (z === 'rooms') return pz > 13; if (z === 'back') return pz < -62; if (z === 'plant') return y < -16.5; return y > -9.4 && pz > -46; };
+  const game = makeGame({ cam, cv, B, wake: () => wake(), refresh: () => visible(), moveWall: (to, now) => moveWall(to, now), nextSlide, calm, pickCentre: () => (st.sel ? select(null) : pick(innerWidth / 2, innerHeight / 2)) });
+  let crowd = null; const show = z => { const m = st.mode, { y, z: pz } = game.pos; if (m === 'exploded' || m === 'xray' || st.solo) return false; if (m === 'cut') return true; if (m === 'exterior') return z === 'up'; if (outdoors(game.pos) && y <= -4.8) return z === 'back'; if (z === 'up') return y > -4.8; if (z === 'stairs') return y > -4.8 || (pz > -34 && y > -9.4); if (y > -4.8) return false; if (z === 'hall') return pz < -12 && pz > -90 && y > -16; if (z === 'demo') return W.wall > .02 && pz > -32; if (z === 'rooms') return pz > 13; if (z === 'back') return pz < -62; if (z === 'plant') return y < -16.5; return y > -9.4 && pz > -46; };
   const loadCrowd = () => loadPeople(roomEnv, B.live.seatList, B.live.benches, p => { $('peopleLoad').hidden = p >= 1; $('peopleLoad').textContent = `People arriving, ${Math.round(p * 100)}%`; }).then(p => { crowd = p; scene.add(p.root); p.root.traverse(o => { if (o.material && o.material.transparent) skip.push(o); }); game.setPeople(p); window.theater.people = p; wake(); }).catch(e => { console.error(e); $('peopleLoad').textContent = 'People could not load'; });
 
   // Selecting
@@ -143,7 +156,7 @@ async function start() {
     lastPick = [x, y]; select(seen[i]);
   }
   cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY }; if (st.mode === 'walk') return; $('hint').classList.add('gone'); for (const t of tweens) if (t.key === 'cam') tweens.delete(t); });
-  cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) pick(e.clientX, e.clientY); down = null; }); cv.addEventListener('pointercancel', () => { down = null; });
+  cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6 && !(st.mode === 'walk' && e.pointerType === 'mouse')) pick(e.clientX, e.clientY); down = null; }); cv.addEventListener('pointercancel', () => { down = null; });
 
   function moveWall(to, now) { const a = W.wall; if (a !== to) tween('wall', now ? 1 : 3200, e => { W.wall = a + (to - a) * e; B.live.wall(W.wall); }); }
 
@@ -167,25 +180,29 @@ async function start() {
   $('slider').oninput = e => { const v = +e.target.value; for (const t of tweens) if (t.key === 'ex' || t.key === 'cut') tweens.delete(t); st.mode === 'cut' ? setCut(v) : explode(v); wake(); };
   $('reset').onclick = () => { st.hidden.clear(); st.solo = null; document.querySelectorAll('.row.off').forEach(r => { r.classList.remove('off'); r.lastChild.textContent = 'Hide'; }); select(null); if (st.mode === 'walk') { game.tt = 0; game.stop(0); } else fly(...VIEWS[st.mode], 1200); visible(); };
   STOPS.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => game.stop(i); $('stops').append(b); });
+  // Places bar: folded to one button until the tour is opened. Help box: can be closed, and brought back
+  function placesOpen(on) { $('walk').classList.toggle('open', on); document.body.classList.toggle('places', on); $('tour').setAttribute('aria-expanded', on); }
+  $('tour').onclick = () => { if ($('walk').classList.contains('open')) return game.setTour(!game.tour); placesOpen(true); game.setTour(true); }; $('walkX').onclick = () => { game.setTour(false); placesOpen(false); };
+  const help = on => { $('hint').hidden = !on; $('helpBtn').setAttribute('aria-expanded', on); }; $('hintX').onclick = () => help(false); $('helpBtn').onclick = () => { $('hint').classList.remove('gone'); help($('hint').hidden); }; help(innerWidth > 1180);
   document.querySelectorAll('[data-mode-btn]').forEach(b => { b.onclick = () => setMode(b.dataset.modeBtn); }); document.querySelectorAll('[data-sky]').forEach(b => { b.onclick = () => setSky(b.dataset.sky); });
 
   // Plans: overlay, section and the small map in the corner
   const pl = { lvl: 0, maps: [] }, svgHead = `xmlns="http://www.w3.org/2000/svg"`, css = $('planCss').textContent;
   function drawPlan(n) { pl.lvl = n; $('planSvg').innerHTML = plan(n) + '<g id="dots"></g><g id="you"><circle r="1.3"/><path d="M0 3.4L-1.1 .8H1.1Z"/></g>'; $('planLevel').textContent = LEVELS[n].y; document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === n)); markPlan(); }
   function markPlan() {
-    if ($('plan').hidden) return; const p = game.pos, on = game.on && levelOf(p.y) === pl.lvl, you = document.getElementById('you'); you.style.display = on ? '' : 'none'; you.setAttribute('transform', `translate(${p.z.toFixed(2)} ${(-p.x).toFixed(2)}) rotate(${(-game.yaw * 57.2958 - 90).toFixed(1)})`);
-    const sy = $('secYou'); sy.style.display = game.on ? '' : 'none'; sy.setAttribute('cx', p.z.toFixed(2)); sy.setAttribute('cy', (-p.y - .9).toFixed(2));
+    if ($('plan').hidden) return; const p = game.pos, on = game.on && levelAt(p.x, p.z, p.y) === pl.lvl, you = document.getElementById('you'); you.style.display = on ? '' : 'none'; you.setAttribute('transform', `translate(${p.z.toFixed(2)} ${(-p.x).toFixed(2)}) rotate(${(-game.yaw * 57.2958 - 90).toFixed(1)})`);
+    const sy = $('secYou'); sy.style.display = game.on && Math.abs(p.x) < 24.6 ? '' : 'none'; sy.setAttribute('cx', p.z.toFixed(2)); sy.setAttribute('cy', (-p.y - .9).toFixed(2));
     if (crowd) document.getElementById('dots').innerHTML = crowd.crowd.filter(q => levelOf(q.obj.position.y) === pl.lvl && q.obj.position.z < 36).map(q => `<circle cx="${q.obj.position.z.toFixed(1)}" cy="${(-q.obj.position.x).toFixed(1)}" r=".6"/>`).join('');
   }
-  function openPlan(on) { $('plan').hidden = !on; $('planBtn').setAttribute('aria-expanded', on); if (on) { if (document.pointerLockElement) document.exitPointerLock(); $('list').hidden = true; drawPlan(game.on ? levelOf(game.pos.y) : pl.lvl); $('planX').focus(); } wake(); }
-  $('planSvg').setAttribute('viewBox', VIEW.join(' ')); $('secSvg').setAttribute('viewBox', SVIEW.join(' ')); $('secSvg').innerHTML = section() + '<circle id="secYou" r="1.2"/>';
+  function openPlan(on) { $('plan').hidden = !on; $('planBtn').setAttribute('aria-expanded', on); if (on) { if (document.pointerLockElement) document.exitPointerLock(); $('list').hidden = true; if (game.on) setSite(game.pos.x < -24.6 && game.pos.z < 0); drawPlan(game.on ? levelAt(game.pos.x, game.pos.z, game.pos.y) : pl.lvl); $('planX').focus(); } wake(); }
+  let site = false; const setSite = on => { site = on; $('planSvg').setAttribute('viewBox', (on ? VIEW : CLOSE).join(' ')); $('siteBtn').textContent = on ? 'Building only' : 'Show truck ramp'; }; $('siteBtn').onclick = () => setSite(!site); setSite(false); $('secSvg').setAttribute('viewBox', SVIEW.join(' ')); $('secSvg').innerHTML = section() + '<circle id="secYou" r="1.2"/>';
   LEVELS.forEach((l, i) => { const b = document.createElement('button'); b.textContent = l.name; b.dataset.level = i; b.onclick = () => drawPlan(i); $('levels').append(b); });
   $('planBtn').onclick = () => openPlan($('plan').hidden); $('planX').onclick = () => openPlan(false); $('mini').onclick = () => openPlan(true);
   $('planSvg').onclick = e => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform($('planSvg').getScreenCTM().inverse()), l = LEVELS[pl.lvl]; const was = st.mode; if (was !== 'walk') setMode('walk'); if (game.teleport(-q.y, q.x, l.lo, l.hi)) openPlan(false); else $('planNote').textContent = 'There is no open floor to stand on there. Pick a room, a stair or an aisle.'; };
   addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('plan').hidden) return openPlan(false); select(null); $('list').hidden = true; } if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey) openPlan($('plan').hidden); });
-  const mini = $('mini'), mx = mini.getContext('2d'); LEVELS.forEach((_, n) => { const im = new Image(); im.onload = () => { pl.maps[n] = im; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg ${svgHead} width="1944" height="744" viewBox="${VIEW.join(' ')}"><style>${css}text{display:none}.t{stroke-width:.12}</style>${plan(n)}</svg>`); });
+  const mini = $('mini'), mx = mini.getContext('2d'); LEVELS.forEach((_, n) => { const im = new Image(); im.onload = () => { pl.maps[n] = im; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg ${svgHead} width="${VIEW[2] * 12}" height="${VIEW[3] * 12}" viewBox="${VIEW.join(' ')}"><style>${css}text{display:none}.t{stroke-width:.12}</style>${plan(n)}</svg>`); });
   function drawMini() {
-    const n = levelOf(game.pos.y), im = pl.maps[n], S = mini.width, k = 5.4 * S / 150; mx.setTransform(1, 0, 0, 1, 0, 0); mx.fillStyle = '#e9e5db'; mx.fillRect(0, 0, S, S); mx.translate(S / 2, S / 2); mx.rotate(game.camYaw + Math.PI / 2); mx.scale(k, k); mx.translate(-game.pos.z, game.pos.x); if (im) mx.drawImage(im, ...VIEW);
+    const n = levelAt(game.pos.x, game.pos.z, game.pos.y), im = pl.maps[n], S = mini.width, k = 5.4 * S / 150; mx.setTransform(1, 0, 0, 1, 0, 0); mx.fillStyle = '#e9e5db'; mx.fillRect(0, 0, S, S); mx.translate(S / 2, S / 2); mx.rotate(game.camYaw + Math.PI / 2); mx.scale(k, k); mx.translate(-game.pos.z, game.pos.x); if (im) mx.drawImage(im, ...VIEW);
     if (crowd) { mx.fillStyle = '#0f8b74'; for (const p of crowd.crowd) if (p.obj.visible && levelOf(p.obj.position.y) === n) { mx.beginPath(); mx.arc(p.obj.position.z, -p.obj.position.x, .42, 0, 7); mx.fill(); } }
     mx.translate(game.pos.z, -game.pos.x); mx.rotate(-game.yaw - Math.PI / 2); mx.fillStyle = '#d2452d'; mx.beginPath(); mx.moveTo(0, 1.7); mx.lineTo(1.05, -1.1); mx.lineTo(0, -.55); mx.lineTo(-1.05, -1.1); mx.fill();
   }
@@ -194,7 +211,7 @@ async function start() {
   let last = 0, slow = 0, count = 0, fr = 0;
   function frame(dt) {
     for (const t of [...tweens]) { t.t = Math.min(1, t.t + dt * 1000 / t.ms); t.f(ease(t.t)); if (t.t >= 1) { tweens.delete(t); t.done && t.done(); } }
-    game.update(dt); if (crowd && !(calm && st.mode !== 'walk')) crowd.update(dt, cam.position, show, game.on ? game.pos : null, st.mode === 'walk' && tier < 1); if (st.mode === 'walk') { drawMini(); torch.position.set(game.pos.x, game.pos.y + 2.5, game.pos.z); torch.intensity = game.pos.y < -2 && !(game.pos.z > -67 && game.pos.z < -36 && game.pos.y > -16) ? 3.2 : 0; if (tier < 1 && game.pos.y > -4 && (fr++ & 1)) renderer.shadowMap.needsUpdate = true; if (game.me) game.me.cast(tier < 1); if (!(fr % 6)) markPlan(); } else { if (![...tweens].some(t => t.key === 'cam')) orbit.update(); if (st.mode === 'exterior') cam.position.y = Math.max(cam.position.y, height(cam.position.x, cam.position.z) + 1.4); }
+    game.update(dt); if (st.mode === 'walk' && !calm && game.pos.y < -5 && game.pos.z < -30 && (slideT += dt) > 9) nextSlide(); if (crowd && !(calm && st.mode !== 'walk')) crowd.update(dt, cam.position, show, game.on ? game.pos : null, st.mode === 'walk' && tier < 1); if (st.mode === 'walk') { drawMini(); torch.position.set(game.pos.x, game.pos.y + 2.5, game.pos.z); torch.intensity = game.pos.y < -2 && !outdoors(game.pos) && !(game.pos.z > -67 && game.pos.z < -36 && game.pos.y > -16) ? 3.2 : 0; if (tier < 1 && game.pos.y > -4 && (fr++ & 1)) renderer.shadowMap.needsUpdate = true; if (game.me) game.me.cast(tier < 1); if (!(fr % 6)) markPlan(); } else { if (![...tweens].some(t => t.key === 'cam')) orbit.update(); if (st.mode === 'exterior') cam.position.y = Math.max(cam.position.y, height(cam.position.x, cam.position.z) + 1.4); }
     sky.position.copy(cam.position); labels(); comp.render(dt);
   }
   function loop(now) {

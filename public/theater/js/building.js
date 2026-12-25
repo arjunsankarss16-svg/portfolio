@@ -6,6 +6,8 @@ import { PARTS } from './parts.js';
 import { xray } from './materials.js';
 import { seatGeometry, makeFittings } from './fittings.js';
 
+import { makeRamp } from './access.js';
+import { bayY, DOCK } from './ramp.js';
 import { LOW, STAGE, CAT, PLANT, CEIL, SLAB, Y, STAIR, stairY, LIFTS, FAN, rowR, rowP, rowY, CROSS, wallX, wallHalf, WALLS, ARCS, WELLS, DOORS, TABLES, TR, E } from './layout.js';
 
 const N44 = 360 / 44;
@@ -102,7 +104,7 @@ export function makeBuilding(M) {
     const id = shell ? 'SH-01' : wl.y0 >= CAT ? 'UP-01' : wl.y0 < LOW - .1 ? 'BS-01' : 'RM-01', q = bag(id, shell || wl.t >= .5 || wl.y0 < LOW - .1 ? 'concrete' : 'plaster');
     const seg = (s, e, y0, y1) => { if (e - s > .01 && y1 - y0 > .01) q.prism([[x0 + ux * s + nx, z0 + uz * s + nz], [x0 + ux * e + nx, z0 + uz * e + nz], [x0 + ux * e - nx, z0 + uz * e - nz], [x0 + ux * s - nx, z0 + uz * s - nz]], y0, y1); };
     let p = 0; for (const [c, w, kind] of [...wl.doors].sort((a, b) => a[0] - b[0])) {
-      const s = c - w / 2, e = c + w / 2, f = kind === 'low' ? STAGE : wl.y0, h = w > 1.7 ? 2.7 : 2.2; seg(p, s, wl.y0, wl.y1); seg(s, e, wl.y0, f); const up2 = wl.doors.find(d => d[0] === c).at.length > 1; if (up2) { seg(s, e, f + h, LOW); seg(s, e, LOW + h, wl.y1); } else seg(s, e, f + h, wl.y1); p = e;
+      const s = c - w / 2, e = c + w / 2, door = wl.doors.find(d => d[0] === c), f = kind === 'low' ? STAGE : door[3] ?? wl.y0, h = door[4] || (w > 1.7 ? 2.7 : 2.2); seg(p, s, wl.y0, wl.y1); seg(s, e, wl.y0, f); const up2 = wl.doors.find(d => d[0] === c).at.length > 1; if (up2) { seg(s, e, f + h, LOW); seg(s, e, LOW + h, wl.y1); } else seg(s, e, f + h, wl.y1); p = e;
       const at = wl.doors.find(d => d[0] === c).at, ys = kind === 'gap' ? [f] : at.map(d => d.y);
       for (const y of ys) { const fr = bag(id, 'steelIn'), T = 1 + .04 / wl.t, bx = (s0, s1, y0, y1) => fr.prism([[x0 + ux * s0 + nx * T, z0 + uz * s0 + nz * T], [x0 + ux * s1 + nx * T, z0 + uz * s1 + nz * T], [x0 + ux * s1 - nx * T, z0 + uz * s1 - nz * T], [x0 + ux * s0 - nx * T, z0 + uz * s0 - nz * T]], y0, y1); bx(s, s + .05, y, y + h); bx(e - .05, e, y, y + h); bx(s, e, y + h - .05, y + h); }
     }
@@ -171,6 +173,7 @@ export function makeBuilding(M) {
   for (let a = 62.6; a < 118; a += .56) { if (Math.abs(a - 90) < 10.5) continue; const win = Math.abs(Math.abs(a - 90) - 17.5) < 4.9; fins.box(.16, win ? .98 : 3.55, .12, Math.cos(a * D) * (FAN.back - .09), LOW + .02, cz + Math.sin(a * D) * (FAN.back - .09), -a * D); }
   add('AU-04', aw.geo(), M.concrete, { shadow: false }); add('AU-04', fins.geo(), M.slats, { shadow: false });
 
+  const slope = (q, fy, z0, z1, xs) => xs.slice(1).forEach((x, i) => { const u = xs[i], P = [[u, fy(u), z0], [x, fy(x), z0], [x, fy(x), z1], [u, fy(u), z1]]; q.quad(...P, [0, 1, 0], P.map(p => [p[0], p[2]])); const B = P.map(p => [p[0], p[1] - .6, p[2]]); q.quad(...B, [0, -1, 0], B.map(p => [p[0], p[2]])); });
   // Stage, screen, backstage floor, loading bay
   const front = arc(FAN.stage, 63, 117, 30, 0, cz), sg = Q().prism([...front, [-7.3, -67.6], [7.3, -67.6]], STAGE - .3, STAGE);
   for (const s of [1, -1]) { for (let i = 0; i < 5; i++) sg.box(1.5, .204, .3, s * 4.6, rowY(0) + i * .204, cz + Math.sqrt(FAN.stage ** 2 - 4.6 ** 2) + 1.3 - i * .28); sg.prism([[s * 7.3, -67.6], [s * 6.4, -64.2], [s * wallX(-64), -64], [s * wallX(-66.9), -66.9]], STAGE - .3, STAGE - .02); }
@@ -178,7 +181,7 @@ export function makeBuilding(M) {
   const drape = Q(); for (let x = -7.2; x < 7.2; x += .18) drape.box(.13, 8.6, .13, x, STAGE + .02, -70.6 + Math.sin(x * 9) * .06); for (const s of [1, -1]) for (let i = 0; i < 9; i++) drape.box(.13, 8, .16, s * (6.75 + Math.sin(i * 2) * .03), STAGE + .02, -67.8 - i * .17); add('AU-05', drape.geo(), M.dark, { shadow: false });
   const sc = add('AU-05', new THREE.PlaneGeometry(12.4, 5.87).translate(0, -10.35, -69.2).toNonIndexed(), M.screen, { shadow: false }); live.screen = sc; add('AU-05', Q().box(12.6, 6.05, .12, 0, -13.37, -69.28).geo(), M.dark, { shadow: false });
   add('BS-01', Q().prism([[-E.x, -67.3], [E.x, -67.3], [E.x, -82.9], [16.7, -82.9], [16.7, -86.1], [E.x, -86.1], [E.x, -98], [-E.x, -98], [-E.x, -86.1], [-16.7, -86.1], [-16.7, -82.9], [-E.x, -82.9]], STAGE - .4, STAGE).geo(), M.floorIn, { shadow: false });
-  const ld = Q().prism([[-E.x, -98.5], [E.x, -98.5], [E.x, -101], [-E.x, -101]], Y.dock - .7, STAGE).prism([[-E.x, -101], [E.x, -101], [E.x, E.dock], [-E.x, E.dock]], Y.dock - .7, Y.dock); for (let i = 0; i < 6; i++) for (const s of [1, -1]) ld.box(.36, .203 * (i + 1), 3.2, s * (19.2 + i * .34), Y.dock, -102.6); for (const s of [1, -1]) ld.box(2.7, STAGE - Y.dock, 9.5, s * 22.55, Y.dock, -106.2); add('LD-01', ld.geo(), M.concrete, { shadow: false });
+  const ld = Q().prism([[DOCK.x, E.dock], [E.x, E.dock], [E.x, -98.5], [DOCK.end, -98.5], [DOCK.end, DOCK.strip], [DOCK.x, DOCK.strip]], Y.dock - .7, STAGE); for (let i = 0; i < 3; i++) ld.box(.42, (STAGE - bayY(-12.5)) * (i + 1) / 4 + .7, 2.5, DOCK.end - 1.03 + i * .42, bayY(-12.5) - .7, -99.75); slope(ld, bayY, E.dock, -98.2, [DOCK.x, -16.6, -23.9]); add('LD-01', ld.geo(), M.concrete, { shadow: false });
   add('PL-01', Q().prism([[-E.x, -31.2], [E.x, -31.2], [E.x, -98], [-E.x, -98]], PLANT - .9, PLANT).geo(), M.concrete);
   const lp = Q(), pc = Q(); for (const z of [-90, -82, -74]) for (const x of [-11.5, -4, 4, 11.5]) pc.box(.45, STAGE - .4 - PLANT, .45, x, PLANT, z); lp.box(6, 1.5, 3.5, 0, PLANT - 2.4, -65).box(6, 1.5, 3.5, 0, PLANT - 2.4, -48); add('PL-01', pc.geo(), M.concrete); add('PL-01', lp.geo(), M.concrete);
   for (const s of [1, -1]) add('SH-01', Q().prism([[s * E.x, -31.2], [0, -31.2], [0, -30.6], [s * E.x, -30.6]], PLANT - .9, LOW - .45).geo(), M.concrete);
@@ -193,6 +196,6 @@ export function makeBuilding(M) {
   live.seatList = list.map(([r, a, i], n) => { const t = (90 + a) * D; o.position.set(Math.cos(t) * r, rowY(i), cz + Math.sin(t) * r); o.rotation.set(0, Math.PI / 2 - t, 0); o.scale.setScalar(1); o.updateMatrix(); mx.push(o.matrix.clone()); far.forEach(m => m.setMatrixAt(n, o.matrix)); return { x: o.position.x + Math.cos(t) * .06, y: rowY(i), z: o.position.z + Math.sin(t) * .06, ry: o.rotation.y + Math.PI, row: i }; });
   live.detail = p => { if (p.distanceTo(last) < 1.2) return; last.copy(p); const by = live.seatList.map((s, i) => [Math.hypot(s.x - p.x, s.z - p.z, s.y - p.y), i]).filter(q => q[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, near).map(q => q[1]); swapped.forEach(i => far.forEach(m => m.setMatrixAt(i, mx[i]))); by.forEach((i, j) => { far.forEach(m => m.setMatrixAt(i, gone)); close.forEach(m => m.setMatrixAt(j, mx[i])); }); swapped = by; close.forEach(m => { m.count = by.length; m.instanceMatrix.needsUpdate = true; }); far.forEach(m => { m.instanceMatrix.needsUpdate = true; }); };
   live.seats = list.length; live.seatPitch = w;
-  Object.assign(live, makeFittings(M, add));
+  Object.assign(live, makeFittings(M, add)); makeRamp(M, add, live, parts);
   return { root, parts, live };
 }
