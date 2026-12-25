@@ -13,7 +13,7 @@ import { outdoors } from './ramp.js';
 import { STOPS, state as W } from './walk.js';
 import { loadPeople } from './people.js';
 import { makeGame } from './game.js';
-import { LEVELS, VIEW, CLOSE, SVIEW, plan, section, levelOf, levelAt } from './plan.js';
+import { LEVELS, UNITS, VIEW, CLOSE, SVIEW, plan, section, levelOf, levelAt } from './plan.js';
 
 const $ = id => document.getElementById(id), tick = () => new Promise(r => setTimeout(r, 16));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
@@ -28,9 +28,9 @@ async function start() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 1, 3200);
 
   await say('Mixing stone, oak, glass and carbon fibre', 25);
-  const M = makeMaterials();
+  const M = makeMaterials(); 
   await say('Raising the pavilion', 45);
-  const B = makeBuilding(M); scene.add(B.root);
+  const B = makeBuilding(M); scene.add(B.root); UNITS.push(...B.live.reg.boxes);
   await say('Growing the landscape', 70);
   const sky = makeSky(), terrain = makeTerrain(), trees = makeTrees(M), grass = makeGrass(), ring = makeRing(M), earth = makeEarth(), land = new THREE.Group();
   land.add(terrain, trees, grass, ring); scene.add(sky, land, earth);
@@ -55,6 +55,12 @@ async function start() {
   const lamp = (x, y, z, i, d, c = 0xffe0b8) => { const l = new THREE.PointLight(c, i, d); l.position.set(x, y, z); scene.add(l); return l; };
   const lobby = lamp(0, 3.7, 0, 0, 70);
   const inside = [lamp(-6, -4.4, -6, 60, 26), lamp(6, -4.4, 2, 60, 26), lamp(0, -4.2, 15.4, 40, 16), lamp(0, -6.6, -29, 60, 20), lamp(0, -7.5, -46, 190, 34), lamp(0, -9, -62, 110, 24, 0xdfe8ff), lamp(0, -5, -79, 160, 36), lamp(0, -5, -106, 160, 36)], torch = lamp(0, -7, 0, 0, 13);
+  // Room lights: a few real lamps that take the place of the fittings nearest the visitor, fading so nothing pops
+  const pool = [0, 1, 2, 3].map(() => lamp(0, -30, 0, 0, 12));
+  function roomLight(p) {
+    const w = p && p.y < -2 ? B.live.lamps.map(l => { const t = Math.max(0, 1 - Math.hypot(l.x - p.x, (l.y - p.y - 2.4) * 2.2, l.z - p.z) / 13); return [t * t * (3 - 2 * t), l]; }).filter(q => q[0] > 0).sort((a, b) => b[0] - a[0]) : [], cut = w[4] ? w[4][0] : 0;
+    pool.forEach((q, i) => { const e = w[i]; if (!e) { q.intensity = 0; return; } const l = e[1]; q.position.set(l.x, l.y, l.z); q.distance = l.d; q.color.set(l.c); q.intensity = l.i * Math.min(1, (e[0] - cut) * 2.5); }); return w.length ? Math.min(1, w[0][0] * 1.6) : 0;
+  }
 
   // Reflections: one environment per sky, plus a warm room for everything below ground
   const pm = new THREE.PMREMGenerator(renderer), envs = {}, U = sky.userData.u;
@@ -71,6 +77,10 @@ async function start() {
   const aoRender = ao.render.bind(ao), skip = [sky, trees, grass, earth]; scene.traverse(o => { if (o.isMesh && o.material.transparent) skip.push(o); });
   ao.render = (...a) => { const was = skip.map(o => o.visible); skip.forEach(o => { o.visible = false; }); aoRender(...a); skip.forEach((o, i) => { o.visible = was[i]; }); };
   comp.addPass(new RenderPass(scene, cam)); comp.addPass(ao); comp.addPass(bloom); comp.addPass(new OutputPass());
+
+  // Mirrors render the room a second time, so they only work while the visitor is in that restroom
+  B.live.mirrors.forEach(({ mesh }) => { B.parts['RM-01'].node.add(mesh); skip.push(mesh); const draw = mesh.onBeforeRender; mesh.onBeforeRender = (...a) => { const b = game.me && game.me.body, was = b && b.visible; if (b) b.visible = true; const vis = B.live.mirrors.map(m => m.mesh.visible); draw.apply(mesh, a); B.live.mirrors.forEach((m, i) => { m.mesh.visible = vis[i]; }); if (b) b.visible = was; }; });
+  const mirrors = () => { for (const m of B.live.mirrors) m.mesh.visible = st.mode === 'walk' && tier < 2 && game.pos.y < -8 && game.pos.y > -10 && Math.abs(game.pos.x - m.x) < 3.6 && game.pos.z > -27.3 && game.pos.z < -14; };
 
   let dirty = 3;
   const wake = n => { dirty = Math.max(dirty, n || 3); };
@@ -113,7 +123,7 @@ async function start() {
   function setCut(x) { st.cut = x; clip.constant = x; earth.material.uniforms.x.value = x; wake(); }
 
   function setMode(m) {
-    const was = st.mode; if (m === was && m !== 'exterior') return; st.mode = m; document.body.dataset.mode = m; if (was === 'walk') game.leave();
+    const was = st.mode; if (m === was && m !== 'exterior') return; st.mode = m; roomLight(null); mirrors(); document.body.dataset.mode = m; if (was === 'walk') game.leave();
     document.querySelectorAll('[data-mode-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modeBtn === m));
     const x = m === 'xray'; scene.traverse(o => { if (o.userData.x) o.material = x ? o.userData.x : o.userData.base; });
     U.sA.value.set(x ? 0x122a4a : 0xf7f4ee); U.sB.value.set(x ? 0x050d1c : 0xcfcabf); U.ground.value.set(m === 'cut' ? 0xd9d3c7 : SKIES[st.sky].ground); bloom.strength = x ? .3 : .16; bloom.threshold = x ? .5 : 1; ao.enabled = !x && tier < 2;
@@ -211,7 +221,7 @@ async function start() {
   let last = 0, slow = 0, count = 0, fr = 0;
   function frame(dt) {
     for (const t of [...tweens]) { t.t = Math.min(1, t.t + dt * 1000 / t.ms); t.f(ease(t.t)); if (t.t >= 1) { tweens.delete(t); t.done && t.done(); } }
-    game.update(dt); if (st.mode === 'walk' && !calm && game.pos.y < -5 && game.pos.z < -30 && (slideT += dt) > 9) nextSlide(); if (crowd && !(calm && st.mode !== 'walk')) crowd.update(dt, cam.position, show, game.on ? game.pos : null, st.mode === 'walk' && tier < 1); if (st.mode === 'walk') { drawMini(); torch.position.set(game.pos.x, game.pos.y + 2.5, game.pos.z); torch.intensity = game.pos.y < -2 && !outdoors(game.pos) && !(game.pos.z > -67 && game.pos.z < -36 && game.pos.y > -16) ? 3.2 : 0; if (tier < 1 && game.pos.y > -4 && (fr++ & 1)) renderer.shadowMap.needsUpdate = true; if (game.me) game.me.cast(tier < 1); if (!(fr % 6)) markPlan(); } else { if (![...tweens].some(t => t.key === 'cam')) orbit.update(); if (st.mode === 'exterior') cam.position.y = Math.max(cam.position.y, height(cam.position.x, cam.position.z) + 1.4); }
+    game.update(dt); if (st.mode === 'walk' && !calm && game.pos.y < -5 && game.pos.z < -30 && (slideT += dt) > 9) nextSlide(); if (crowd && !(calm && st.mode !== 'walk')) crowd.update(dt, cam.position, show, game.on ? game.pos : null, st.mode === 'walk' && tier < 1); if (st.mode === 'walk') { drawMini(); torch.position.set(game.pos.x, game.pos.y + 2.5, game.pos.z); torch.intensity = game.pos.y < -2 && !outdoors(game.pos) && !(game.pos.z > -67 && game.pos.z < -36 && game.pos.y > -16) ? 3.2 * (1 - .75 * roomLight(game.pos)) : roomLight(null); mirrors(); if (tier < 1 && game.pos.y > -4 && (fr++ & 1)) renderer.shadowMap.needsUpdate = true; if (game.me) game.me.cast(tier < 1); if (!(fr % 6)) markPlan(); } else { if (![...tweens].some(t => t.key === 'cam')) orbit.update(); if (st.mode === 'exterior') cam.position.y = Math.max(cam.position.y, height(cam.position.x, cam.position.z) + 1.4); }
     sky.position.copy(cam.position); labels(); comp.render(dt);
   }
   function loop(now) {
@@ -223,7 +233,7 @@ async function start() {
   await say('Placing 1,000 seats and lighting the room', 90);
   addEventListener('resize', size); size(); setSky(st.sky); visible(); document.body.dataset.mode = 'exterior';
   orbit.target.set(...VIEWS.exterior[1]); { const p = V(...VIEWS.exterior[0]), t = orbit.target; cam.position.copy(t).add(p.sub(t).multiplyScalar(Math.max(1, 1.45 / cam.aspect))); }
-  window.theater = { setMode, setSky, select, setCut, explode, game, openPlan, drawPlan, nextSlide, W, frame, wake, state: st, cam, orbit, scene, renderer, B, moveWall, size, paused: !!window.theaterPaused, tier: n => { tier = n; size(); } };
+  window.theater = { setMode, setSky, select, setCut, explode, game, openPlan, drawPlan, nextSlide, W, frame, wake, state: st, cam, orbit, scene, renderer, B, M, moveWall, size, paused: !!window.theaterPaused, tier: n => { tier = n; size(); } };
   nextSlide(); frame(0); loadCrowd(); $('load').classList.add('done'); document.body.classList.add('ready'); requestAnimationFrame(loop);
 }
 start().catch(e => { console.error(e); $('loadText').textContent = 'The 3D view could not start. It needs a browser with WebGL 2 and hardware graphics turned on.'; $('loadBar').parentNode.remove(); });

@@ -126,7 +126,7 @@ export function makeBuilding(M) {
 
   // Floors of the exhibit level, with the back corridors either side of the stage
   const fl = Q(), h0 = 28, rim = arc(FAN.back + .02, 90 - h0, 90 + h0, 40, 0, cz), east = [...rim, [-E.x, rim[40][1]], [-E.x, E.east], [E.x, E.east], [E.x, rim[0][1]]]; fl.prism(east, LOW - .45, LOW);
-  const bf = Q(), up1 = Q(); for (const s of [1, -1]) { const side = [[s * E.x, rim[0][1]], [s * (wallX(-39.4) + .5), rim[0][1]], [s * 9.1, -63.6], [s * 9.1, -67.3], [s * 14.3, -67.3], [s * 14.3, -82.9], [s * E.x, -82.9]]; bf.prism(side, LOW - .35, LOW); bf.prism([[s * 14.3, -82.9], [s * 16.7, -82.9], [s * 16.7, -86.1], [s * 14.3, -86.1]], LOW - .35, LOW).prism([[s * 14.3, -86.1], [s * E.x, -86.1], [s * E.x, -98], [s * 14.3, -98]], LOW - .35, LOW); }
+  const bf = Q(), up1 = Q(); for (const s of [1, -1]) { const side = [[s * E.x, rim[0][1]], [s * (wallX(-39.4) + .5), rim[0][1]], [s * 8.75, -63.6], [s * 7.2, -67.3], [s * 14.3, -67.3], [s * 14.3, -82.9], [s * E.x, -82.9]]; bf.prism(side, LOW - .35, LOW); bf.prism([[s * 14.3, -82.9], [s * 16.7, -82.9], [s * 16.7, -86.1], [s * 14.3, -86.1]], LOW - .35, LOW).prism([[s * 14.3, -86.1], [s * E.x, -86.1], [s * E.x, -98], [s * 14.3, -98]], LOW - .35, LOW); }
   add('FY-01', fl.geo(), M.floorIn); add('RM-01', bf.geo(), M.plaster, { shadow: false });
   const fc = Q().prism(circle(S.open, 128), CEIL, CEIL + .25, holes).sector({ r0: S.open, r1: 17.5, a0: 56, a1: 124, y0: CEIL, y1: CEIL + .25 }).sector({ r0: S.open, r1: 19.4, a0: 228, a1: 312, y0: CEIL, y1: CEIL + .25 }).prism([[-7.55, -17.8], [7.55, -17.8], [7.55, -27.3], [-7.55, -27.3]], LOW + 3.55, LOW + 3.8).prism([[-E.x, -27.3], [E.x, -27.3], [E.x, -30.7], [-E.x, -30.7]], LOW + 3.55, LOW + 3.8).prism([[-7.6, -30.7], [7.6, -30.7], [7.6, -35], [-7.6, -35]], LOW + 3.55, LOW + 3.8);
   add('FY-01', fc.geo(), M.soffitIn || M.stoneIn, { shadow: false });
@@ -155,20 +155,20 @@ export function makeBuilding(M) {
   add('AU-01', Q().prism(plan, LOW + 3.64, LOW + 3.8).geo(), M.dark, { shadow: false });
   const ag = Q(); [18, 23, 28, 33, 38].forEach(r => { const h = wallHalf(r) - 3; ag.sector({ r0: r - .05, r1: r + .05, a0: 90 - h, a1: 90 + h, y0: LOW + 3.6, y1: LOW + 3.638, cz }); }); add('AU-01', ag.geo(), M.glowIn, { shadow: false });
   const cw = Q(); for (const r of [20.5, 26, 31.5, 37]) { const h = wallHalf(r) - 2; cw.sector({ r0: r - .5, r1: r + .5, a0: 90 - h, a1: 90 + h, y0: CAT + .1, y1: CAT + .16, cz }); for (const e of [-.5, .5]) for (const y of [.65, 1.15]) cw.sector({ r0: r + e - .02, r1: r + e + .02, a0: 90 - h, a1: 90 + h, y0: CAT + y, y1: CAT + y + .04, cz }); } for (const x of [-4, 4]) cw.box(.9, .06, 20, x, CAT + .1, cz + 29); add('AU-01', cw.geo(), M.steel, { shadow: false });
-  const rk = Q(), sp = Q(), cl = Q(), hw = r => wallHalf(r);
+  const rk = Q(), sp = Q(), cl = Q(), un = Q(), hw = r => wallHalf(r);
   for (let i = 0; i < FAN.rows; i++) {
-    const r = rowR(i), p = rowP(i), h = hw(r + p); rk.sector({ r0: r, r1: r + p, a0: 90 - h, a1: 90 + h, y0: rowY(i) - .42, y1: rowY(i), cz, n: 36 }); const st = i < 10 ? .1 : .195;
+    const r = rowR(i), p = rowP(i), h = hw(r + p); rk.sector({ r0: r, r1: r + p, a0: 90 - h, a1: 90 + h, y0: rowY(i) - .42, y1: rowY(i), cz, n: 36 }); un.sector({ r0: r, r1: r + p, a0: 90 - h, a1: 90 + h, y0: rowY(i) - .46, y1: rowY(i) - .425, cz, n: 36 }); const st = i < 10 ? .1 : .195;
     for (const a of FAN.aisles) { const w = FAN.aisleW / 2 / r / D; sp.sector({ r0: r + p / 2, r1: r + p - .004, a0: 90 + a - w, a1: 90 + a + w, y0: rowY(i) + .002, y1: rowY(i) + st, cz, n: 3 }); }
     for (const s of [1, -1]) { const e = 90 + s * h; sp.sector({ r0: r + p / 2, r1: r + p - .004, a0: e - s * 1.15 / r / D, a1: e, y0: rowY(i) + .002, y1: rowY(i) + st, cz, n: 2 }); }
   }
-  let h = hw(30); rk.sector({ r0: 26, r1: 30, a0: 90 - h, a1: 90 + h, y0: CROSS - .4, y1: CROSS, cz }); h = hw(15.5); rk.sector({ r0: FAN.stage - .4, r1: 15.5, a0: 90 - h, a1: 90 + h, y0: rowY(0) - .4, y1: rowY(0), cz }); h = hw(FAN.back); rk.sector({ r0: FAN.end, r1: FAN.back, a0: 90 - h, a1: 90 + h, y0: LOW - .4, y1: LOW, cz });
+  let h = hw(30); rk.sector({ r0: 26, r1: 30, a0: 90 - h, a1: 90 + h, y0: CROSS - .4, y1: CROSS, cz }); un.sector({ r0: 26, r1: 30, a0: 90 - h, a1: 90 + h, y0: CROSS - .44, y1: CROSS - .405, cz }); h = hw(15.5); rk.sector({ r0: FAN.stage - .4, r1: 15.5, a0: 90 - h, a1: 90 + h, y0: rowY(0) - .4, y1: rowY(0), cz }); un.sector({ r0: FAN.stage - .4, r1: 15.5, a0: 90 - h, a1: 90 + h, y0: rowY(0) - .44, y1: rowY(0) - .405, cz }); h = hw(FAN.back); rk.sector({ r0: FAN.end, r1: FAN.back, a0: 90 - h, a1: 90 + h, y0: LOW - .4, y1: LOW, cz }); un.sector({ r0: FAN.end, r1: FAN.back, a0: 90 - h, a1: 90 + h, y0: LOW - .44, y1: LOW - .405, cz });
   for (const r of [19, 24.5, 30.5, 37]) { const y = r < 26 ? rowY(Math.floor((r - 15.5) / 1.05)) : r < 30 ? CROSS : rowY(10 + Math.floor((r - 30) / 1.02)), w = hw(r) - 3; for (let k = -2; k <= 2; k++) { const a = (90 + w * k / 2) * D; cl.sector({ r1: .28, y0: PLANT, y1: y - .42, n: 14, cx: Math.cos(a) * r, cz: cz + Math.sin(a) * r }); } }
-  add('AU-03', rk.geo(), M.oak); add('AU-03', sp.geo(), M.oak); add('AU-03', cl.geo(), M.concrete);
+  add('AU-03', rk.geo(), M.oak); add('AU-03', sp.geo(), M.oak); add('AU-03', cl.geo(), M.concrete); add('AU-03', un.geo(), M.concrete, { shadow: false });
   const aw = Q(), fins = Q(), zb = cz + FAN.back * Math.cos(hb * D), e0 = [wallX(-66.9), -66.9], e1 = [wallX(zb), zb];
   for (const s of [1, -1]) {
     aw.prism([[s * e0[0], e0[1]], [s * e1[0], e1[1]], [s * (e1[0] + .5), e1[1]], [s * (e0[0] + .5), e0[1]]], PLANT, SLAB);
     const len = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]), n = Math.floor(len / .4), ry = Math.atan2(e1[0] - e0[0], e1[1] - e0[1]) * s;
-    for (let i = 1; i < n; i++) { const t = i / n, d = .11, z = e0[1] + (e1[1] - e0[1]) * t, q = Math.hypot(e0[0] + (e1[0] - e0[0]) * t, z - cz), y = q > 30 ? CROSS : rowY(0); fins.box(d * 2, LOW + 3.6 - y, .13, s * (e0[0] + (e1[0] - e0[0]) * t - d), y, z, ry); }
+    for (let i = 1; i < n; i++) { const t = i / n, d = .11, z = e0[1] + (e1[1] - e0[1]) * t, q = Math.hypot(e0[0] + (e1[0] - e0[0]) * t, z - cz), y = (q > 41 ? LOW : q > 30 ? rowY(Math.min(20, 10 + Math.floor((q - 30) / 1.02))) : q > 26 ? CROSS : q > 15.5 ? rowY(Math.floor((q - 15.5) / 1.05)) : rowY(0)) - .3; fins.box(d * 2, LOW + 3.6 - y, .13, s * (e0[0] + (e1[0] - e0[0]) * t - d), y, z, ry); }
   }
   for (let a = 62.6; a < 118; a += .56) { if (Math.abs(a - 90) < 10.5) continue; const win = Math.abs(Math.abs(a - 90) - 17.5) < 4.9; fins.box(.16, win ? .98 : 3.55, .12, Math.cos(a * D) * (FAN.back - .09), LOW + .02, cz + Math.sin(a * D) * (FAN.back - .09), -a * D); }
   add('AU-04', aw.geo(), M.concrete, { shadow: false }); add('AU-04', fins.geo(), M.slats, { shadow: false });
@@ -183,7 +183,7 @@ export function makeBuilding(M) {
   add('BS-01', Q().prism([[-E.x, -67.3], [E.x, -67.3], [E.x, -82.9], [16.7, -82.9], [16.7, -86.1], [E.x, -86.1], [E.x, -98], [-E.x, -98], [-E.x, -86.1], [-16.7, -86.1], [-16.7, -82.9], [-E.x, -82.9]], STAGE - .4, STAGE).geo(), M.floorIn, { shadow: false });
   const ld = Q().prism([[DOCK.x, E.dock], [E.x, E.dock], [E.x, -98.5], [DOCK.end, -98.5], [DOCK.end, DOCK.strip], [DOCK.x, DOCK.strip]], Y.dock - .7, STAGE); for (let i = 0; i < 3; i++) ld.box(.42, (STAGE - bayY(-12.5)) * (i + 1) / 4 + .7, 2.5, DOCK.end - 1.03 + i * .42, bayY(-12.5) - .7, -99.75); slope(ld, bayY, E.dock, -98.2, [DOCK.x, -16.6, -23.9]); add('LD-01', ld.geo(), M.concrete, { shadow: false });
   add('PL-01', Q().prism([[-E.x, -31.2], [E.x, -31.2], [E.x, -98], [-E.x, -98]], PLANT - .9, PLANT).geo(), M.concrete);
-  const lp = Q(), pc = Q(); for (const z of [-90, -82, -74]) for (const x of [-11.5, -4, 4, 11.5]) pc.box(.45, STAGE - .4 - PLANT, .45, x, PLANT, z); lp.box(6, 1.5, 3.5, 0, PLANT - 2.4, -65).box(6, 1.5, 3.5, 0, PLANT - 2.4, -48); add('PL-01', pc.geo(), M.concrete); add('PL-01', lp.geo(), M.concrete);
+  const lp = Q(), pc = Q(); for (const z of [-90, -82, -74]) for (const x of [-11.5, -4, 4, 11.5]) pc.box(.45, STAGE - .4 - PLANT, .45, x, PLANT, z); lp.box(6, 1.5, 3.5, 0, PLANT - 2.4, -65); add('PL-01', pc.geo(), M.concrete); add('PL-01', lp.geo(), M.concrete);
   for (const s of [1, -1]) add('SH-01', Q().prism([[s * E.x, -31.2], [0, -31.2], [0, -30.6], [s * E.x, -30.6]], PLANT - .9, LOW - .45).geo(), M.concrete);
 
   // 1,000 seats: tighten the spacing until the fan holds at least 1,000, then trim the overflow
@@ -196,6 +196,6 @@ export function makeBuilding(M) {
   live.seatList = list.map(([r, a, i], n) => { const t = (90 + a) * D; o.position.set(Math.cos(t) * r, rowY(i), cz + Math.sin(t) * r); o.rotation.set(0, Math.PI / 2 - t, 0); o.scale.setScalar(1); o.updateMatrix(); mx.push(o.matrix.clone()); far.forEach(m => m.setMatrixAt(n, o.matrix)); return { x: o.position.x + Math.cos(t) * .06, y: rowY(i), z: o.position.z + Math.sin(t) * .06, ry: o.rotation.y + Math.PI, row: i }; });
   live.detail = p => { if (p.distanceTo(last) < 1.2) return; last.copy(p); const by = live.seatList.map((s, i) => [Math.hypot(s.x - p.x, s.z - p.z, s.y - p.y), i]).filter(q => q[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, near).map(q => q[1]); swapped.forEach(i => far.forEach(m => m.setMatrixAt(i, mx[i]))); by.forEach((i, j) => { far.forEach(m => m.setMatrixAt(i, gone)); close.forEach(m => m.setMatrixAt(j, mx[i])); }); swapped = by; close.forEach(m => { m.count = by.length; m.instanceMatrix.needsUpdate = true; }); far.forEach(m => { m.instanceMatrix.needsUpdate = true; }); };
   live.seats = list.length; live.seatPitch = w;
-  Object.assign(live, makeFittings(M, add)); makeRamp(M, add, live, parts);
+  Object.assign(live, makeFittings(M, add, live)); makeRamp(M, add, live, parts);
   return { root, parts, live };
 }

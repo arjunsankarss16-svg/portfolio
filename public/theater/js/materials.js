@@ -47,6 +47,16 @@ const concrete = canvas(512, (g, s, r) => {
 });
 const leather = canvas(256, (g, s, r) => { g.fillStyle = '#808080'; g.fillRect(0, 0, s, s); g.globalAlpha = .35; speck(g, s, r, 2600, ['#666', '#9a9a9a'], 1, 3.5); });
 const grain = canvas(512, (g, s, r) => { g.fillStyle = '#808080'; g.fillRect(0, 0, s, s); g.globalAlpha = .3; speck(g, s, r, 6000, ['#6c6c6c', '#949494'], .6, 2.4); });
+// Galvanised sheet: overlapping crystals of slightly different grey
+const spangle = canvas(512, (g, s, r) => {
+  g.fillStyle = '#c4c8cb'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 2600; i++) { const x = r() * s, y = r() * s, k = 6 + r() * 16, a0 = r() * 6, v = 178 + r() * 44 | 0; g.globalAlpha = .4; g.fillStyle = `rgb(${v - 4},${v},${v + 3})`; for (const dx of [0, -s, s]) for (const dy of [0, -s, s]) { if (x + dx < -30 || x + dx > s + 30 || y + dy < -30 || y + dy > s + 30) continue; g.beginPath(); for (let j = 0; j < 5; j++) { const a = a0 + j * 1.257, q = k * (.6 + ((i * 7 + j * 13) % 10) / 20); g.lineTo(x + dx + Math.cos(a) * q, y + dy + Math.sin(a) * q); } g.fill(); } }
+});
+// Stacked porcelain tiles, 300 x 150 mm, with fine grout lines
+const tiles = canvas(1024, (g, s, r) => {
+  const w = s / 4, h = s / 8; for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { g.fillStyle = `hsl(40,${8 + r() * 5}%,${87 + r() * 5}%)`; g.fillRect(i * w, j * h, w, h); }
+  g.fillStyle = '#b9b5ad'; for (let i = 0; i < 4; i++) g.fillRect(i * w, 0, 3, s); for (let j = 0; j < 8; j++) g.fillRect(0, j * h, s, 3);
+});
 export const leaf = canvas(256, (g, s, r) => {
   for (let i = 0; i < 120; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * s * .42; g.save(); g.translate(s / 2 + Math.cos(a) * d, s / 2 + Math.sin(a) * d); g.rotate(r() * 6.28); g.fillStyle = `hsl(${74 + r() * 22},${24 + r() * 16}%,${36 + r() * 26}%)`; g.beginPath(); g.ellipse(0, 0, 15, 5.2, 0, 0, 7); g.fill(); g.restore(); }
 });
@@ -81,6 +91,26 @@ export function makeMaterials() {
     truckBox: solid({ color: 0xf1f1ee, roughness: .45 }),
     truckCab: solid({ color: 0x1f5f73, roughness: .3, clearcoat: .7, clearcoatRoughness: .2 }),
     tail: new THREE.MeshBasicMaterial({ color: 0xc0261c }),
+    galv: solid({ map: tex(spangle, .9), color: 0xdfe3e6, metalness: .72, roughness: .42 }),
+    jacket: solid({ color: 0xe4e5e3, roughness: .42, metalness: .25 }),
+    cab: solid({ color: 0xc3cacd, roughness: .42, metalness: .15, clearcoat: .2 }),
+    cabDark: solid({ color: 0x4d565c, roughness: .5, metalness: .2 }),
+    teal: solid({ color: 0x2e6f78, roughness: .4, metalness: .15, clearcoat: .3 }),
+    pumpBlue: solid({ color: 0x2b5c93, roughness: .38, metalness: .15, clearcoat: .35 }),
+    pBlue: solid({ color: 0x3d78b4, roughness: .42, clearcoat: .2 }),
+    pGreen: solid({ color: 0x4d8a63, roughness: .42, clearcoat: .2 }),
+    red: solid({ color: 0xb3261c, roughness: .4, clearcoat: .3 }),
+    yellow: solid({ color: 0xe0b01f, roughness: .55 }),
+    valve: solid({ color: 0x39434a, roughness: .45, metalness: .3 }),
+    rubber: solid({ color: 0x1d1f22, roughness: .85 }),
+    white: solid({ color: 0xf0efeb, roughness: .4 }),
+    ceramic: solid({ color: 0xf7f7f4, roughness: .09, clearcoat: 1, clearcoatRoughness: .04 }),
+    chrome: solid({ color: 0xe6e8ea, metalness: 1, roughness: .07 }),
+    tile: solid({ map: tex(tiles, 1.2), roughness: .24, clearcoat: .5, clearcoatRoughness: .1 }),
+    tileDark: solid({ map: tex(tiles, 1.2), color: 0x5f6669, roughness: .3, clearcoat: .4, clearcoatRoughness: .15 }),
+    counter: solid({ map: tex(limestone, 1.4), color: 0x8d8a86, roughness: .2, clearcoat: .6, clearcoatRoughness: .1 }),
+    laminate: solid({ map: tex(oak, 1.6), roughness: .38, clearcoat: .3 }, 0x7d5630),
+    led: new THREE.MeshBasicMaterial({ color: new THREE.Color(.35, 1.5, .5) }),
     plaster: solid({ color: 0xe9e4da, bumpMap: limeB, bumpScale: .12, roughness: .92 }),
     paint: solid({ color: 0xa9b4bb, roughness: .55, metalness: .2 }),
     oak: solid({ map: tex(oak, 1.5), roughness: .5, clearcoat: .15, clearcoatRoughness: .4 }, 0x7d5630),
@@ -102,7 +132,7 @@ export function makeMaterials() {
     screen: new THREE.MeshBasicMaterial({ color: 0xffffff }),
   };
   M.asphalt.userData.lobby = M.concreteOut.userData.lobby = true; M.concreteOut.shadowSide = THREE.DoubleSide;
-  for (const k of ['stone', 'stoneIn', 'floorIn', 'concrete', 'plaster', 'paint', 'steelIn', 'oak', 'slats', 'dark', 'leather', 'table', 'truckBox', 'truckCab']) M[k].userData.inside = true;
+  for (const k of ['stone', 'stoneIn', 'floorIn', 'concrete', 'plaster', 'paint', 'steelIn', 'oak', 'slats', 'dark', 'leather', 'table', 'truckBox', 'truckCab', 'galv', 'jacket', 'cab', 'cabDark', 'teal', 'pumpBlue', 'pBlue', 'pGreen', 'red', 'yellow', 'valve', 'rubber', 'white', 'ceramic', 'chrome', 'tile', 'tileDark', 'counter', 'laminate']) M[k].userData.inside = true;
   M.floor.userData.lobby = M.steel.userData.lobby = M.soffit.userData.lobby = true;
   const glass = (tint, lo, hi) => {
     const g = new THREE.MeshPhysicalMaterial({ color: tint, roughness: .02, metalness: 0, ior: 1.52, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.25, specularIntensity: 1 });

@@ -38,7 +38,7 @@ function floors(x, z) {
   if (q < 14.1 && z > -67.8 && ax < 7) out.push(STAGE);
   if (z <= -67.2 && z > -98.2 && ax < 23.7 && !(ax > 16.9 && z < -82.9 && z > -86.1)) out.push(STAGE);
   rampFloors(x, z, out);
-  if (z < -31.5 && z > -97.8 && ax < 23.6 && !(ax > 16.9 && z < -82.9 && z > -86.1)) out.push(PLANT);
+  if (z < -31.5 && z > -97.8 && ax < 23.6 && !(ax > 16.9 && z < -82.9 && z > -86.1) && !(z > -67.2 && z < -39.2 && Math.abs(ax - wallX(z) - .25) < .6)) out.push(PLANT);
   // Upper support level over the meeting rooms
   if (z > 16.9 && z < E.east - .3 && ax < 21.1 && r > 18 && !(ax > 13.4 && z > (ax > 20.15 ? 27.4 : 27))) out.push(CAT);
   for (const w of WELLS) {
@@ -78,14 +78,14 @@ export const STOPS = [
   { name: 'Exhibit space', p: [0, -13], y: LOW, look: [2, 6] },
   { name: 'Hands-on area', p: [0, 9.4], y: LOW, look: [3, 16.5], open: 1 },
   { name: 'Meeting room', p: [14.9, 18.2], y: LOW, look: [12, 24] },
-  { name: 'Restrooms', p: [10.6, -29.3], y: LOW, look: [14.2, -26.6] },
+  { name: 'Restrooms', p: [12.3, -23.6], y: LOW, look: [9.4, -20.4] },
   { name: 'Control room', p: [15, -32], y: LOW, look: [9, -45] },
   { name: 'Auditorium', p: [0, -34.2], y: LOW, look: [1, -60] },
   { name: 'Stage', p: [0, -65], y: STAGE, look: [0, -40] },
   { name: 'Backstage', p: [9, -71.5], y: STAGE, look: [-4, -86] },
   { name: 'Loading bay', p: [12.5, -103.6], y: STAGE, look: [-10, -105.2] },
   { name: 'Truck ramp', p: [-60.6, -79], y: rampY(-79), look: [-49, -104] },
-  { name: 'Plant level', p: [7.6, -52], y: PLANT, look: [15.5, -38] },
+  { name: 'Plant level', p: [17.7, -47.6], y: PLANT, look: [16.2, -62] },
 ];
 const ai = q => [Math.sin(11.5 * D) * q, FAN.z + Math.cos(11.5 * D) * q];
 export const TOUR = [[12, 50, null], [6.5, 37, null], [4, 27, 0], [2.95, 20.4, 0], [2.9, 17.5, 0], [6, 16, 0], [9.4, 16.4, 0], ...STAIR_PATH, [...P(18, -53), LOW], [...P(15.5, -57), LOW], [4, -17.5, LOW], [2, -24, LOW], [1, -31, LOW], [1, -34, LOW], [4.5, -35.6, LOW], ...[40.5, 37, 34, 31.5].map(q => [...ai(q), rowY([...Array(21).keys()].filter(i => rowR(i) <= q).pop())]), [...ai(28), CROSS], ...[25, 22, 19, 16.5].map(q => [...ai(q), rowY([...Array(10).keys()].filter(i => rowR(i) <= q).pop())])];

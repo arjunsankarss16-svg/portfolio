@@ -81,7 +81,7 @@ export const ROOMS = [
   ...pair(2, 'Mechanical', 18.1, -20.5, 3.1, 6.6), ...pair(2, 'Service', 19.2, -10.4, 2, 2, { s: 1 }), ...pair(2, 'Electrical', 19.4, 10.6, 1.8, 2.6, { s: 1 }), R(2, 'Men’s restroom', 11.6, -20.5, 2.9, 4.2, { s: 1 }), R(2, 'Women’s restroom', -11.6, -20.5, 2.9, 4.2, { s: 1 }), ...pair(2, 'Control', 14.5, -33.6, 3.2, 2.6), ...pair(2, 'Stairs', 19.7, -34.6, 1.6, 3.8, { s: 1 }),
   R(2, 'Auditorium', 0, -44, 9, 6), ...pair(2, 'Support', 17.7, -61.4, 3.5, 2.3, { s: 1 }), ...pair(2, 'Support', 18.6, -56, 2.6, 2.7, { s: 1 }), ...pair(2, 'Electrical', 20.4, -73, 3.5, 5.6), ...pair(2, 'Stairs', 20.4, -84.5, 3.5, 1.5, { s: 1 }), ...pair(2, 'Lift', 20.4, -88, 3.5, 1.8, { s: 1 }), ...pair(2, 'Store', 20.4, -96.5, 3.5, 1.3, { s: 1 }),
   R(3, 'Auditorium', 0, -44, 9, 6), R(3, 'Stage', 0, -65, 6, 2), R(3, 'Backstage', 0, -79, 13.6, 10.5), R(3, 'Projector', 0, -92.4, 3.5, 2.3), ...pair(3, 'Support', 5.5, -92.4, 1.7, 2.3, { s: 1 }), R(3, 'Loading bay', 0, -105, 23, 6.4), ...pair(3, 'Green room', 20.4, -73, 3.5, 5.6, { est: 1 }), ...pair(3, 'Stairs', 20.4, -84.5, 3.5, 1.5, { s: 1 }), ...pair(3, 'Lift', 20.4, -88, 3.5, 1.8, { s: 1 }),
-  R(4, 'Mechanical area', 0, -52, 12, 10), R(4, 'Under-stage', 0, -80, 12, 9), ...pair(4, 'Stairs', 20.4, -84.5, 3.5, 1.5, { s: 1 }),
+  R(4, 'Under the seating', 0, -50, 9, 9), ...pair(4, 'Chiller hall', 18, -54, 5.5, 11), R(4, 'Under-stage', 0, -80, 12, 9), ...pair(4, 'Service passage', 12, -33, 9, 1.4, { s: 1 }), ...pair(4, 'Stairs', 20.4, -84.5, 3.5, 1.5, { s: 1 }),
 ];
 
 // Dog-leg stairs you can walk: door side x0, far side x1, two lanes in z, and the levels they join (top first)
