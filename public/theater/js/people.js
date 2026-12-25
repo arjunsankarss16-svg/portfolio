@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { step, STAIR_PATH } from './walk.js';
-import { LOW, STAGE, PLANT } from './layout.js';
+import { ROLES } from './roles.js';
+import { LOW, STAGE, PLANT, CAT } from './layout.js';
 import { D, rng } from './geometry.js';
 import { height } from './landscape.js';
 
@@ -42,24 +43,25 @@ export async function loadPeople(roomEnv, seats, benches, progress) {
   // The crowd
   const crowd = [], root = new THREE.Group(), r = rng(9);
   const add = (cast, o) => { const p = Object.assign(new Person(cast), o); p.obj.name = 'visitor'; crowd.push(p); root.add(p.obj); return p; };
-  const stand = (cast, x, z, y, tx, tz, clip, zone, line) => { const p = add(cast, { zone_: zone, line, home: face(tx - x, tz - z), clip }); p.put(x, y, z, p.home); p.play(clip); p.mixer.setTime(r() * 8); };
-  stand(3, -5, -3.2, 0, -4, -2.4, 'talk', 'up', 'The whole roof stands on glass. No columns.'); stand(4, -3.9, -2.3, 0, -5, -3.2, 'listen', 'up', 'Look up. The roof has 44 segments.');
-  stand(7, 11.8, -3, 0, 18, -4, 'phone', 'up', 'One second, just sending a photo.'); stand(8, -8.6, 13.4, 0, -10.5, 12.2, 'stand', 'up', 'There are two lifts. They turn as they go down.');
-  stand(2, 0, -11.4, 0, 0, -6, 'stand', 'up', 'Welcome. The talk is one level down.');
-  stand(5, 3.4, -6.4, LOW, 4.8, -5.6, 'chat', 'down', 'The auditorium is straight through there.'); stand(6, 4.9, -5.5, LOW, 3.6, -6, 'listen', 'down', 'We are nine metres below the lobby.'); stand(4, 4.6, -7, LOW, 4, -5.8, 'stand', 'down', 'The talk has started. Grab a seat!');
-  stand(7, -5.4, -21, LOW, 0, -18, 'phone', 'down', 'Meet me at the foot of the stairs.');
-  stand(2, 1.6, 13.9, LOW, 2, 15.6, 'stand', 'demo', 'This area is hidden until the wall opens.'); stand(8, -4.6, 13.4, LOW, -5, 15, 'phone', 'demo', 'These tables are lovely.'); stand(4, 0, 17, LOW, 0, 15, 'talk', 'demo', 'Have you tried this one?');
-  stand(3, 14.6, 25.8, LOW, 12.7, 23, 'present', 'rooms', 'We are just running through the slides.'); stand(6, 6, -76.2, STAGE, 2, -80, 'talk', 'back', 'Quiet backstage, please. We are live.'); stand(1, 4.6, -77.2, STAGE, 6, -76, 'listen', 'back', 'I am on in five minutes.'); stand(8, 3, -100, STAGE, 6.5, -104, 'stand', 'back', 'Two trucks in today.'); stand(7, 18.2, -53.4, PLANT, 21.6, -51.5, 'stand', 'plant', 'This is what keeps a thousand people cool.');
-  add(3, { zone_: 'hall', clip: 'present', line: 'Welcome. Please take a seat.', home: 0 }).put(1.6, STAGE, -65.2, 0).play('present');
-  const sit = (cast, s, zone) => { const p = add(cast, { zone_: zone, seat: s, line: ['Shh, it has started.', 'Great view from here.', 'These seats are comfortable.'][crowd.length % 3] }); p.put(s.x, s.y, s.z, s.ry); p.play(r() < .5 ? 'sit' : 'sit2', 0, .85 + r() * .3); p.mixer.setTime(r() * 8); s.taken = p; };
+  const stand = (cast, x, z, y, tx, tz, clip, zone, role) => { const p = add(cast, { zone_: zone, role: ROLES[role], home: face(tx - x, tz - z), clip }); p.put(x, y, z, p.home); p.play(clip); p.mixer.setTime(r() * 8); };
+  // Everyone who works here has a role (roles.js): what they do, and what they explain when you walk up
+  stand(3, -5, -3.2, 0, -4, -2.4, 'talk', 'up', 'structure'); stand(4, -3.9, -2.3, 0, -5, -3.2, 'listen', 'up', 'architect'); stand(7, 11.8, -3, 0, 18, -4, 'phone', 'up', 'phone'); stand(8, -8.6, 13.4, 0, -10.5, 12.2, 'stand', 'up', 'lift'); stand(2, 0, -11.4, 0, 0, -6, 'stand', 'up', 'reception');
+  stand(7, 3.4, 18, 0, 0, 14, 'stand', 'up', 'security'); stand(6, 14.6, 30.4, height(14.6, 30.4), 10, 34, 'stand', 'up', 'steward');
+  stand(5, 3.4, -6.4, LOW, 4.8, -5.6, 'chat', 'down', 'guide'); stand(6, 4.9, -5.5, LOW, 3.6, -6, 'listen', 'down', 'rest'); stand(4, -4.4, -28.6, LOW, 0, -24, 'stand', 'down', 'usher'); stand(7, -5.4, -21, LOW, 0, -18, 'phone', 'down', 'meet');
+  stand(2, 1.6, 13.9, LOW, 2, 15.6, 'stand', 'demo', 'product'); stand(8, -2.8, 14.6, LOW, -4, 15, 'talk', 'demo', 'twin'); stand(4, 0, 17, LOW, 0, 15, 'talk', 'demo', 'furniture');
+  stand(8, 22.2, -11.6, LOW, 21, -8, 'stand', 'corr', 'fire'); stand(5, 22.2, 4.6, LOW, 21, 8, 'stand', 'corr', 'aid'); stand(1, -22.2, -9.4, LOW, -21, -12, 'stand', 'corr', 'cleaner'); stand(6, 18.4, -56.3, LOW, 17.7, -58, 'stand', 'corr', 'it');
+  stand(3, 14.6, 25.8, LOW, 12.7, 23, 'present', 'rooms', 'bim'); stand(6, 6, -76.2, STAGE, 2, -80, 'talk', 'back', 'manager'); stand(1, 4.6, -77.2, STAGE, 6, -76, 'listen', 'back', 'next'); stand(8, 3, -100, STAGE, 6.5, -104, 'stand', 'back', 'dock');
+  stand(7, 18.2, -53.4, PLANT, 21.6, -51.5, 'stand', 'plant', 'plant'); stand(3, 7.4, -95.4, PLANT, 7.4, -92, 'stand', 'plant', 'power');
+  add(3, { zone_: 'hall', clip: 'present', role: ROLES.speaker, quiet: true, home: 0 }).put(1.6, STAGE, -65.2, 0).play('present');
+  const sit = (cast, s, zone, role) => { const p = add(cast, { zone_: zone, seat: s, role: ROLES[role] }); p.put(s.x, s.y, s.z, s.ry); p.play(r() < .5 ? 'sit' : 'sit2', 0, .85 + r() * .3); p.mixer.setTime(r() * 8); s.taken = p; };
   const pool = seats.filter(s => s.row > 1 && s.row < 18 && Math.abs(s.x) < 13); for (let i = 0; i < 38; i++) { const s = pool[r() * pool.length | 0]; if (s.taken || seats.some(q => q.taken && Math.hypot(q.x - s.x, q.z - s.z) < .5)) continue; sit(1 + (r() * 8 | 0), s, 'hall'); }
   const at = (x, z, y = LOW) => benches.filter(b => !b.taken && Math.abs(b.y - y) < .3).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
-  [[5, 10.6, 3, 'down'], [6, 9.9, 5, 'down'], [8, -10.4, 4, 'down'], [1, 11.7, 22, 'rooms'], [5, 13.7, 22.4, 'rooms'], [7, 11.7, 23.3, 'rooms'], [2, 13.7, 21, 'rooms'], [6, 13, -34.5, 'hall'], [4, -13, -34.5, 'hall'], [2, 6.6, 13.4, 'demo'], [7, -6.2, 14.2, 'demo'], [5, 9.4, -.7, 'down'], [6, -3.4, 21, 'up2', -5.105]].forEach(([c, x, z, zone, y]) => sit(c, at(x, z, y), zone));
-  const walkers = (cast, pts, loop, zone, offs, line) => { const c = new THREE.CatmullRomCurve3(pts.map(([x, z, y]) => new THREE.Vector3(x, y === null ? height(x, z) : y, z)), loop, 'centripetal'); c.arcLengthDivisions = 400; const L = c.getLength(); offs.forEach((o, i) => { const p = add(cast[i], { zone_: zone, curve: c, L, s: o * L, dir: i % 2 && !loop ? -1 : 1, loop, line }); p.play('walk'); }); };
-  walkers([6, 5], [[9.5, 3], [7, -8], [-4, -9], [-11, -4], [-11, 3.2], [-4, 7.5], [4, 7.6]].map(p => [...p, 0]), true, 'up', [.1, .58], 'I love how open this room is.');
-  walkers([1, 3], [[12, 50, null], [6.5, 37, null], [4, 27, 0], [3, 21.5, 0], [2.9, 18, 0], [4.6, 13.2, 0], [7, 8, 0]], false, 'up', [.25, .8], 'It is a lovely walk up the hill.');
-  walkers([7, 4], [[-6, 16, 0], [-9.4, 16.4, 0], ...STAIR_PATH.map(([x, z, y]) => [-x, z, y]), [-10.6, -14.6, LOW], [-7, -13, LOW]], false, 'stairs', [.2, .7], 'Mind the step.');
-  walkers([1], [[2.4, -10, LOW], [2.4, -30, LOW], [2.2, -34, LOW]], false, 'down', [.3], 'They are about to start.');
+  [[5, 10.6, 3, 'down', LOW, 'rest'], [6, 9.9, 5, 'down'], [8, -10.4, 4, 'down', LOW, 'rest'], [1, 11.7, 22, 'rooms', LOW, 'architect2'], [5, 13.7, 22.4, 'rooms', LOW, 'mep'], [7, 11.7, 23.3, 'rooms'], [2, 13.7, 21, 'rooms'], [6, 13, -34.5, 'hall', LOW, 'control'], [4, -13, -34.5, 'hall', LOW, 'lights'], [2, 6.6, 13.4, 'demo'], [7, -6.2, 14.2, 'demo'], [5, 9.4, -.7, 'down'], [6, -3.4, 21, 'up2', CAT, 'dev']].forEach(([c, x, z, zone, y, role]) => sit(c, at(x, z, y), zone, role));
+  const walkers = (cast, pts, loop, zone, offs, role) => { const c = new THREE.CatmullRomCurve3(pts.map(([x, z, y]) => new THREE.Vector3(x, y === null ? height(x, z) : y, z)), loop, 'centripetal'); c.arcLengthDivisions = 400; const L = c.getLength(); offs.forEach((o, i) => { const p = add(cast[i], { zone_: zone, curve: c, L, s: o * L, dir: i % 2 && !loop ? -1 : 1, loop, role: ROLES[role] }); p.play('walk'); }); };
+  walkers([6, 5], [[9.5, 3], [7, -8], [-4, -9], [-11, -4], [-11, 3.2], [-4, 7.5], [4, 7.6]].map(p => [...p, 0]), true, 'up', [.1, .58], 'walker');
+  walkers([1, 3], [[12, 50, null], [6.5, 37, null], [4, 27, 0], [3, 21.5, 0], [2.9, 18, 0], [4.6, 13.2, 0], [7, 8, 0]], false, 'up', [.25, .8], 'hill');
+  walkers([7, 4], [[-6, 16, 0], [-9.4, 16.4, 0], ...STAIR_PATH.map(([x, z, y]) => [-x, z, y]), [-10.6, -14.6, LOW], [-7, -13, LOW]], false, 'stairs', [.2, .7], 'stairs');
+  walkers([1], [[2.4, -10, LOW], [2.4, -30, LOW], [2.2, -34, LOW]], false, 'down', [.3], 'late');
   const p3 = new THREE.Vector3();
   function update(dt, eye, show, me, dynShadow) {
     for (const p of crowd) {

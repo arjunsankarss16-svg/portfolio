@@ -22,7 +22,7 @@ function drawBoard(g, W, H, id) {
   y += Math.ceil(n / per) * 104 + 26; if (id === 'evac') return y; g.font = `400 25px ${SANS}`; c.steps.forEach((s, i) => { g.fillStyle = col; g.beginPath(); g.arc(60, y - 8, 15, 0, 7); g.fill(); g.fillStyle = INK; g.font = `600 20px ${SANS}`; g.textAlign = 'center'; g.fillText(i + 1, 60, y - 1); g.textAlign = 'left'; g.font = `400 25px ${SANS}`; y = wrap(g, s, 92, y, W - 140, 32) + 8; }); return y;
 }
 
-// Signs, in a 4 x 2 sheet
+// Signs, in a 4 x 3 sheet
 const man = (g, x, y, s, flip) => { g.save(); g.translate(x, y); g.scale(flip ? -s : s, s); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = '#fff'; g.beginPath(); g.arc(8, -36, 8, 0, 7); g.fill(); g.lineWidth = 11; const l = p => { g.beginPath(); p.forEach(q => g.lineTo(...q)); g.stroke(); }; l([[2, -22], [-5, 4]]); g.lineWidth = 7; l([[3, -21], [18, -12], [27, -20]]); l([[0, -22], [-16, -18], [-22, -4]]); l([[-4, 4], [12, 13], [10, 34]]); l([[-6, 4], [-12, 20], [-32, 22]]); g.restore(); };
 const SIGNS = {
   exit(g) { g.fillStyle = '#0d8f4f'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.fillRect(150, 22, 50, 88); man(g, 112, 68, .92); g.beginPath(); g.moveTo(212, 50); g.lineTo(244, 50); g.lineTo(228, 80); g.fill(); g.font = `600 24px ${SANS}`; g.fillText('EXIT', 14, 38); },
@@ -32,6 +32,7 @@ const SIGNS = {
   call(g) { g.fillStyle = '#c4261d'; g.fillRect(0, 0, 256, 128); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 6; g.strokeRect(34, 34, 60, 60); g.beginPath(); g.arc(64, 64, 14, 0, 7); g.fill(); g.font = `600 30px ${SANS}`; g.fillText('Fire', 122, 58); g.fillText('alarm', 122, 92); },
   volt(g) { g.fillStyle = '#f0c419'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#15181c'; g.beginPath(); g.moveTo(70, 14); g.lineTo(44, 70); g.lineTo(64, 70); g.lineTo(52, 114); g.lineTo(92, 54); g.lineTo(70, 54); g.lineTo(84, 14); g.fill(); g.font = `600 28px ${SANS}`; g.fillText('Electric', 112, 58); g.fillText('shock risk', 112, 92, 136); },
   ears(g) { g.fillStyle = '#1c5fa8'; g.fillRect(0, 0, 256, 128); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 8; g.beginPath(); g.arc(64, 66, 30, 3.14, 0); g.stroke(); g.fillRect(26, 62, 16, 34); g.fillRect(86, 62, 16, 34); g.font = `600 27px ${SANS}`; g.fillText('Wear ear', 116, 58); g.fillText('protection', 116, 92, 132); },
+  meet(g) { g.fillStyle = '#0d8f4f'; g.fillRect(0, 0, 256, 128); g.fillStyle = g.strokeStyle = '#fff'; for (const [x, y] of [[50, 58], [78, 58], [64, 46]]) { g.beginPath(); g.arc(x, y - 12, 7, 0, 7); g.fill(); g.fillRect(x - 7, y - 3, 14, 30); } g.lineWidth = 6; for (const [a, b, c, d] of [[14, 14, 34, 32], [114, 14, 94, 32], [14, 114, 34, 96], [114, 114, 94, 96]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); } g.font = `600 27px ${SANS}`; g.fillText('Assembly', 126, 58, 124); g.fillText('point', 126, 92); },
   lift(g) { g.fillStyle = '#c4261d'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#fff'; g.font = `600 27px ${SANS}`; g.fillText('In a fire,', 28, 54); g.fillText('use the stairs', 28, 90, 210); },
 };
 export const SIGN = Object.keys(SIGNS);
@@ -46,7 +47,7 @@ function devices(g) {
 }
 export function drawnMaterials(M) {
   const lit = (map, o = {}) => Object.assign(new THREE.MeshStandardMaterial({ map, roughness: .5, ...o }), { userData: { inside: true } });
-  const sheet = canvas(1024, 256, g => SIGN.forEach((k, i) => { g.save(); g.translate(i % 4 * 256, (i / 4 | 0) * 128); g.beginPath(); g.rect(0, 0, 256, 128); g.clip(); SIGNS[k](g); g.restore(); }));
+  const sheet = canvas(1024, 384, g => SIGN.forEach((k, i) => { g.save(); g.translate(i % 4 * 256, (i / 4 | 0) * 128); g.beginPath(); g.rect(0, 0, 256, 128); g.clip(); SIGNS[k](g); g.restore(); }));
   M.sign = lit(sheet); M.signLit = new THREE.MeshBasicMaterial({ map: sheet, color: new THREE.Color(1.25, 1.25, 1.25) }); M.gadget = new THREE.MeshBasicMaterial({ map: canvas(1024, 1024, devices) });
   for (const id in CARDS) {
     M['bd_' + id] = lit(canvas(1024, 640, (g, W, H) => { drawBoard(g, W, H, id); }));

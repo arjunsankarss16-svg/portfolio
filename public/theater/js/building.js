@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Quads, arc, circle, D } from './geometry.js';
 import { PARTS } from './parts.js';
 import { xray } from './materials.js';
+import { makeFitout } from './fitout.js';
 import { seatGeometry, makeFittings } from './fittings.js';
 
 import { makeRamp } from './access.js';
@@ -196,6 +197,6 @@ export function makeBuilding(M) {
   live.seatList = list.map(([r, a, i], n) => { const t = (90 + a) * D; o.position.set(Math.cos(t) * r, rowY(i), cz + Math.sin(t) * r); o.rotation.set(0, Math.PI / 2 - t, 0); o.scale.setScalar(1); o.updateMatrix(); mx.push(o.matrix.clone()); far.forEach(m => m.setMatrixAt(n, o.matrix)); return { x: o.position.x + Math.cos(t) * .06, y: rowY(i), z: o.position.z + Math.sin(t) * .06, ry: o.rotation.y + Math.PI, row: i }; });
   live.detail = p => { if (p.distanceTo(last) < 1.2) return; last.copy(p); const by = live.seatList.map((s, i) => [Math.hypot(s.x - p.x, s.z - p.z, s.y - p.y), i]).filter(q => q[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, near).map(q => q[1]); swapped.forEach(i => far.forEach(m => m.setMatrixAt(i, mx[i]))); by.forEach((i, j) => { far.forEach(m => m.setMatrixAt(i, gone)); close.forEach(m => m.setMatrixAt(j, mx[i])); }); swapped = by; close.forEach(m => { m.count = by.length; m.instanceMatrix.needsUpdate = true; }); far.forEach(m => { m.instanceMatrix.needsUpdate = true; }); };
   live.seats = list.length; live.seatPitch = w;
-  Object.assign(live, makeFittings(M, add, live)); makeRamp(M, add, live, parts);
+  Object.assign(live, makeFittings(M, add, live)); makeRamp(M, add, live, parts); makeFitout(live.kit, M, live, live.solids, live.benches, parts);
   return { root, parts, live };
 }

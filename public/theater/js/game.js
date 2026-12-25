@@ -6,6 +6,7 @@ import { outdoors, inRamp } from './ramp.js';
 import { roomAt } from './plan.js';
 import { step, landing, state as W, STOPS, TOUR, ENTRY } from './walk.js';
 import { CAST, face } from './people.js';
+import { roleName } from './roles.js';
 import { zones, zoneOf, zoneName, toggle } from './zones.js';
 import { D } from './geometry.js';
 
@@ -28,7 +29,7 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
   g.go = (x, z, y, look) => { stand(true); g.ride = null; g.setTour(false); g.pos.set(x, y, z); if (look) { g.camYaw = face(-(look[0] - x), -(look[1] - z)); g.yaw = g.camYaw + Math.PI; } g.pitch = -.08; dist = .8; g.speed = 0; clock = 0; refresh(); wake(); };
   g.stop = i => { const s = STOPS[i]; if (s.open) moveWall(1, true); g.go(s.p[0], s.p[1], s.y === null ? height(...s.p) : s.y, s.look); };
   g.enter = () => { g.on = true; if (g.me) g.me.obj.visible = true; cam.fov = 58; cam.near = .12; cam.updateProjectionMatrix(); };
-  g.leave = () => { g.on = false; keys.clear(); if (g.me) g.me.obj.visible = false; if (document.pointerLockElement) document.exitPointerLock(); $('prompt').hidden = true; $('lightBtn').hidden = true; $('bubble').hidden = true; sound.level(0, 0); };
+  g.leave = () => { g.on = false; keys.clear(); if (g.me) g.me.obj.visible = false; if (document.pointerLockElement) document.exitPointerLock(); $('prompt').hidden = true; $('lightBtn').hidden = true; $('bubble').hidden = true; g.say = null; sound.hush(); sound.level(0, 0); };
 
   // Lifts. calls[k]: { from, to, t } while car k is moving
   const closest = (p, max) => { let k = -1, d = max; LIFTS.forEach((l, i) => { const q = Math.hypot(p.x - l.x, p.z - l.z); if (q < d) { d = q; k = i; } }); return k; };
@@ -56,17 +57,30 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
   function sit(s) { if (s.row !== undefined) { g.camYaw = s.ry + Math.PI; g.pitch = -.1; } g.setTour(false); g.sitting = { s, from: g.pos.clone(), yaw0: g.yaw, t: 0, out: false }; g.speed = 0; s.taken = g; sound.play('sit'); }
   function stand(now) { const q = g.sitting; if (!q) return; if (now) { q.s.taken = null; g.pos.copy(q.from); g.sitting = null; } else if (!q.out) { q.out = true; q.t = 1 - q.t; } wake(); }
 
+  // People: the nearest one with something to say. They greet you when you walk up, and tell you more when asked
+  const nearest = max => { let b = null, bd = max; if (g.people) for (const q of g.people.crowd) if (q.role && q.obj.visible && Math.abs(q.obj.position.y - g.pos.y) < 1) { const d = q.obj.position.distanceTo(g.pos); if (d < bd) { bd = d; b = q; } } return b; };
+  const hush = () => { if (g.say) { g.say = null; $('bubble').hidden = true; sound.hush(); } };
+  function speakTo(q) {
+    const lines = q.role.slice(1), n = q.n = q.heard === undefined ? 0 : (q.n + 1) % lines.length, line = lines[n], t = line.split(' ').length * .42 + 1.6, s = g.say = { q, t: t + 9 }; q.heard = clock; q.greet = t; $('bubble').innerHTML = '<b></b><span></span>'; $('bubble').firstChild.textContent = q.role[0]; $('bubble').lastChild.textContent = line;
+    if (!sound.say(line, q.g === 'f', g.people.crowd.indexOf(q), { done: () => { if (g.say === s) s.t = 1.4; q.greet = .5; } })) s.t = t; wake();
+  }
+  g.speakTo = speakTo;
+  function greetStep() {
+    if (g.say && g.say.q.obj.position.distanceTo(g.pos) > 5) hush(); if (g.say || g.tour || g.ride || g.sitting) return; const q = nearest(2.3); if (!q || q.quiet || q.role[0] === 'Visitor' || (q.heard !== undefined && clock - q.heard < 45) || roomAt(q.obj.position.x, q.obj.position.z, q.obj.position.y) !== roomAt(g.pos.x, g.pos.z, g.pos.y)) return; speakTo(q);
+  }
+
   // What can be done from here?
   function options() {
     const p = g.pos; if (g.sitting) return { t: 'Stand up', f: () => stand() }; if (g.ride) return null;
     const k = closest(p, 3.4), lr = k < 0 ? 99 : Math.hypot(p.x - LIFTS[k].x, p.z - LIFTS[k].z), lvl = p.y > -4 ? 1 : 0;
     if (lr < .98 && !g.calls[k]) return lvl ? { t: 'Go down to the exhibit level', f: () => sendLift(k, 0, true) } : { t: 'Go up to the lobby', f: () => sendLift(k, 1, true) };
     if (k >= 0 && lr < 2.5 && W.lift[k] !== lvl && !g.calls[k] && Math.abs(p.y - (lvl ? 0 : LOW)) < 1) return { t: 'Call the lift', f: () => sendLift(k, lvl, false) };
+    const who = nearest(1.95), again = who && g.say && g.say.q === who, talkTo = who && { t: `${again && who.role.length > 2 ? 'Ask' : 'Talk to'} the ${roleName(who.role[0])}${again && who.role.length > 2 ? ' for more' : ''}`, f: () => speakTo(who) }; const wd = who ? who.obj.position.distanceTo(p) : 9; if (wd < 1.65 && !B.live.benches.some(b => !b.taken && Math.abs(b.y - p.y) < .5 && Math.hypot(b.x - p.x, b.z - p.z) < Math.min(.75, wd))) return talkTo;
     if (B.live.truck.leg < 0 && !B.live.truck.away && p.z < -98 && Math.hypot(p.x - 2, p.z + 101.5) < 6) return { t: 'Send the truck out', f: () => B.live.truck.call() };
     const use = B.live.uses.find(u => Math.abs(u.y - p.y) < .6 && Math.abs(u.x - p.x) < u.r && Math.abs(u.z - p.z) < (u.along || u.r)); if (use) return { t: use.t, f: () => sound.play(use.snd) };
-    const dr = nearDoor(); if (dr && !dr.locked) return { t: dr.want ? 'Close the door' : 'Open the door', f: () => { const me = Math.abs((g.pos.x - dr.x) * -dr.uz + (g.pos.z - dr.z) * dr.ux); if (dr.want && me < .45) return; dr.want = dr.want ? 0 : 1; sound.play(dr.want ? 'door' : 'shut', dr.stall ? .5 : 1); } };
+    const dr = nearDoor(); if (dr && !dr.locked && !(g.say && nearest(1.4))) return { t: dr.want ? 'Close the door' : 'Open the door', f: () => { const me = Math.abs((g.pos.x - dr.x) * -dr.uz + (g.pos.z - dr.z) * dr.ux); if (dr.want && me < .45) return; dr.want = dr.want ? 0 : 1; sound.play(dr.want ? 'door' : 'shut', dr.stall ? .5 : 1); } };
+    if (who && wd >= 1.65) return talkTo;
     { let b = null, bd = 2.1; for (const o of B.live.boards) if (Math.abs(o.y - p.y) < .6) { const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < bd) { bd = d; b = o; } } if (b) return $('guide').hidden ? { t: 'Read the board', f: () => { sound.play('page'); openCard(b.id); } } : { t: 'Close the board', f: closeCard }; }
-    if (g.people) for (const q of g.people.crowd) if (q.obj.visible && q.seat === undefined && q.line && q.obj.position.distanceTo(p) < 1.9) return { t: 'Say hello', f: () => { q.greet = 5; g.say = { q, t: 5 }; $('bubble').textContent = q.line; const k = g.people.crowd.indexOf(q); sound.say(q.line, q.g === 'f', k); } };
     if (p.y < -5) {
       const r = Math.hypot(p.x, p.z), e = Math.abs(Math.atan2(p.z, p.x) / D - 90); if (Math.abs(p.y - LOW) < .5 && p.z > 0 && (W.wall > .5 ? e < 54 && Math.abs(r - 12.6) < .9 : e < 50 && Math.abs(r - 12.9) < 1.5) && lr > 2.4) return { t: W.wall > .5 ? 'Close the wall' : 'Open the hidden area', f: () => moveWall(W.wall > .5 ? 0 : 1) };
       if (Math.abs(p.y - STAGE) < .4 && Math.hypot(p.x - 3.9, p.z + 65) < 1.4) return { t: 'Next slide', f: nextSlide };
@@ -131,10 +145,11 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
     }
     cam.rotation.set(g.pitch - (one ? 0 : Math.min(.3, g.up * .16)), g.camYaw, 0, 'YXZ'); B.live.detail(g.pos);
     const here = roomAt(g.pos.x, g.pos.z, g.pos.y); if (here !== g.here) { g.here = here; $('here').textContent = here; }
+    greetStep();
     // Prompt, speech bubble
     g.sw = g.tour || g.sitting || g.ride ? null : nearSwitch(); { const b = $('lightBtn'); b.hidden = !g.sw; if (g.sw) { const t = `${zones.want[g.sw.zone] ? 'Lights off' : 'Lights on'}: ${zoneName(g.sw.zone).toLowerCase()}`; if (b.lastChild.textContent !== t) b.lastChild.textContent = t; } if (!$('guide').hidden && g.speed > 1.2) closeCard(); }
     g.near = g.tour ? null : options(); const pr = $('prompt'); pr.hidden = !g.near; if (g.near && pr.lastChild.textContent !== g.near.t) pr.lastChild.textContent = g.near.t;
-    if (g.say) { g.say.t -= dt; const p = g.say.q.obj.position.clone(); p.y += 1.95; p.project(cam); const b = $('bubble'); b.hidden = g.say.t <= 0 || p.z > 1; b.style.transform = `translate(-50%,-100%) translate(${((p.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - p.y) / 2 * innerHeight).toFixed(1)}px)`; if (g.say.t <= 0) { g.say = null; } }
+    if (g.say) { g.say.t -= dt; const p = g.say.q.obj.position.clone(); p.y += 1.95; p.project(cam); const b = $('bubble'); b.hidden = g.say.t <= 0 || p.z > 1; b.style.transform = `translate(-50%,-100%) translate(${Math.max(b.offsetWidth / 2 + 8, Math.min(innerWidth - b.offsetWidth / 2 - 8, (p.x + 1) / 2 * innerWidth)).toFixed(1)}px,${((1 - p.y) / 2 * innerHeight).toFixed(1)}px)`; if (g.say.t <= 0) { g.say = null; } }
   };
   g.teleport = (x, z, lo, hi) => { const y = landing(x, z, lo, hi); if (y === null) return false; g.go(x, z, y); return true; };
   return g;

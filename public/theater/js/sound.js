@@ -29,10 +29,12 @@ export function makeSound() {
   };
   S.start = start; S.play = (n, v = 1, p) => { if (!S.on || !S.ready || v < .02) return; last[n] = ac.currentTime; F[n](ac.currentTime + .005, v, p); };
   S.level = (h, r) => { if (!S.ready) return; const t = ac.currentTime; humG.gain.setTargetAtTime(S.on ? h : 0, t, .5); roomG.gain.setTargetAtTime(S.on ? r : 0, t, .8); };
-  S.say = (line, female, seed) => {
-    if (!S.on) return; start(); const y = window.speechSynthesis, all = y ? y.getVoices().filter(v => /^en/i.test(v.lang)) : [];
-    if (!all.length) return S.play('mumble', .9, female ? 205 : 118); const fem = /female|zira|susan|hazel|samantha|karen|moira|tessa|heera|aria|jenny|sonia|neerja|libby|emma|ava/i, mal = /\bmale|david|mark|george|daniel|alex|fred|ravi|rishi|guy|ryan|prabhat|brian|andrew/i, set = all.filter(v => (female ? fem : mal).test(v.name)), l = set.length ? set : all, u = new SpeechSynthesisUtterance(line);
-    u.voice = l[seed % l.length]; u.lang = u.voice.lang; u.pitch = (set.length ? 1 : female ? 1.25 : .8) + (seed % 3 - 1) * .07; u.rate = .98; u.volume = .9; y.cancel(); y.speak(u);
+  // Speaks a line. Returns true if a voice is speaking it; `done` runs when it ends, but not when it is cut off
+  let said = 0; S.hush = () => { said++; window.speechSynthesis && speechSynthesis.cancel(); };
+  S.say = (line, female, seed, { volume = .9, done } = {}) => {
+    S.hush(); if (!S.on) return false; start(); const me = said; const y = window.speechSynthesis, all = y ? y.getVoices().filter(v => /^en/i.test(v.lang)) : [];
+    if (!all.length) { S.play('mumble', volume, female ? 205 : 118); return false; } const fem = /female|zira|susan|hazel|samantha|karen|moira|tessa|heera|aria|jenny|sonia|neerja|libby|emma|ava/i, mal = /\bmale|david|mark|george|daniel|alex|fred|ravi|rishi|guy|ryan|prabhat|brian|andrew/i, set = all.filter(v => (female ? fem : mal).test(v.name)), l = set.length ? set : all, u = new SpeechSynthesisUtterance(line);
+    u.voice = l[seed % l.length]; u.lang = u.voice.lang; u.pitch = (set.length ? 1 : female ? 1.25 : .8) + (seed % 3 - 1) * .07; u.rate = .98; u.volume = volume; u.onend = () => { if (me === said && done) done(); }; y.speak(u); return true;
   };
   S.set = on => { S.on = on; if (on) start(); else { S.level(0, 0); window.speechSynthesis && speechSynthesis.cancel(); } if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .05); };
   if (window.speechSynthesis) speechSynthesis.getVoices();

@@ -53,7 +53,10 @@ input[type=range]{flex:1;accent-color:var(--teal);height:32px}
 #lightBtn{position:fixed;left:50%;bottom:216px;transform:translateX(-50%);background:var(--paper);font-weight:500;padding:0 18px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 26px #10213f40;white-space:nowrap}#lightBtn:hover{background:#fff}#lightBtn kbd{background:var(--ink);color:var(--paper)}
 #systems{display:none;padding:5px;max-width:100%;overflow-x:auto;scrollbar-width:none}[data-mode=mep] #systems{display:flex}#systems button{flex:none;font-size:14px;padding:0 12px}#systems i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 1px #10213f40}
 #guide{position:fixed;right:22px;top:142px;width:350px;max-height:calc(100vh - 310px);overflow:auto;padding:20px 22px 16px;border-top:6px solid var(--sys)}#guide h2{font:400 31px/1.08 "Instrument Serif",Georgia,serif;margin:0 40px 4px 0}#guide p{margin:10px 0}#gFlow{list-style:none;margin:12px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px}#gFlow li{position:relative;border:1.5px solid var(--sys);border-radius:7px;padding:3px 9px;font-size:13px;font-weight:500}#gFlow li:not(:last-child)::after{content:"";position:absolute;right:-15px;top:8px;border:5px solid transparent;border-left:7px solid var(--ink);border-right:0}#gGo{background:var(--teal);color:#fff}
-#bubble{position:fixed;left:0;top:0;max-width:240px;background:var(--paper);border-radius:13px;padding:9px 14px;font-size:14px;pointer-events:none;box-shadow:0 6px 20px #10213f40}
+@media(max-width:700px){#caption{bottom:350px}}
+#bubble b{display:block;font-size:12px;font-weight:600;opacity:.72;margin-bottom:2px}
+#caption{position:fixed;left:50%;bottom:192px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100vw - 32px));background:#0b1526d9;color:#fff;border-radius:10px;padding:9px 16px;font-size:16px;line-height:1.4;text-align:center;pointer-events:none}
+#bubble{position:fixed;left:0;top:0;max-width:290px;background:var(--paper);border-radius:13px;padding:9px 14px;font-size:14px;pointer-events:none;box-shadow:0 6px 20px #10213f40}
 #peopleLoad{position:fixed;right:22px;bottom:22px;padding:9px 14px;font-size:13px}
 #plan{position:fixed;inset:22px;z-index:7;padding:22px 28px;overflow:auto}
 #plan h2{font:400 34px/1 "Instrument Serif",Georgia,serif;margin:0 50px 4px 0}#plan p{margin:0 0 14px;color:var(--soft)}
@@ -130,6 +133,7 @@ header{left:16px;top:14px;right:16px;max-width:none}h1{font-size:29px;margin-bot
 <button id="prompt" hidden><kbd>E</kbd><span></span></button>
 <button id="lightBtn" hidden><kbd>F</kbd><span></span></button>
 <aside id="guide" class="panel" hidden aria-live="polite"><button class="x" id="gX" aria-label="Close this board">×</button><h2 id="gName"></h2><p id="gText"></p><ol id="gFlow"></ol><div id="gSteps"></div><p class="small" id="gLook"></p><p class="small" id="gEst">A general guide. The equipment and routes in this model are estimated, not the building's real services design.</p><div class="acts"><button id="gShow">Show this system</button><button id="gGo">Walk there</button></div></aside>
+<div id="caption" hidden></div>
 <div id="bubble" role="status" hidden></div>
 <div id="peopleLoad" class="panel" hidden></div>
 <section id="plan" class="panel" hidden aria-label="Floor plans"><button class="x" id="planX" aria-label="Close the plan">×</button>

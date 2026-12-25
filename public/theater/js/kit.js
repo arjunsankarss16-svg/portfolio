@@ -21,7 +21,7 @@ export function soffit(x, z) {
   return CROSS - .44;
 }
 
-const LABELS = ['AHU-01', 'AHU-02', 'AHU-03', 'AHU-04', 'CHILLER', 'CHW SUPPLY', 'CHW RETURN', 'CONDENSER WATER', 'FIRE MAIN', 'SWITCHBOARD', 'DISTRIBUTION BOARD', 'BUFFER TANK', 'HOT WATER', 'FIRE PUMP', 'DANGER  480 V', 'UPS', 'HEAT EXCHANGER', 'STAGE LIFT', 'KEEP CLEAR', 'PUMP', 'MCC', 'THERMAL STORE', 'COLD WATER', 'DRAIN', 'SUMP PUMPS', 'BOOSTER PUMPS', 'FIRE HOSE', 'FIRST AID', 'FIRE ALARM', 'AED', 'ALARM PANEL', 'BMS PANEL'];
+const LABELS = ['AHU-01', 'AHU-02', 'AHU-03', 'AHU-04', 'CHILLER', 'CHW SUPPLY', 'CHW RETURN', 'CONDENSER WATER', 'FIRE MAIN', 'SWITCHBOARD', 'DISTRIBUTION BOARD', 'BUFFER TANK', 'HOT WATER', 'FIRE PUMP', 'DANGER  480 V', 'UPS', 'HEAT EXCHANGER', 'STAGE LIFT', 'KEEP CLEAR', 'PUMP', 'MCC', 'THERMAL STORE', 'COLD WATER', 'DRAIN', 'SUMP PUMPS', 'BOOSTER PUMPS', 'FIRE HOSE', 'FIRST AID', 'FIRE ALARM', 'AED', 'ALARM PANEL', 'BMS PANEL', 'MEETING ROOM', 'CONTROL ROOM', 'STORAGE', 'PLANT ROOM', 'ELECTRICAL', 'STAFF ONLY', 'OFFICE', 'STAIRS', 'GOODS LIFT', 'GREEN ROOM', 'BACKSTAGE', 'LOADING BAY', 'WAY OUT', 'EXHIBIT SPACE', 'REFUGE AREA', 'EYE WASH', 'WATER', 'WASTE', 'PAPER', 'PLASTIC', 'WELCOME', 'SPILL KIT', 'FIRE SERVICE INLET'];
 function labelMap() {
   const c = document.createElement('canvas'); c.width = 512; c.height = LABELS.length * 64; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
   LABELS.forEach((t, i) => { const warn = /DANGER|KEEP/.test(t); g.fillStyle = warn ? '#f0c419' : '#f4f3ee'; g.fillRect(0, i * 64, 512, 64); g.fillStyle = '#15181c'; g.font = '600 40px "Inter Tight", Arial, sans-serif'; g.fillText(t, 256, i * 64 + 34, 480); });
@@ -45,6 +45,8 @@ export function makeKit(M, add, solids) {
     lathe: (m, pts, x, y, z, sx = 1, sz = 1, n = 28, ry = 0) => put(m, new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n).scale(sx, 1, sz).rotateY(ry).translate(x, y, z)),
     label: (t, w, h, x, y, z, ry = 0) => { const i = LABELS.indexOf(t), n = LABELS.length, g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let j = 0; j < 4; j++) u.setY(j, 1 - (i + 1 - u.getY(j)) / n); put('label', T(g, x, y, z, 0, ry)); },
     at(x, y, z, ry, f) { const was = mat; mat = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z); if (was) mat.premultiply(was); const r = f(); mat = was; return r; },
+    // As at(), but also pitched to follow a slope
+    tilt(x, y, z, ry, rx, f) { const was = mat; mat = new THREE.Matrix4().makeRotationY(ry).multiply(new THREE.Matrix4().makeRotationX(rx)).setPosition(x, y, z); f(); mat = was; },
     world: (x, y, z) => { const p = V(x, y, z); if (mat) p.applyMatrix4(mat); return [p.x, p.y, p.z]; },
     // Register a unit by its local extents; also keeps people from walking through it
     unit(name, w, h, d, y0 = 0, block = true) {

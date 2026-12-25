@@ -9,7 +9,7 @@ import { rng } from './geometry.js';
 const PI = Math.PI, F = PLANT;
 export function makeInterior(K, M, live, solids, benches) {
   const { box, rbox, cyl, ring, ball, tube, label, at, put } = K, r = rng(31); live.boards = []; live.uses ||= [];
-  const sign = (k, w, x, y, z, lit) => put(lit ? 'signLit' : 'sign', tile(new THREE.PlaneGeometry(w, w / 2), SIGN.indexOf(k), 4, 2).translate(x, y, z));
+  const sign = (k, w, x, y, z, lit) => put(lit ? 'signLit' : 'sign', tile(new THREE.PlaneGeometry(w, w / 2), SIGN.indexOf(k), 4, 3).translate(x, y, z));
   const seat = (x, z, ry, dy = 0) => { const [a, b, c] = K.world(x, 0, z); benches.push({ x: a, y: b + dy, z: c, ry }); };
   const stop = (x, z, q) => { const [a, b, c] = K.world(x, 0, z); solids.push([a, c, q, b]); };
 
@@ -50,17 +50,17 @@ export function makeInterior(K, M, live, solids, benches) {
 
   // ---- Safety. Local axes: on a wall, facing +z ----
   const F_ = f => K.wrap('fire', f);
-  const extinguisher = F_(() => { cyl('red', .08, .46, 0, .95, .12, 'y', 22); ball('red', .08, 0, 1.18, .12, 1, .6); box('white', .1, .16, .004, 0, .97, .2); cyl('valve', .022, .08, 0, 1.26, .12, 'y', 10); box('valve', .03, .02, .17, 0, 1.32, .15); box('rubber', .025, .018, .14, 0, 1.285, .16); cyl('white', .018, .012, .03, 1.27, .13, 'x', 12); tube('rubber', [[-.02, 1.27, .12], [-.13, 1.27, .12], [-.13, .86, .12]], .011, .06, 8); box('steelIn', .06, .3, .02, 0, 1, .01); box('steelIn', .19, .025, .1, 0, .86, .07); sign('ext', .34, 0, 1.72, .008); });
+  const bare = F_(() => { cyl('red', .08, .46, 0, .95, .12, 'y', 22); ball('red', .08, 0, 1.18, .12, 1, .6); box('white', .1, .16, .004, 0, .97, .2); cyl('valve', .022, .08, 0, 1.26, .12, 'y', 10); box('valve', .03, .02, .17, 0, 1.32, .15); box('rubber', .025, .018, .14, 0, 1.285, .16); cyl('white', .018, .012, .03, 1.27, .13, 'x', 12); tube('rubber', [[-.02, 1.27, .12], [-.13, 1.27, .12], [-.13, .86, .12]], .011, .06, 8); box('steelIn', .06, .3, .02, 0, 1, .01); }), extinguisher = F_(() => { bare(); box('steelIn', .19, .025, .1, 0, .86, .07); sign('ext', .34, 0, 1.72, .008); });
   const hose = F_(() => { rbox('red', .8, .9, .22, .012, 0, 1.25, .11); box('cabDark', .66, .66, .01, 0, 1.3, .222); ring('white', .22, .035, 0, 1.3, .222, 'z', 30); ring('white', .14, .035, 0, 1.3, .222, 'z', 26); cyl('red', .06, .03, 0, 1.3, .235, 'z', 18); box('steelIn', .7, .012, .02, 0, 1.64, .226); box('steelIn', .7, .012, .02, 0, .96, .226); box('chrome', .02, .13, .03, .35, 1.28, .235); label('FIRE HOSE', .4, .05, 0, .87, .223); sign('hose', .34, 0, 1.92, .008); });
   const callPoint = F_(() => { rbox('red', .1, .1, .045, .008, 0, 1.2, .022); box('white', .066, .05, .004, 0, 1.2, .046); cyl('rubber', .011, .004, 0, 1.2, .049, 'z', 12); sign('call', .26, 0, 1.42, .008); cyl('red', .055, .07, 0, 2.35, .035, 'z', 20); ball('white', .035, 0, 2.35, .08, 1, 1, .6, 12); });
   const aid = () => { rbox('white', .42, .5, .16, .015, -.3, 1.35, .08); box('pGreen', .16, .05, .004, -.3, 1.4, .162); box('pGreen', .05, .16, .004, -.3, 1.4, .162); label('FIRST AID', .3, .038, -.3, 1.19, .162); rbox('white', .4, .5, .18, .015, .3, 1.35, .09); box('cabDark', .3, .3, .006, .3, 1.4, .181); rbox('yellow', .2, .16, .02, .01, .3, 1.38, .185); label('AED', .3, .038, .3, 1.17, .182); sign('aid', .34, 0, 1.9, .008); };
   const panel = F_(() => { rbox('red', .7, .9, .16, .012, 0, 1.45, .08); box('device', .24, .14, .004, -.14, 1.66, .162); for (let i = 0; i < 12; i++) cyl(i % 5 ? 'led' : 'yellow', .009, .008, .1 + (i % 4) * .055, 1.7 - (i / 4 | 0) * .05, .162, 'z', 8); for (let i = 0; i < 12; i++) rbox('white', .05, .035, .01, .004, -.22 + (i % 4) * .08, 1.48 - (i / 4 | 0) * .06, .163); cyl('steelIn', .018, .012, .24, 1.4, .163, 'z', 12); label('ALARM PANEL', .5, .063, 0, 1.13, .162); });
-  const exitSign = (x, y, z, ry, top) => at(x, y, z, ry, () => { K.use('light'); rbox('white', .5, .26, .05, .01, 0, 0, 0); sign('exit', .46, 0, 0, .027, true); put('signLit', tile(new THREE.PlaneGeometry(.46, .23), 0, 4, 2).rotateY(PI).translate(0, 0, -.027)); if (top !== undefined) { const [a, , c] = K.world(0, 0, 0); cyl('steelIn', .008, top - y - .13, 0, .13 + (top - y - .13) / 2, 0, 'y', 8); K.reg.rods.push({ x: a, z: c, y0: y + .13, y1: top, own: 'exit sign' }); } K.use(); });
+  const exitSign = (x, y, z, ry, top) => at(x, y, z, ry, () => { K.use('light'); rbox('white', .5, .26, .05, .01, 0, 0, 0); sign('exit', .46, 0, 0, .027, true); put('signLit', tile(new THREE.PlaneGeometry(.46, .23), 0, 4, 3).rotateY(PI).translate(0, 0, -.027)); if (top !== undefined) { const [a, , c] = K.world(0, 0, 0); cyl('steelIn', .008, top - y - .13, 0, .13 + (top - y - .13) / 2, 0, 'y', 8); K.reg.rods.push({ x: a, z: c, y0: y + .13, y1: top, own: 'exit sign' }); } K.use(); });
   const detector = F_((x, y, z) => { cyl('white', .055, .022, x, y - .011, z, 'y', 22); cyl('white', .042, .025, x, y - .034, z, 'y', 22, .05); cyl('red', .005, .008, x + .025, y - .047, z, 'y', 6); });
   const twin = K.wrap('light', () => { rbox('white', .3, .1, .08, .015, 0, 2.5, .04); for (const e of [-1, 1]) { cyl('white', .05, .06, e * .1, 2.6, .07, 'z', 16); cyl('led', .006, .006, .02, 2.5, .081, 'z', 6); } });
-  live.exitSign = exitSign;
+  live.exitSign = exitSign; live.safety = { extinguisher, bare, hose, callPoint, aid, twin }; live.mounts = [];
   for (const s of [1, -1]) {
-    const X = v => v * s, wall = (z, f, y = LOW, x = 23.9) => at(X(x), y, z, -s * PI / 2, f);
+    const X = v => v * s, wall = (z, f, y = LOW, x = 23.9) => { live.mounts.push({ name: 'corridor', x: X(x), z, w: f === aid ? 1.1 : .85, y0: y + .7, y1: y + 2.7, nx: -s, nz: 0, off: 0 }); at(X(x), y, z, -s * PI / 2, f); };
     for (const z of [-41, -5.2, 17.4, -57.4]) wall(z, extinguisher); for (const z of [-11.6, 21.4, -49.6]) wall(z, hose); for (const z of [-2.2, 26, -44, -60.4]) wall(z, callPoint); wall(3.4, aid); for (const z of [-14.6, 5.6, 29.6, -52]) wall(z, twin);
     for (const z of [-12.6, 5.6, 23.6, -37, -58]) exitSign(X(22.7), LOW + 2.62, z, 0, SLAB); for (const z of [-21, -3.5, 15.4, 31.5, -40, -56.6]) detector(X(22.62), SLAB, z);
     for (const [x, z] of [[12.7, 19.6], [7.2, 20.2], [2.2, 24], [19.8, 24.4], [6, 29], [17.5, 18]]) detector(X(x), CAT - .2, z); for (const [x, z] of [[11.4, 25.2], [6, 25.4], [3.8, 27.4], [20.6, 21]]) K.head(X(x), CAT - .26, z); for (const [x, z] of [[19.6, -26.4], [3.4, 29.4], [19.4, 9.2], [20.4, -69]]) detector(X(x), SLAB, z);
@@ -70,7 +70,7 @@ export function makeInterior(K, M, live, solids, benches) {
     // Plant level: exits, extinguishers and signs
     exitSign(X(16.52), F + 2.62, -84.5, -s * PI / 2); at(X(16.58), F, -83.35, -s * PI / 2, callPoint); at(X(23.9), F, -66.2, -s * PI / 2, extinguisher); at(X(23.9), F, -43.1, -s * PI / 2, hose); at(X(23.9), F, -51.4, -s * PI / 2, () => sign('ears', .5, 0, 1.9, .008)); for (const z of [-75.2, -69.6]) at(X(23.9), F, z, -s * PI / 2, () => sign('volt', .4, 0, 2.5, .008)); planter(X(5.6), 0, -13.6, 1.4);
   }
-  wallN(-17.6, panel); function wallN(z, f, s = 1) { at(23.9 * s, LOW, z, -s * PI / 2, f); }
+  live.mounts.push({ name: 'alarm panel', x: 23.9, z: -17.6, w: .75, y0: LOW + .9, y1: LOW + 2, nx: -1, nz: 0, off: 0 }); wallN(-17.6, panel); function wallN(z, f, s = 1) { at(23.9 * s, LOW, z, -s * PI / 2, f); }
   // Lighting control panels for the two large rooms, in the passage between them
   for (const s of [1, -1]) for (const [x, z, zone] of [[7.55, -21, 2], [7.6, -32.6, 3]]) { at(x * s, LOW, z, -s * PI / 2, () => { K.use('light'); rbox('cabDark', .26, .18, .02, .008, 0, 1.25, .012); for (let i = 0; i < 4; i++) rbox('white', .045, .1, .012, .004, -.085 + i * .057, 1.25, .026); cyl('led', .005, .004, .11, 1.32, .024, 'z', 8); K.use(); }); live.switches.push({ x: (x - .6) * s, y: LOW, z, zone }); }
   live.uses.push({ x: 23.1, y: LOW, z: -17.6, r: 1.1, t: 'Test the fire alarm', snd: 'alarm' });
@@ -78,11 +78,12 @@ export function makeInterior(K, M, live, solids, benches) {
   // ---- Information boards: on a wall, or on a stand ----
   function board(id, x, y, z, ry, stand) {
     at(x, y, z, ry, () => { const w = 1.5, h = .94; if (stand) { K.unit('Board ' + id, w + .1, 1.95, .16); for (const e of [-1, 1]) { rbox('cabDark', .06, 2, .05, .01, e * (w / 2 + .02), 1, 0); rbox('cabDark', .09, .03, .5, .01, e * (w / 2 + .02), .015, 0); } } rbox('cabDark', w + .05, h + .05, .04, .008, 0, 1.45, stand ? 0 : .02); put('bd_' + id, new THREE.PlaneGeometry(w, h).translate(0, 1.45, stand ? .022 : .042)); if (stand) put('bd_' + id, new THREE.PlaneGeometry(w, h).rotateY(PI).translate(0, 1.45, -.022)); });
+    if (!stand) live.mounts.push({ name: 'board', x, z, w: 1.55, y0: y + .9, y1: y + 2, nx: Math.sin(ry), nz: Math.cos(ry), off: 0 });
     live.boards.push({ id, x: x + Math.sin(ry) * (stand ? 0 : .2), y, z: z + Math.cos(ry) * (stand ? 0 : .2) });
   }
   K.flush('RM-01');
   board('guide', -.6, 0, 15.2, 0, true); board('roof', 6.4, 0, -14, Math.atan2(-6.4, 14), true); K.flush('FF-01');
-  for (const s of [1, -1]) { board('fire', 23.9 * s, LOW, -20, -s * PI / 2); board('light', 23.9 * s, LOW, 8.4, -s * PI / 2); board('evac', 23.9 * s, LOW, 12.6, -s * PI / 2); } board('guide', -4.7, LOW, -11.4, .4, true);
+  for (const s of [1, -1]) { board('fire', 23.9 * s, LOW, -20, -s * PI / 2); board('light', 23.9 * s, LOW, 8.4, -s * PI / 2); board('evac', 23.9 * s, LOW, 12.6, -s * PI / 2); board('comms', 23.9 * s, LOW, -24.4, -s * PI / 2); } board('guide', -4.7, LOW, -11.4, .4, true);
   board('air', 16.3, F, -51.9, 0, true); board('cooling', 21.2, F, -61.6, -PI / 2, true); board('hot', 9.4, F, -81.6, -PI / 2, true); board('water', 16.5, F, -31.9, PI, true); board('power', 18.4, F, -69, .5, true);
 
   // ---- Corridor services: supply and return mains, sprinkler line, cable ladder, cold water ----

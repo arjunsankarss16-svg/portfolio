@@ -18,6 +18,7 @@ import { outdoors } from './ramp.js';
 import { STOPS, state as W } from './walk.js';
 import { loadPeople } from './people.js';
 import { makeGame } from './game.js';
+import { TALK, makeTalk } from './talk.js';
 import { LEVELS, UNITS, VIEW, CLOSE, SVIEW, plan, section, levelOf, levelAt } from './plan.js';
 
 const $ = id => document.getElementById(id), tick = () => new Promise(r => setTimeout(r, 16));
@@ -41,19 +42,19 @@ async function start() {
   land.add(terrain, trees, grass, ring); scene.add(sky, land, earth);
 
   // Screen content: the opening slide credits the author, then facts. Changes by itself, or from the lectern
-  const slideCv = document.createElement('canvas'); slideCv.width = 1216; slideCv.height = 576; const slideTex = new THREE.CanvasTexture(slideCv); slideTex.colorSpace = THREE.SRGBColorSpace; slideTex.anisotropy = 4; M.screen.map = slideTex; let slide = -1, slideT = 0;
-  const SLIDES = [['Arjun Sankar SS', 'BIM Developer · Digital Twin Engineer'], ['47 m', 'Carbon-fibre roof, 44 segments'], ['171 degrees', 'How far the lift turns on its way down'], ['1,000 seats', 'In 21 curved rows']];
+  const slideCv = document.createElement('canvas'); slideCv.width = 1216; slideCv.height = 576; const slideTex = new THREE.CanvasTexture(slideCv); slideTex.colorSpace = THREE.SRGBColorSpace; slideTex.anisotropy = 4; M.screen.map = slideTex; let slide = -1;
+  const SLIDES = TALK;
   const COLORS = [['#0b1c33', '#14505a', '#3f8f86'], ['#10213f', '#23507a', '#9cc7d8'], ['#2a1f3d', '#7a4a63', '#f0b277'], ['#0c2a2a', '#0f6b5a', '#d8c79a']];
   const photo = new Image(); photo.onload = () => { if (!slide) drawSlide(); }; photo.src = 'img/creator.webp';
   function drawSlide() {
-    const g = slideCv.getContext('2d'), b = g.createLinearGradient(0, 0, 1216, 576), serif = '"Instrument Serif", Georgia, serif', sans = '"Inter Tight", system-ui, sans-serif'; COLORS[slide].forEach((c, i) => b.addColorStop([0, .55, 1][i], c)); g.fillStyle = b; g.fillRect(0, 0, 1216, 576); g.lineWidth = 1.6;
+    const g = slideCv.getContext('2d'), b = g.createLinearGradient(0, 0, 1216, 576), serif = '"Instrument Serif", Georgia, serif', sans = '"Inter Tight", system-ui, sans-serif'; COLORS[slide % COLORS.length].forEach((c, i) => b.addColorStop([0, .55, 1][i], c)); g.fillStyle = b; g.fillRect(0, 0, 1216, 576); g.lineWidth = 1.6;
     for (let i = 0; i < 44; i++) { g.strokeStyle = `rgba(255,255,255,${.03 + i / 260})`; g.beginPath(); for (let x = 0; x <= 1216; x += 12) g.lineTo(x, 330 + (i - 22) * 7 * Math.sin(x / 1216 * 3.1416 + slide) + Math.sin(x * .006 + i * .09 + slide * 2) * 70); g.stroke(); }
     g.fillStyle = '#fff'; const [t, u] = SLIDES[slide];
-    if (slide) { g.font = `150px ${serif}`; g.fillText(t, 70, 290); g.font = `40px ${sans}`; g.fillText(u, 76, 360); }
+    if (slide) { let px = 150; do g.font = `${px}px ${serif}`; while (g.measureText(t).width > 1080 && (px -= 6)); g.fillText(t, 70, 290); g.font = `40px ${sans}`; g.fillText(u, 76, 360); }
     else { if (photo.complete && photo.naturalWidth) { const w = 540; g.drawImage(photo, 690, 24, w, w * photo.naturalHeight / photo.naturalWidth); } g.font = `500 32px ${sans}`; g.fillText('Theater building study, created by', 70, 210); g.font = `108px ${serif}`; g.fillText(t, 66, 318); g.font = `34px ${sans}`; g.fillText(u, 72, 384); }
     slideTex.needsUpdate = true; wake();
   }
-  function nextSlide() { slide = (slide + 1) % SLIDES.length; slideT = 0; drawSlide(); }
+  const setSlide = i => { if (slide !== i) { slide = i; drawSlide(); } };
 
   // Light
   const sun = new THREE.DirectionalLight(); sun.castShadow = true; sun.shadow.mapSize.set(touch ? 2048 : 4096, touch ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 46, bottom: -46, near: 20, far: 330 }); sun.shadow.normalBias = .06; sun.shadow.bias = -.0002; sun.shadow.radius = 2.5; scene.add(sun, sun.target);
@@ -166,8 +167,9 @@ async function start() {
   const WALKHINT = touch ? 'Left stick to walk, push it fully to run. Drag the view to look around.' : 'W A S D to walk, Shift to run, E to use things, F for lights. Click the view, then move the mouse to look; Esc lets go. V changes the camera, C your character, M opens the plan.';
   Object.assign(W, { solids: B.live.solids });
   const sound = makeSound(), soundBtn = on => { sound.set(on); $('soundBtn').textContent = on ? 'Sound on' : 'Sound off'; $('soundBtn').setAttribute('aria-pressed', on); }; $('soundBtn').onclick = () => soundBtn(!sound.on);
+  const talk = makeTalk({ sound, setSlide, wake: () => wake(), caption: t => { $('caption').textContent = t; $('caption').hidden = !t; } }), nextSlide = () => talk.next();
   const game = makeGame({ cam, cv, B, wake: () => wake(), refresh: () => visible(), moveWall: (to, now) => moveWall(to, now), nextSlide, calm, sound, openCard, closeCard: () => { $('guide').hidden = true; }, pickCentre: () => (st.sel ? select(null) : pick(innerWidth / 2, innerHeight / 2)) });
-  let crowd = null; const show = z => { const m = st.mode, { y, z: pz } = game.pos; if (m === 'exploded' || m === 'xray' || m === 'mep' || st.solo) return false; if (m === 'cut') return true; if (m === 'exterior') return z === 'up'; if (outdoors(game.pos) && y <= -4.8) return z === 'back'; if (z === 'up2') return y < -2 && y > -7 && pz > 14; if (z === 'up') return y > -4.8; if (z === 'stairs') return y > -4.8 || (pz > -34 && y > -9.4); if (y > -4.8) return false; if (z === 'hall') return pz < -12 && pz > -90 && y > -16; if (z === 'demo') return W.wall > .02 && pz > -32; if (z === 'rooms') return pz > 13; if (z === 'back') return pz < -62; if (z === 'plant') return y < -16.5; return y > -9.4 && pz > -46; };
+  let crowd = null; const show = z => { const m = st.mode, { y, z: pz } = game.pos; if (m === 'exploded' || m === 'xray' || m === 'mep' || st.solo) return false; if (m === 'cut') return true; if (m === 'exterior') return z === 'up'; if (outdoors(game.pos) && y <= -4.8) return z === 'back'; if (z === 'up2') return y < -2 && y > -7 && pz > 14; if (z === 'up') return y > -4.8; if (z === 'stairs') return y > -4.8 || (pz > -34 && y > -9.4); if (y > -4.8) return false; if (z === 'hall') return pz < -12 && pz > -90 && y > -16; if (z === 'demo') return W.wall > .02 && pz > -32; if (z === 'rooms') return pz > 13; if (z === 'corr') return y > -9.6 && (Math.abs(game.pos.x) > 13.5 || pz < -50); if (z === 'back') return pz < -62; if (z === 'plant') return y < -16.5; return y > -9.4 && pz > -46; };
   const loadCrowd = () => loadPeople(roomEnv, B.live.seatList, B.live.benches, p => { $('peopleLoad').hidden = p >= 1; $('peopleLoad').textContent = `People arriving, ${Math.round(p * 100)}%`; }).then(p => { crowd = p; scene.add(p.root); p.root.traverse(o => { if (o.material && o.material.transparent) skip.push(o); }); game.setPeople(p); window.theater.people = p; wake(); }).catch(e => { console.error(e); $('peopleLoad').textContent = 'People could not load'; });
 
   // Selecting
@@ -247,7 +249,7 @@ async function start() {
   let last = 0, slow = 0, count = 0, fr = 0;
   function frame(dt) {
     for (const t of [...tweens]) { t.t = Math.min(1, t.t + dt * 1000 / t.ms); t.f(ease(t.t)); if (t.t >= 1) { tweens.delete(t); t.done && t.done(); } }
-    game.update(dt); if (fade(dt)) wake(); const lit = lighting(); if (st.mode === 'mep' && !calm) uFlow.value += dt; if (st.mode === 'walk' && !calm && game.pos.y < -5 && game.pos.z < -30 && (slideT += dt) > 9) nextSlide(); if (crowd && !(calm && st.mode !== 'walk')) crowd.update(dt, cam.position, show, game.on ? game.pos : null, st.mode === 'walk' && tier < 1); if (st.mode === 'walk') { drawMini(); torch.position.set(game.pos.x, game.pos.y + 2.5, game.pos.z); torch.intensity = game.pos.y < -2 && !outdoors(game.pos) && !(game.pos.z > -67 && game.pos.z < -36 && game.pos.y > -16) ? 3.2 * (1 - .75 * roomLight(game.pos)) * (.14 + .86 * Math.min(1, lit)) : roomLight(null); mirrors(); if (tier < 1 && game.pos.y > -4 && (fr++ & 1)) renderer.shadowMap.needsUpdate = true; if (game.me) game.me.cast(tier < 1); if (!(fr % 6)) markPlan(); } else { if (![...tweens].some(t => t.key === 'cam')) orbit.update(); if (st.mode === 'exterior') cam.position.y = Math.max(cam.position.y, height(cam.position.x, cam.position.z) + 1.4); }
+    game.update(dt); if (fade(dt)) wake(); const lit = lighting(); if (st.mode === 'mep' && !calm) uFlow.value += dt; talk.update(dt, st.mode === 'walk' && game.on && zoneOf(game.pos) === 3 && game.pos.z < -36, !!game.say); if (crowd && !(calm && st.mode !== 'walk')) crowd.update(dt, cam.position, show, game.on ? game.pos : null, st.mode === 'walk' && tier < 1); if (st.mode === 'walk') { drawMini(); torch.position.set(game.pos.x, game.pos.y + 2.5, game.pos.z); torch.intensity = game.pos.y < -2 && !outdoors(game.pos) && !(game.pos.z > -67 && game.pos.z < -36 && game.pos.y > -16) ? 3.2 * (1 - .75 * roomLight(game.pos)) * (.14 + .86 * Math.min(1, lit)) : roomLight(null); mirrors(); if (tier < 1 && game.pos.y > -4 && (fr++ & 1)) renderer.shadowMap.needsUpdate = true; if (game.me) game.me.cast(tier < 1); if (!(fr % 6)) markPlan(); } else { if (![...tweens].some(t => t.key === 'cam')) orbit.update(); if (st.mode === 'exterior') cam.position.y = Math.max(cam.position.y, height(cam.position.x, cam.position.z) + 1.4); }
     sky.position.copy(cam.position); labels(); comp.render(dt);
   }
   function loop(now) {
@@ -259,7 +261,7 @@ async function start() {
   await say('Placing 1,000 seats and lighting the room', 90);
   addEventListener('resize', size); size(); setSky(st.sky); visible(); document.body.dataset.mode = 'exterior';
   orbit.target.set(...VIEWS.exterior[1]); { const p = V(...VIEWS.exterior[0]), t = orbit.target; cam.position.copy(t).add(p.sub(t).multiplyScalar(Math.max(1, 1.45 / cam.aspect))); }
-  window.theater = { zones, sound, showSystem, openCard, setMode, setSky, select, setCut, explode, game, openPlan, drawPlan, nextSlide, W, frame, wake, state: st, cam, orbit, scene, renderer, B, M, moveWall, size, paused: !!window.theaterPaused, tier: n => { tier = n; size(); } };
-  nextSlide(); frame(0); loadCrowd(); $('load').classList.add('done'); document.body.classList.add('ready'); requestAnimationFrame(loop);
+  window.theater = { zones, sound, showSystem, openCard, setMode, setSky, select, setCut, explode, game, talk, openPlan, drawPlan, nextSlide, W, frame, wake, state: st, cam, orbit, scene, renderer, B, M, moveWall, size, paused: !!window.theaterPaused, tier: n => { tier = n; size(); } };
+  setSlide(0); frame(0); loadCrowd(); $('load').classList.add('done'); document.body.classList.add('ready'); requestAnimationFrame(loop);
 }
 start().catch(e => { console.error(e); $('loadText').textContent = 'The 3D view could not start. It needs a browser with WebGL 2 and hardware graphics turned on.'; $('loadBar').parentNode.remove(); });
