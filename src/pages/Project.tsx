@@ -63,7 +63,6 @@ export default function Project() {
       )}
       <div className="wrap">
         <Reveal className="lead"><p>{p.summary}</p></Reveal>
-        {p.repo && <p className="app-credit"><a href={p.repo} target="_blank" rel="noopener">View the source on GitHub ↗</a></p>}
         <div className="case">
           <Reveal><h2>Problem</h2><p>{p.problem}</p></Reveal>
           {p.objective ? <Reveal delay={0.06}><h2>Objective</h2><p>{p.objective}</p></Reveal> : <Reveal delay={0.06}><h2>What I built</h2><ul>{p.built.map(b => <li key={b}>{b}</li>)}</ul></Reveal>}
