@@ -29,4 +29,5 @@ export const ROLES = {
   speaker: ['Speaker', 'Thank you for coming up. The talk will carry on in a moment. Press E at the lectern to change the slide.'],
   walker: ['Visitor', 'I love how open this room is.'], hill: ['Visitor', 'It is a lovely walk up the hill.'], stairs: ['Visitor', 'Mind the step.'], late: ['Visitor', 'The talk is about to start. I want a good seat.'], phone: ['Visitor', 'One second, I am sending a photo of the view.'], meet: ['Visitor', 'I am waiting for a friend by the stairs.'], rest: ['Visitor', 'These benches are a good place to wait.'],
 };
+for (const k in ROLES) ROLES[k].key = k;
 export const roleName = r => (/^[A-Z][A-Z]/.test(r) ? r : r[0].toLowerCase() + r.slice(1));

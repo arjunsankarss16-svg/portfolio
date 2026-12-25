@@ -62,10 +62,11 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
   const hush = () => { if (g.say) { g.say = null; $('bubble').hidden = true; sound.hush(); } };
   function speakTo(q) {
     const lines = q.role.slice(1), n = q.n = q.heard === undefined ? 0 : (q.n + 1) % lines.length, line = lines[n], t = line.split(' ').length * .42 + 1.6, s = g.say = { q, t: t + 9 }; q.heard = clock; q.greet = t; $('bubble').innerHTML = '<b></b><span></span>'; $('bubble').firstChild.textContent = q.role[0]; $('bubble').lastChild.textContent = line;
-    if (!sound.say(line, q.g === 'f', g.people.crowd.indexOf(q), { done: () => { if (g.say === s) s.t = 1.4; q.greet = .5; } })) s.t = t; wake();
+    if (!sound.say(line, q.g === 'f', g.people.crowd.indexOf(q), { key: `${q.role.key}-${n}-${q.g}`, fail: () => { if (g.say === s) s.t = t; }, done: () => { if (g.say === s) s.t = 1.4; q.greet = .5; } })) s.t = t; wake();
   }
   g.speakTo = speakTo;
   function greetStep() {
+    if (g.say) sound.near(Math.max(.25, Math.min(1, 1.25 - g.say.q.obj.position.distanceTo(g.pos) * .16)));
     if (g.say && g.say.q.obj.position.distanceTo(g.pos) > 5) hush(); if (g.say || g.tour || g.ride || g.sitting) return; const q = nearest(2.3); if (!q || q.quiet || q.role[0] === 'Visitor' || (q.heard !== undefined && clock - q.heard < 45) || roomAt(q.obj.position.x, q.obj.position.z, q.obj.position.y) !== roomAt(g.pos.x, g.pos.z, g.pos.y)) return; speakTo(q);
   }
 
@@ -94,7 +95,8 @@ export function makeGame({ cam, cv, B, wake, refresh, moveWall, nextSlide, calm,
   g.act = () => { if (g.near) { g.near.f(); wake(); } };
 
   // Input
-  for (const n of ['keydown', 'pointerdown']) addEventListener(n, () => { if (g.on) sound.start(); });
+  // Phones only allow sound after a finger lifts, so listen for that too
+  for (const n of ['keydown', 'pointerdown', 'pointerup', 'click']) addEventListener(n, () => { if (g.on) sound.start(); });
   addEventListener('keydown', e => { if (!g.on || (e.target.matches && e.target.matches('input')) || e.ctrlKey || e.metaKey) return; if (e.code === 'KeyE' || e.code === 'Enter' && e.target === cv) { if (!e.repeat) g.act(); return; } if (e.code === 'KeyF') { if (!e.repeat) g.flick(); return; } if (e.code === 'KeyV') return g.setFirst(!g.first); if (e.code === 'KeyC') return g.setCast(g.cast + 1); const k = KEY[e.code]; if (!k) return; e.preventDefault(); if (k !== 'run') g.setTour(false); keys.add(k); wake(); });
   addEventListener('keyup', e => keys.delete(KEY[e.code])); addEventListener('blur', () => keys.clear());
   const turn = (dx, dy, k) => { g.camYaw -= dx * k; g.pitch = Math.max(-1.15, Math.min(1.1, g.pitch - dy * k)); lastDrag = clock; wake(); };

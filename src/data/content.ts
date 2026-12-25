@@ -305,7 +305,7 @@ export const projects: Project[] = [
       'Third-person and first-person walkthrough with working lifts, doors, seats, visitors and a truck that uses the loading ramp',
       'Exterior, exploded, section cut, X-ray and MEP views of the same model',
       'An MEP guide that shows eight building systems one at a time, with information boards to read on the walk',
-      'A talk on stage with slides, speech and captions, and staff who explain their own area when you walk up to them',
+      'A spoken talk on stage with slides and captions, and staff who explain their own area when you walk up to them',
       'Room-by-room fit-out: fire safety, emergency lighting, sockets, speakers, cameras, furniture, vehicles and working light switches',
       'Ducts, pipes, cable trays, hangers and lights checked for clashes against the structure, with sealed openings where they pass through walls',
       'Floor plans for five levels and a section, with a live position marker',
@@ -324,7 +324,7 @@ export const projects: Project[] = [
       { src: 'img/theater/hands.webp', caption: 'Hands-on area, seen in the walkthrough' }
     ],
     credit:
-      'Independent study, not affiliated with Apple. Architecture by Foster + Partners. Layout follows the planning drawings filed with the City of Cupertino in 2012, so the completed building may differ; finishes, furniture, safety equipment and building services are estimated. People from the Microsoft Rocketbox library (MIT licence). Built with AI assistance.'
+      'Independent study, not affiliated with Apple. Architecture by Foster + Partners. Layout follows the planning drawings filed with the City of Cupertino in 2012, so the completed building may differ; finishes, furniture, safety equipment and building services are estimated. People from the Microsoft Rocketbox library (MIT licence); their voices are computer generated with Kokoro (Apache 2.0). Built with AI assistance.'
   }
 ]
 

@@ -1,4 +1,4 @@
-// Sound, made in code: footsteps, doors, lift, switches, water, plant noise, alarm and voices. Nothing is downloaded.
+// Sound, made in code: footsteps, doors, lift, switches, water, plant noise, alarm.  The people's lines are recordings.
 export function makeSound() {
   let ac = null, out, noise, hum, humG, room, roomG, last = {}; const S = { on: true, ready: false };
   const start = () => {
@@ -29,14 +29,25 @@ export function makeSound() {
   };
   S.start = start; S.play = (n, v = 1, p) => { if (!S.on || !S.ready || v < .02) return; last[n] = ac.currentTime; F[n](ac.currentTime + .005, v, p); };
   S.level = (h, r) => { if (!S.ready) return; const t = ac.currentTime; humG.gain.setTargetAtTime(S.on ? h : 0, t, .5); roomG.gain.setTargetAtTime(S.on ? r : 0, t, .8); };
-  // Speaks a line. Returns true if a voice is speaking it; `done` runs when it ends, but not when it is cut off
-  let said = 0; S.hush = () => { said++; window.speechSynthesis && speechSynthesis.cancel(); };
-  S.say = (line, female, seed, { volume = .9, done } = {}) => {
-    S.hush(); if (!S.on) return false; start(); const me = said; const y = window.speechSynthesis, all = y ? y.getVoices().filter(v => /^en/i.test(v.lang)) : [];
+  // Voices: recorded lines (voice/<key>.mp3), played with a little hall echo for the talk. If a recording cannot
+  // load, the browser's own voice reads the line. Returns true if it will be spoken; `done` runs when it ends, not when cut off
+  const clips = new Map(), VOICE = new URL('../voice/', import.meta.url).href; let said = 0, src = null, vg = null, hall = null;
+  S.load = key => { if (!S.on || !S.ready || !key) return null; if (!clips.has(key)) clips.set(key, fetch(`${VOICE}${key}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(d => ac.decodeAudioData(d)).catch(() => { clips.delete(key); return null; })); return clips.get(key); };
+  S.hush = () => { said++; if (src) { src.onended = null; try { src.stop(); } catch { /* not started */ } src = null; } S.speaking = false; window.speechSynthesis && speechSynthesis.cancel(); };
+  S.near = v => { if (vg) vg.gain.setTargetAtTime(v, ac.currentTime, .12); };
+  const echo = () => { const n = ac.sampleRate * 1.3 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 4; } hall = ac.createConvolver(); hall.buffer = b; const g = ac.createGain(); g.gain.value = .16; hall.connect(g).connect(out); };
+  S.say = (line, female, seed, o = {}) => {
+    S.hush(); if (!S.on) return false; start(); if (!ac || !o.key) return browser(line, female, seed, o); const me = said;
+    S.load(o.key).then(buf => { if (me !== said || !S.on) return; if (!buf) { if (!browser(line, female, seed, o) && o.fail) o.fail(); return; }
+      if (!hall) echo(); src = ac.createBufferSource(); vg = ac.createGain(); vg.gain.value = o.volume ?? 1; src.buffer = buf; src.connect(vg).connect(out); if (o.hall) vg.connect(hall); S.speaking = true; S.spoke = (S.spoke || 0) + 1; src.onended = () => { if (me === said) { S.speaking = false; src = null; if (o.done) o.done(); } }; src.start(); });
+    return true;
+  };
+  const browser = (line, female, seed, { volume = 1, done }) => {
+    const me = said, y = window.speechSynthesis, all = y ? y.getVoices().filter(v => /^en/i.test(v.lang)) : [];
     if (!all.length) { S.play('mumble', volume, female ? 205 : 118); return false; } const fem = /female|zira|susan|hazel|samantha|karen|moira|tessa|heera|aria|jenny|sonia|neerja|libby|emma|ava/i, mal = /\bmale|david|mark|george|daniel|alex|fred|ravi|rishi|guy|ryan|prabhat|brian|andrew/i, set = all.filter(v => (female ? fem : mal).test(v.name)), l = set.length ? set : all, u = new SpeechSynthesisUtterance(line);
     u.voice = l[seed % l.length]; u.lang = u.voice.lang; u.pitch = (set.length ? 1 : female ? 1.25 : .8) + (seed % 3 - 1) * .07; u.rate = .98; u.volume = volume; u.onend = () => { if (me === said && done) done(); }; y.speak(u); return true;
   };
-  S.set = on => { S.on = on; if (on) start(); else { S.level(0, 0); window.speechSynthesis && speechSynthesis.cancel(); } if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .05); };
+  S.set = on => { S.on = on; if (on) start(); else { S.level(0, 0); S.hush(); } if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .05); };
   if (window.speechSynthesis) speechSynthesis.getVoices();
   return S;
 }

@@ -14,11 +14,12 @@ export const TALK = [
 ];
 
 export function makeTalk({ sound, setSlide, caption, wake }) {
-  const T = { i: 0, j: 0, on: false, busy: false, wait: 0, away: 0, spoken: 0 }; let token = 0;
+  const T = { i: 0, j: 0, on: false, busy: false, wait: 0, away: 0, volume: 1, spoken: 0 }; let token = 0;
   const sentence = () => TALK[T.i][T.j + 2];
   function speak() {
     const me = ++token, line = sentence(), n = line.split(' ').length; T.busy = true; T.limit = n * .62 + 5; T.spoken++; setSlide(T.i); caption(line);
-    const said = sound.say(line, false, 3, { volume: 1, talk: true, done: () => { if (me === token) finish(); } }); T.timer = said ? 0 : n * .42 + 1.2;
+    const said = sound.say(line, false, 3, { key: `talk-${T.i}-${T.j}`, hall: true, volume: T.volume, fail: () => { if (me === token) T.timer = n * .42 + 1.2; }, done: () => { if (me === token) finish(); } }); T.timer = said ? 0 : n * .42 + 1.2;
+    const last = T.j + 3 >= TALK[T.i].length; sound.load(last ? `talk-${(T.i + 1) % TALK.length}-0` : `talk-${T.i}-${T.j + 1}`);
   }
   function finish() { T.busy = false; T.timer = 0; T.wait = .35; if (++T.j >= TALK[T.i].length - 2) { T.j = 0; T.wait = 1.1; if (++T.i >= TALK.length) { T.i = 0; T.wait = 14; caption(''); } } }
   function pause() { if (T.on) { token++; T.on = T.busy = false; caption(''); } }
@@ -27,7 +28,7 @@ export function makeTalk({ sound, setSlide, caption, wake }) {
   T.update = (dt, inHall, held) => {
     if (!inHall) { if (T.on) { pause(); sound.hush(); } T.away += dt; if (T.away > 60 && (T.i || T.j)) { T.i = T.j = 0; setSlide(0); } return; }
     T.away = 0; if (held) { pause(); T.wait = .8; return; } T.on = true;
-    if (T.busy) { T.limit -= dt; if (T.timer > 0 && (T.timer -= dt) <= 0 || T.limit <= 0) finish(); return; }
+    if (T.busy) { sound.near(T.volume); T.limit -= dt; if (T.timer > 0 && (T.timer -= dt) <= 0 || T.limit <= 0) finish(); return; }
     if ((T.wait -= dt) <= 0) speak();
   };
   return T;
