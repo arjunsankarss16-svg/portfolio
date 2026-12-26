@@ -3,6 +3,7 @@ import ModelViewer from '../components/ModelViewer'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
 import Cover from '../components/Cover'
+import Reviews from '../components/Reviews'
 import { lazy, Suspense } from 'react'
 
 const demos: Record<string, ReturnType<typeof lazy>> = {
@@ -88,6 +89,7 @@ export default function Project() {
         {p.credit && <p className="app-credit">{p.credit}</p>}
         <div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div>
       </div>
+      {p.kind.includes('add-in') && <Reviews plugin={p.title} />}
       <Link to={`/work/${next.slug}`} className="next">
         <small>Next case</small>
         <b>{next.title}</b>
