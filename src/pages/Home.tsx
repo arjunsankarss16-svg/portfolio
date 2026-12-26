@@ -59,7 +59,7 @@ export default function Home() {
           [projects.filter(p => p.kind.includes('add-in')).length, '', 'Revit add-ins built and released'],
           [projects.filter(p => p.status?.startsWith('Delivered')).length, '', 'Add-ins delivered to an engineering client'],
           [6, '', 'Revit versions supported, 2022 to 2027'],
-          [4, '', 'Universities and colleges trained']
+          [3, '', 'Universities and colleges trained']
         ].map(([n, s, l], i) => (
           <Reveal key={l as string} delay={i * 0.06} className="stat"><b><CountUp to={n as number} suffix={s as string} /></b><span>{l}</span></Reveal>
         ))}

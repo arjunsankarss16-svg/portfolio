@@ -3,12 +3,12 @@ import { talks } from '../data/content'
 
 const base = import.meta.env.BASE_URL
 
-/** Horizontal, drag-to-scroll strip of talk photos. */
+/** Horizontal, drag-to-scroll strip of photos from sessions Arjun delivered (not ones he attended). */
 export default function Stage() {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; left: number } | null>(null)
 
-  const cards = talks.flatMap(t => t.photos.slice(0, 2).map(p => ({ ...p, t })))
+  const cards = talks.filter(t => t.slug !== 'nitw').flatMap(t => t.photos.slice(0, 2).map(p => ({ ...p, t })))
 
   return (
     <div
