@@ -5,6 +5,7 @@ import { Stars } from '../components/Reviews'
 
 const base = import.meta.env.BASE_URL
 type Tab = 'pending' | 'approved' | 'hidden'
+const ADMIN = 'arjunsankarss16@gmail.com'
 
 // Private review moderation. Sign-in is a magic link to the admin email; the database
 // itself only lets that email read pending reviews or change anything.
@@ -25,12 +26,14 @@ export default function Admin() {
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault(); setMsg('')
+    if (email.trim().toLowerCase() !== ADMIN) { setMsg('This page is for the site owner only.'); return }
     const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}${base}admin/`, shouldCreateUser: true } })
     error ? setMsg(error.message) : setSent(true)
   }
   const patch = async (id: string, v: Partial<Review>) => { const { error } = await supabase.from('reviews').update(v).eq('id', id); if (error) setMsg(error.message); load() }
   const del = async (id: string) => { if (!window.confirm('Delete this review permanently?')) return; await supabase.from('reviews').delete().eq('id', id); load() }
 
+  if (session && session.user.email !== ADMIN) { supabase.auth.signOut(); return null }
   if (!session) return (
     <section className="page wrap adm">
       <p className="label">Admin</p><h1 className="title">Review <em>moderation</em></h1>
