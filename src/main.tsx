@@ -10,6 +10,8 @@ import Modelling from './pages/Modelling'
 import ModelProject from './pages/ModelProject'
 import About from './pages/About'
 import Contact from './pages/Contact'
+import ReviewsPage from './pages/ReviewsPage'
+const Admin = lazy(() => import('./pages/Admin'))
 import './styles.css'
 
 // Dev-only renderer for project cover images (npm run dev, then /__covers/<slug>).
@@ -35,6 +37,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="twin" element={<Twin />} />
           <Route path="about" element={<About />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="reviews" element={<ReviewsPage />} />
+          <Route path="admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>

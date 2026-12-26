@@ -8,13 +8,14 @@ const dist = 'dist'
 const site = (process.env.SITE_URL || 'https://arjunsankarss16-svg.github.io/portfolio').replace(/\/$/, '')
 const content = readFileSync('src/data/content.ts', 'utf8')
 const slugs = [...content.matchAll(/slug: '([a-z0-9-]+)'/g)].map(m => m[1]).filter(s => !['nitc', 'vidya', 'mace', 'nitw'].includes(s))
-const routes = ['', 'work', 'modelling', 'families', 'twin', 'about', 'contact', ...slugs.map(s => `work/${s}`), 'modelling/residence', 'modelling/ktu-trc']
+const routes = ['', 'work', 'modelling', 'families', 'twin', 'about', 'contact', 'reviews', ...slugs.map(s => `work/${s}`), 'modelling/residence', 'modelling/ktu-trc']
 
 for (const r of routes.filter(Boolean)) {
   mkdirSync(join(dist, r), { recursive: true })
   copyFileSync(join(dist, 'index.html'), join(dist, r, 'index.html'))
 }
 copyFileSync(join(dist, 'index.html'), join(dist, '404.html'))
+mkdirSync(join(dist, 'admin'), { recursive: true }); copyFileSync(join(dist, 'index.html'), join(dist, 'admin', 'index.html')) // not in the sitemap
 
 const today = new Date().toISOString().slice(0, 10)
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
@@ -22,5 +23,5 @@ writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 ${routes.map(r => `  <url><loc>${site}/${r ? r + '/' : ''}</loc><lastmod>${today}</lastmod><priority>${r === '' ? '1.0' : r.includes('/') ? '0.6' : '0.8'}</priority></url>`).join('\n')}
 </urlset>
 `)
-writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`)
+writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /portfolio/admin/\nSitemap: ${site}/sitemap.xml\n`)
 console.log(`postbuild: ${routes.length} routes, sitemap.xml, robots.txt`)

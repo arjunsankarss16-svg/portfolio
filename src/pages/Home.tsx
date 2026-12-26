@@ -10,6 +10,7 @@ import Carousel from '../components/Carousel'
 import Toolkit from '../components/Toolkit'
 import Stage from '../components/Stage'
 import CountUp from '../components/CountUp'
+import Reviews from '../components/Reviews'
 import { useSensors, healthColor } from '../components/useSensors'
 import { companies, previous, profile, projects, services } from '../data/content'
 
@@ -172,6 +173,9 @@ export default function Home() {
         <Stage />
         <div className="center"><Magnetic><Link to="/about" className="btn">All sessions</Link></Magnetic></div>
       </section>
+
+      <Reviews limit={6} />
+      <div className="center rv-all"><Link to="/reviews" className="link">All reviews →</Link></div>
 
     </>
   )
