@@ -109,8 +109,8 @@ export default function Reviews({ limit, title = true, plugin }: { limit?: numbe
       <div className="rv-head">
         <Reveal><h2>{plugin ? <>What users say about <em>{plugin}</em></> : <>Add-in <em>reviews</em></>}</h2></Reveal>
         <div className="rv-sum">
-          <div className="rv-score"><b>{list?.length ? avg.toFixed(1) : '–'}</b><Stars n={avg} size={20} /><small>{list === null ? 'Loading…' : `${list.length} review${list.length === 1 ? '' : 's'}`}</small></div>
-          <ul className="rv-bars">{counts.map((c, i) => <li key={i}><span>{5 - i}</span><i><b style={{ width: list?.length ? `${(c / list.length) * 100}%` : 0 }} /></i></li>)}</ul>
+          {!!list?.length && <><div className="rv-score"><b>{avg.toFixed(1)}</b><Stars n={avg} size={20} /><small>{`${list.length} review${list.length === 1 ? '' : 's'}`}</small></div>
+          <ul className="rv-bars">{counts.map((c, i) => <li key={i}><span>{5 - i}</span><i><b style={{ width: `${(c / list.length) * 100}%` }} /></i></li>)}</ul></>}
           <button className="btn pri" onClick={() => setForm(true)}>Write a review</button>
         </div>
       </div>
