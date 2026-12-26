@@ -47,7 +47,7 @@ function ReviewForm({ onClose }: { onClose: () => void }) {
     setState('sending'); setErr('')
     const s = (k: string) => String(f.get(k) || '').trim() || null
     const { error } = await supabase.from('reviews').insert({ name: s('name'), company: s('company'), role: s('role'), plugin: s('plugin'), rating, body: s('body') })
-    if (error) { setState('error'); setErr('Could not send right now. Please try again in a minute.') } else setState('done')
+    if (error) { setState('error'); setErr(`Could not send right now (${error.code || error.message}). Please try again in a minute.`) } else setState('done')
   }
   return (
     <motion.div className="rv-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
