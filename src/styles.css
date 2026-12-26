@@ -999,3 +999,4 @@ html[data-theme=dark] .stars{color:#3a4560}
 .ai-name{white-space:nowrap;font-size:clamp(40px,4.4vw,76px)}
 h1.label{font-weight:400;font-family:inherit;line-height:inherit}
 @media(max-width:760px){.rail{display:none}}
+@media(min-width:901px) and (max-width:1200px){.ai-badge{display:none}.ai-skills{padding-right:36px;font-size:13px}.ai-skills li{font-size:13px}.ai-skills span{white-space:normal}}
