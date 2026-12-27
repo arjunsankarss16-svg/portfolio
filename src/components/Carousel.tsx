@@ -25,7 +25,7 @@ export default function Carousel({ items }: { items: Project[] }) {
               transition={{ type: 'spring', stiffness: 160, damping: 24 }}
               onClick={() => d !== 0 && setI(k)}>
               <Link to={`/work/${p.slug}`} tabIndex={d === 0 ? 0 : -1} onClick={e => { if (d !== 0) e.preventDefault() }} draggable={false}>
-                <div className="cf-art"><Cover slug={p.slug} alt={p.title} eager={Math.abs(d) < 2} /></div>
+                <div className="cf-art"><Cover slug={p.slug} alt={p.title} eager={Math.abs(d) < 2} /><span className="cf-view" aria-hidden="true">View</span></div>
                 <div className="cf-meta"><span>{p.kind}</span><h3>{p.title}</h3><p>{p.summary}</p></div>
               </Link>
             </motion.div>

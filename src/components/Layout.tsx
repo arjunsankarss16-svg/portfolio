@@ -89,13 +89,13 @@ export default function Layout() {
             </div>
             <figure className="fx-map">
               <div className="fx-map-frame">
-                <iframe title="Map of Thiruvananthapuram, Kerala" src="https://www.google.com/maps?q=Thiruvananthapuram,+Kerala,+India&z=11&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+                <iframe title="Map of BIM Studio, Technopark Road, Trivandrum" src="https://www.google.com/maps?q=BIM+Studio,+Technopark+Road,+Trivandrum,+Kerala+695582&z=14&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
                 <i className="fx-pin" aria-hidden="true" />
               </div>
               <figcaption>
-                <div><small>Based in</small><b>Thiruvananthapuram</b><span>Kerala, India</span></div>
+                <div><small>Based at</small><b>BIM Studio</b><span>Technopark Road, Trivandrum, Kerala 695582</span></div>
                 <div><small>Local time</small><b><Clock /></b><span>Indian Standard Time</span></div>
-                <a className="fx-open" href="https://maps.google.com/?q=Thiruvananthapuram,+Kerala" target="_blank" rel="noopener">Open in Google Maps</a>
+                <a className="fx-open" href="https://maps.google.com/?q=BIM+Studio,+Technopark+Road,+Trivandrum,+Kerala+695582" target="_blank" rel="noopener">Open in Google Maps</a>
               </figcaption>
             </figure>
           </div>
