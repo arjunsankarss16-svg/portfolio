@@ -53,7 +53,7 @@ export default function HeroSlider() {
           <span className="hs-line" />{profile.role}
         </motion.p>
         <h1 className="hs-name">
-          {['Arjun', 'Sankar SS'].map((w, k) => (
+          {['Arjun', 'Sankar S S'].map((w, k) => (
             <span key={w} className="mask"><motion.span initial={still ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ delay: 0.6 + k * 0.12, duration: 1.1, ease }}>{w}</motion.span></span>
           ))}
         </h1>

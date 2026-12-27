@@ -457,3 +457,9 @@ body{background:var(--bg)}
 .ed-twin-fig,.ed-craft-fig{z-index:auto!important}
 .ed-badge{bottom:18%}
 @media (max-width:767px){.ed-badge{bottom:12px}}
+/* previous home + blended renders */
+.intro-blend{margin:0 0 -40px;position:relative}
+.intro-blend img{display:block;width:100%;max-width:420px;height:auto;margin-left:auto;mix-blend-mode:multiply;filter:brightness(1.03) contrast(1.02);-webkit-mask-image:radial-gradient(75% 70% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(75% 70% at 50% 50%,#000 60%,transparent 100%)}
+.ed-all{padding:0 0 clamp(40px,5vw,72px);background:var(--bg);border-bottom:1px solid var(--hair)}
+.ed-auto{border-bottom:0}
+@media (max-width:767px){.intro-blend img{max-width:300px;margin:0 auto}.intro-blend{margin:0 0 -20px}}

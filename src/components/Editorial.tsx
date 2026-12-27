@@ -56,7 +56,7 @@ export function EdAutomation() {
     <Rv as="section" className="ed ed-auto">
       <img className="ed-bg ed-bg-right" src={img('mep')} alt="Suspended ductwork, copper pipework and cable trays hung from threaded rods" width="1344" height="756" loading="lazy" />
       <div className="ed-copy">
-        <p className="ed-eyebrow">02 / Revit automation</p>
+        <p className="ed-eyebrow">Revit automation</p>
         <h2>Coordination, <em>engineered.</em></h2>
         <div className="ed-pills" role="tablist" aria-label="Revit add-ins">
           {tools.map((x, i) => (
@@ -106,7 +106,7 @@ export function EdCraft() {
   return (
     <Rv as="section" className="ed ed-craft">
       <div className="ed-copy">
-        <p className="ed-eyebrow">04 / Families and detailing</p>
+        <p className="ed-eyebrow">Families and detailing</p>
         <h2>Built to the <em>last bolt.</em></h2>
         <p className="ed-sub">Parametric Revit families with clean type catalogues and shared parameters: hangers, supports and fittings from the BIMLABS library, modelled to the level of detail each stage needs.</p>
         <ul className="ed-list">
