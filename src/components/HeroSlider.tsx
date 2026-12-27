@@ -8,7 +8,7 @@ const ease = [0.16, 1, 0.3, 1] as const
 const DURATION = 6500
 
 const slides = [
-  { area: 'AI & BIM automation', title: 'Dynamo graphs, C# add-ins and machine learning that take the repetitive work off engineering teams.', img: 'workspace', to: '/work', cta: 'View projects' },
+  { area: 'AI & BIM automation', title: 'Dynamo graphs, C# add-ins and machine learning that take the repetitive work off engineering teams.', img: 'addin', to: '/work', cta: 'View projects' },
   { area: 'Digital twins', title: 'Buildings that report back: live sensor data on the federated BIM model.', img: 'twin', to: '/twin', cta: 'Open the KTU twin' },
   { area: 'Modelling & families', title: 'Coordinated Revit models and parametric families built to each project’s standards.', img: 'automation', to: '/modelling', cta: 'Models and families' },
   { area: 'Training', title: 'Training the next generation of BIM professionals.', img: 'training', to: '/about', cta: 'Talks and workshops' }
@@ -41,6 +41,18 @@ export default function HeroSlider() {
         </AnimatePresence>
       </motion.div>
       <div className="hs-veil" aria-hidden="true" />
+      <svg className="hs-grid" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+        {[140, 400, 660, 920].map((x, k) => (
+          <motion.line key={`v${x}`} x1={x} x2={x} y1="0" y2="1000" initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, delay: 0.15 + k * 0.08, ease }} />
+        ))}
+        {[300, 720].map((y, k) => (
+          <motion.line key={`h${y}`} x1="0" x2="1000" y1={y} y2={y} initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, delay: 0.4 + k * 0.1, ease }} />
+        ))}
+      </svg>
+      <div className="hs-bubbles" aria-hidden="true">
+        {['A', 'B', 'C', 'D'].map((t, k) => <motion.i key={t} style={{ left: `${[14, 40, 66, 92][k]}%` }} initial={still ? false : { opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1 + k * 0.08, duration: 0.5, ease }}>{t}</motion.i>)}
+        {['1', '2'].map((t, k) => <motion.i key={t} className="r" style={{ top: `${[30, 72][k]}%` }} initial={still ? false : { opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2 + k * 0.08, duration: 0.5, ease }}>{t}</motion.i>)}
+      </div>
 
       <motion.div className="hs-copy" style={{ opacity: fade }}>
         <motion.p className="hs-eyebrow" initial={still ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5, duration: 0.9, ease }}>
@@ -48,13 +60,14 @@ export default function HeroSlider() {
         </motion.p>
         <h1 className="hs-name">
           {['Arjun', 'Sankar SS'].map((w, k) => (
-            <span key={w} className="mask"><motion.span initial={still ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ delay: 0.6 + k * 0.12, duration: 1.1, ease }}>{k === 1 ? <em>{w}</em> : w}</motion.span></span>
+            <span key={w} className="mask"><motion.span initial={still ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ delay: 0.6 + k * 0.12, duration: 1.1, ease }}>{w}</motion.span></span>
           ))}
         </h1>
+        <motion.div className="hs-dim" aria-hidden="true" initial={still ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.1, duration: 1, ease }}><span>BIM · Revit API · Digital twins</span></motion.div>
         <AnimatePresence mode="wait">
           <motion.div key={i} className="hs-slide" aria-live="polite">
             <motion.span className="hs-area" initial={still ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.6, ease }}>
-              0{i + 1} · {s.area}
+              {s.area}
             </motion.span>
             <p className="hs-title">
               {s.title.split(' ').map((w, k) => (
@@ -63,7 +76,7 @@ export default function HeroSlider() {
               ))}
             </p>
             <motion.div className="hs-cta" initial={still ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.45, duration: 0.8, ease }}>
-              <Link to={s.to} className="hs-btn">{s.cta} <span aria-hidden="true">→</span></Link>
+              <Link to={s.to} className="hs-btn">{s.cta}</Link>
               <Link to="/contact" className="hs-btn ghost">Start a conversation</Link>
             </motion.div>
           </motion.div>

@@ -13,6 +13,7 @@ import Contact from './pages/Contact'
 import ReviewsPage from './pages/ReviewsPage'
 const Admin = lazy(() => import('./pages/Admin'))
 import './styles.css'
+import './premium.css'
 
 // Dev-only renderer for project cover images (npm run dev, then /__covers/<slug>).
 const Covers = import.meta.env.DEV ? lazy(() => import('./covers/Covers')) : null

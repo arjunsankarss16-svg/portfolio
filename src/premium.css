@@ -1,0 +1,102 @@
+/* ───────────────────────────────────────────────────────────────
+   Premium layer · "drawing set"
+   The site borrows from construction drawings: drafting-film paper,
+   ink navy, one teal for selection, hairline structural grids and
+   grid bubbles. Loaded after styles.css.
+   ─────────────────────────────────────────────────────────────── */
+:root{
+  --bg:#efefea;          /* drafting film */
+  --bg2:#e6e6df;
+  --paper:#fafaf7;
+  --ink:#0f1e38;         /* drawing ink */
+  --ink2:#3f4b5f;
+  --mute:#6c7686;        /* graphite */
+  --line:rgba(15,30,56,.12);
+  --blue:#0d7f6a;        /* selection teal, a little deeper for contrast */
+  --hair:rgba(15,30,56,.07);
+}
+html[data-theme=dark]{--bg:#0c1424;--bg2:#121c30;--paper:#121c30;--hair:rgba(233,238,247,.05)}
+
+/* paper grain over everything, very faint */
+body::after{content:"";position:fixed;inset:0;z-index:400;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.12 0 0 0 0 0.22 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-theme=dark] body::after{mix-blend-mode:screen;opacity:.35}
+body{background:var(--bg)}
+
+/* one ink colour for headings: no coloured accent words */
+h1 em,h2 em,h3 em,.title em,.ai-name,.foot-head h2 em,.foot-cta h2 em{color:inherit}
+
+/* section labels read like drawing references: sentence case with a grid bubble */
+.label{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;color:var(--ink2)!important;display:flex;align-items:center;gap:10px}
+.label::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--blue)}
+.foot .label{color:rgba(255,255,255,.75)!important}
+
+/* hero signature: structural grid, bubbles and a dimension line */
+.hs-grid{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hs-grid line{stroke:rgba(255,255,255,.16);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:14 6 2 6}
+.hs-bubbles{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hs-bubbles i{position:absolute;top:104px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;font:400 14px/1 var(--disp);font-style:normal;color:rgba(255,255,255,.8);background:rgba(10,24,48,.35);backdrop-filter:blur(4px)}
+.hs-bubbles i.r{left:auto!important;right:calc(var(--pad) - 15px);top:auto;transform:translateY(-50%)}
+.hs-name em{color:inherit}
+.hs-dim{position:relative;height:1px;background:rgba(255,255,255,.55);max-width:min(760px,86vw);margin:-6px 0 26px;transform-origin:left}
+.hs-dim::before,.hs-dim::after{content:"";position:absolute;top:-6px;width:1px;height:13px;background:rgba(255,255,255,.7);transform:skewX(-35deg)}
+.hs-dim::before{left:0}.hs-dim::after{right:0}
+.hs-dim span{position:absolute;left:50%;top:-11px;transform:translateX(-50%);padding:0 12px;background:transparent;font-size:12.5px;color:rgba(255,255,255,.8);white-space:nowrap}
+.hs-area{text-transform:none!important;letter-spacing:0!important;font-size:15px!important}
+
+/* buttons: square-shouldered, like a title-block field */
+.btn,.hs-btn{border-radius:6px!important}
+.hs-btn{min-height:52px}
+
+/* cards: less "kit", more sheet: hairline frame, no floating shadow */
+.svc,.co,.rv-card,.fam,.mp-card,.intro-card{box-shadow:none!important;border-radius:10px!important}
+.svc:hover,.co:hover{box-shadow:none!important;border-color:rgba(15,30,56,.28)!important;transform:none!important}
+
+/* hairline drafting grid behind light sections */
+main > section:not(.hs):not(.ai-intro){background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:88px 88px;background-position:-1px -1px}
+
+/* ─── phones: bigger, calmer, better spaced ─── */
+@media (max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{font-size:17px;line-height:1.6}
+  .wrap{padding-left:22px;padding-right:22px}
+  .section{padding-top:72px!important;padding-bottom:72px!important}
+  .label{font-size:14px!important;margin-bottom:22px!important}
+  .title{font-size:clamp(40px,11vw,56px)!important;line-height:1.02!important}
+  h2{font-size:clamp(32px,9vw,44px)!important;line-height:1.05!important}
+  .svc p,.co p,.rv-card p,.feature-facts span,.case p,.case li,.about-text p,.rows li span,.rows li small{font-size:16px!important;line-height:1.6!important}
+  .svc ul li,.tags span,.rv-meta em{font-size:13.5px!important}
+  .svc{padding:24px!important}
+  .intro-big p{font-size:clamp(26px,7.2vw,32px)!important;line-height:1.25!important}
+  .stat span{font-size:15px!important}
+  .brand span{font-size:12.5px}
+  .hs-name{font-size:clamp(56px,16vw,80px)!important}
+  .hs-title{font-size:clamp(28px,7.6vw,36px)!important;line-height:1.12!important}
+  .hs-bubbles i{width:26px;height:26px;font-size:12px;top:96px}
+  .hs-bubbles i:nth-child(2),.hs-bubbles i:nth-child(3){display:none}
+  .hs-dim span{font-size:11.5px}
+  .hs-cta{flex-direction:column;align-items:stretch}
+  .hs-btn{justify-content:center}
+  /* 3D tilted tool tiles become a calm 3-column grid */
+  .toolkit *{transform:none!important}
+  .stage img{max-height:64vh}
+  .marquee{padding:16px 0}
+  .mq-track b{font-size:24px}
+}
+
+/* refinements */
+p em,li em,.intro-big em{color:inherit}
+.stat b span{font-size:inherit!important;color:inherit!important;margin:0!important}
+main > section:not(.hs):not(.ai-intro){background-size:120px 120px}
+:root{--hair:rgba(15,30,56,.045)}
+.hs-bubbles i{top:136px}
+.hs-dim span{top:10px;left:0;transform:none;padding:0}
+.hs-veil{background:linear-gradient(90deg,rgba(9,20,40,.9) 0%,rgba(9,20,40,.72) 45%,rgba(9,20,40,.35) 100%),linear-gradient(0deg,rgba(9,20,40,.8) 0%,rgba(9,20,40,0) 40%)!important}
+@media (max-width:760px){
+  .hs-veil{background:linear-gradient(0deg,rgba(9,20,40,.95) 0%,rgba(9,20,40,.75) 55%,rgba(9,20,40,.55) 100%)!important}
+  .hs-bubbles i{top:118px}
+  main > section:not(.hs):not(.ai-intro){background-image:none}
+  .hs-dim{margin-bottom:34px}
+}
+.hs-dim{margin-bottom:44px}
+.svc-n{display:none}
