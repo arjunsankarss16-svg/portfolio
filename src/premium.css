@@ -117,12 +117,25 @@ main > section:not(.hs):not(.ai-intro){background-size:120px 120px}
 .svx-list li.on h3{color:var(--ink)}
 .svx-list p{margin:0 0 10px;color:var(--ink2);font-size:16px;max-width:56ch}
 .svx-list small{color:var(--mute);font-size:14px}
-.svx-fig{position:sticky;top:110px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,28px);
-  --hairline-plate:var(--bg);--hairline-hi:var(--blue);--hairline-edge:var(--ink);--hairline-mid:rgba(15,30,56,.42);--hairline-lo:rgba(15,30,56,.16);--hairline-stroke:1}
-html[data-theme=dark] .svx-fig{--hairline-mid:rgba(233,238,247,.45);--hairline-lo:rgba(233,238,247,.16)}
+.svx-fig{position:sticky;top:110px;margin:0}
+.svx-shot{position:relative;aspect-ratio:4/5;border-radius:999px 999px 14px 14px;--mx:-999px;--my:-999px;--r:0px}
+.svx-shot:hover{--r:110px}
+.svx-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.svx-photo{animation:svxZoom 9s cubic-bezier(.16,1,.3,1) both}
+@keyframes svxZoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+/* the drawing lifts away upward, then lives on inside the lens */
+.svx-line{animation:svxLift 1.6s .35s cubic-bezier(.65,0,.35,1) both;
+  -webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 98%,transparent 100%),linear-gradient(#000,#000);
+  -webkit-mask-composite:source-over;mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 98%,transparent 100%),linear-gradient(#000,#000)}
+@keyframes svxLift{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 100% 0)}}
+.svx-shot:hover .svx-line{animation:none;clip-path:none;-webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 98%,transparent 100%);mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 98%,transparent 100%)}
+.svx-scan{position:absolute;left:0;right:0;height:2px;background:var(--copper);box-shadow:0 0 0 1px rgba(178,107,58,.18);bottom:0;animation:svxScan 1.6s .35s cubic-bezier(.65,0,.35,1) both}
+@keyframes svxScan{from{bottom:0;opacity:1}92%{opacity:1}to{bottom:100%;opacity:0}}
+.svx-fig figcaption{margin-top:14px;font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.svx-photo,.svx-line,.svx-scan{animation:none}.svx-line{clip-path:inset(0 0 100% 0)}.svx-scan{display:none}}
 @media (max-width:900px){
   .svx-body{grid-template-columns:1fr}
-  .svx-fig{position:relative;top:0;order:-1;max-width:520px}
+  .svx-fig{position:relative;top:0;order:-1;max-width:480px;width:100%;justify-self:center}
   .svx-list button{padding:22px 0 22px 18px}
   .svx-list button::before{top:22px;bottom:22px}
 }
@@ -140,7 +153,6 @@ html[data-theme=dark] .svx-fig{--hairline-mid:rgba(233,238,247,.45);--hairline-l
 .rail a:hover,.rail a:focus-visible{transform:translateX(-4px)!important;background:var(--ink)!important;color:var(--paper)!important}
 @media(max-width:760px){.rail a{width:40px!important}}
 .hs-grid polyline{stroke:rgba(255,255,255,.26)}
-.svx-fig{--hairline-mid:rgba(15,30,56,.55);--hairline-lo:rgba(15,30,56,.22);--hairline-stroke:1.15}
 
 /* ─── real photographs in arch frames ─── */
 .arch{margin:0;overflow:hidden;border-radius:999px 999px 14px 14px;background:var(--bg2);aspect-ratio:3/4}
