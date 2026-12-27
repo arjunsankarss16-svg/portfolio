@@ -43,7 +43,7 @@ export default function Home() {
           <p>Engineering teams spend thousands of hours on work a model could do for them. I build the tools that take that time back, and the platforms that keep building data <em>useful long after handover.</em></p>
         </Reveal>
         <div className="intro-side">
-        <figure className="arch intro-arch"><img src={`${base}img/world/services.webp`} alt="Insulated pipework and ducts in a plant room" width="1054" height="1400" loading="lazy" /></figure>
+        <figure className="arch intro-arch"><img src={`${base}img/world/services.webp`} alt="Curved building facade lit at night" width="1054" height="1400" loading="lazy" /></figure>
         <Reveal className="intro-card" delay={0.1}>
           <img src={`${base}img/arjun-speaking.webp`} alt="Arjun Sankar SS speaking at NIT Calicut" width="1000" height="1333" loading="lazy" />
           <div>

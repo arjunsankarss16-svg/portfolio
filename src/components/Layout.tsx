@@ -58,36 +58,44 @@ export default function Layout() {
       </header>
       <SocialRail />
       <Cursor />
-      <main><Outlet /></main>
+      <main data-route={pathname.split('/')[1] || 'home'}><Outlet /></main>
       <footer className="foot">
         <div className="foot-in">
-          <div className="foot-grid">
-            <div className="foot-cta">
-              <p className="label">Contact</p>
+          <div className="fx">
+            <div className="fx-copy">
               <h2>Have a workflow<br /><em>worth automating?</em></h2>
-              <p className="foot-sub">Revit automation, digital twins, AI for AEC or a training programme. Tell me what slows your team down.</p>
+              <p className="foot-sub">Revit automation, digital twins, AI for AEC or a training programme. Tell me what slows your team down, and I’ll reply within two working days.</p>
               <div className="foot-actions">
-                <Magnetic><Link to="/contact" className="btn pri">Start a project</Link></Magnetic>
-                <a className="btn" href={`mailto:${profile.email}`}>{profile.email}</a>
+                <Link to="/contact" className="btn pri">Start a project</Link>
+                <a className="btn" href={`mailto:${profile.email}`}>Write an email</a>
               </div>
+              <ul className="fx-list">
+                {socials.map(s => (
+                  <li key={s.k}>
+                    <a href={s.href} target={s.k === 'mail' ? undefined : '_blank'} rel="noopener">
+                      <span className="fi"><Icon k={s.k} /></span>
+                      <small>{s.label}</small>
+                      <b>{s.value}</b>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="foot-links">
-              {socials.map(s => (
-                <li key={s.k}>
-                  <a href={s.href} target={s.k === 'mail' ? undefined : '_blank'} rel="noopener" aria-label={s.label}>
-                    <span className="fi"><Icon k={s.k} /></span>
-                    <span><small>{s.label}</small>{s.value}</span>
-                    <span className="fa">↗</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <figure className="fx-map">
+              <div className="fx-map-frame">
+                <iframe title="Map of Thiruvananthapuram, Kerala" src="https://www.google.com/maps?q=Thiruvananthapuram,+Kerala,+India&z=11&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+                <i className="fx-pin" aria-hidden="true" />
+              </div>
+              <figcaption>
+                <div><small>Based in</small><b>Thiruvananthapuram</b><span>Kerala, India</span></div>
+                <div><small>Local time</small><b><Clock /></b><span>Indian Standard Time</span></div>
+                <a className="fx-open" href="https://maps.google.com/?q=Thiruvananthapuram,+Kerala" target="_blank" rel="noopener">Open in Google Maps</a>
+              </figcaption>
+            </figure>
           </div>
           <div className="foot-row">
-            <div><small>Based in</small>Thiruvananthapuram, India</div>
-            <div><small>Local time</small><Clock /></div>
-            <div><small>Currently</small>{companies.map((c, i) => <span key={c.name}>{i > 0 && ' · '}<a href={c.url} target="_blank" rel="noopener" className="ul">{c.name}</a></span>)}</div>
-            <div className="right">© {new Date().getFullYear()} {profile.name}<br /><a className="photo-credit" href="https://www.pexels.com" target="_blank" rel="noopener">Building photos from Pexels</a></div>
+            <div><small>Currently</small>{companies.map((c, i) => <span key={c.name}>{i > 0 && ' and '}<a href={c.url} target="_blank" rel="noopener" className="ul">{c.name}</a></span>)}</div>
+            <div className="right">© {new Date().getFullYear()} {profile.name}</div>
           </div>
         </div>
       </footer>

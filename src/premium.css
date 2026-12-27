@@ -248,3 +248,55 @@ small,.svx-list small,.svx-fig figcaption,.proc-head p,.lb-row li,.co small,.met
 .hs-eyebrow{color:rgba(243,236,226,.8)!important}
 .intro-card b{white-space:nowrap;font-size:24px!important}
 @media (max-width:760px){.toolbar button,.toolbar a{font-size:15px!important;padding:8px 14px!important;min-height:0!important}}
+
+/* ─── contact: a calm editorial block with a map of Thiruvananthapuram ─── */
+.foot{background:#0d1a30!important;border-top:0!important}
+.foot h2,.foot .fx-copy h2{color:var(--t-ivory)!important;font-size:clamp(48px,5.6vw,92px)!important;line-height:.98!important;margin:0}
+.foot h2 em{color:var(--t-ivory2)!important}
+.foot-sub{color:#c9c2b6!important;font-size:17px;max-width:44ch}
+.fx{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:start}
+.foot .btn.pri{background:var(--t-ivory2)!important;color:#0d1a30!important;border-color:transparent!important}
+.foot .btn.pri:hover{background:var(--t-ivory)!important}
+.foot .btn:not(.pri){background:transparent!important;color:var(--t-ivory)!important;border:1px solid rgba(243,236,226,.3)!important}
+.foot .btn:not(.pri):hover{border-color:var(--t-ivory2)!important;color:var(--t-ivory2)!important}
+.fx-list{list-style:none;margin:48px 0 0;padding:0;border-top:1px solid rgba(243,236,226,.14)}
+.fx-list li{border-bottom:1px solid rgba(243,236,226,.14)}
+.fx-list a{display:grid;grid-template-columns:28px 120px minmax(0,1fr);align-items:center;gap:16px;padding:18px 0;color:var(--t-ivory);text-decoration:none;transition:color .25s}
+.fx-list .fi{color:var(--t-ivory2);display:grid;place-items:center}
+.fx-list .fi svg{width:20px;height:20px}
+.fx-list small{color:#9c9486;font-size:14px}
+.fx-list b{font-weight:400;font-size:18px;overflow-wrap:anywhere}
+.fx-list a:hover b,.fx-list a:focus-visible b{color:var(--t-ivory2)}
+.fx-map{margin:0;border-radius:200px 200px 18px 18px;overflow:hidden;background:#13223b;border:1px solid rgba(243,236,226,.12)}
+.fx-map-frame{position:relative;aspect-ratio:4/3.4}
+.fx-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:invert(.9) hue-rotate(180deg) grayscale(.55) sepia(.35) brightness(.95) contrast(.95)}
+.fx-pin{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--t-ivory2);box-shadow:0 0 0 8px rgba(226,180,142,.22),0 0 0 22px rgba(226,180,142,.08);pointer-events:none}
+.fx-map figcaption{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;padding:24px 26px 26px}
+.fx-map figcaption small{display:block;color:#9c9486;font-size:13px;margin-bottom:4px}
+.fx-map figcaption b{display:block;color:var(--t-ivory);font:500 26px/1.1 var(--disp)}
+.fx-map figcaption span{color:#b9b2a6;font-size:14px}
+.fx-open{grid-column:1/-1;color:var(--t-ivory2);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.foot-row{border-top:1px solid rgba(243,236,226,.14)!important;color:#c9c2b6}
+.foot-row small{color:#9c9486!important}
+.foot-row a{color:var(--t-ivory)}
+@media (max-width:900px){.fx{grid-template-columns:1fr}.fx-map{border-radius:140px 140px 18px 18px}.fx-list a{grid-template-columns:24px 96px minmax(0,1fr)}}
+@media (max-width:420px){.fx-list a{grid-template-columns:24px minmax(0,1fr)}.fx-list small{display:none}}
+
+/* ─── each area gets its own accent, so colour does not repeat everywhere ─── */
+:root{--a-twin:#2d6a6a;--a-model:#7a6338;--a-train:#6e3d55;--a-auto:#8a4b24}
+html[data-theme=dark]{--a-twin:#7cc3bd;--a-model:#d3b57a;--a-train:#d79bb8;--a-auto:#e0a878}
+.feature:not(.section) h2 em,main[data-route=twin] .title em{color:var(--a-twin)!important}
+.feature.section h2 em,main[data-route=modelling] .title em,main[data-route=models] .title em{color:var(--a-model)!important}
+.onstage h2 em,main[data-route=about] .title em{color:var(--a-train)!important}
+.selected h2 em,main[data-route=work] .title em{color:var(--a-auto)!important}
+/* twin layer chips: ink outline instead of copper fill */
+.layer-toggle button,.mv-layers button,.layers button{background:rgba(245,241,234,.9)!important;color:var(--t-head)!important;border:1px solid rgba(16,33,63,.18)!important}
+.layer-toggle button.on,.mv-layers button.on,.layers button.on,.layers button[aria-pressed=true]{background:var(--t-head)!important;color:var(--t-ivory)!important}
+.feature:not(.section) .feature-facts b{color:var(--a-twin)}
+.feature.section .feature-facts b{color:var(--a-model)}
+.proc-list li:nth-child(1) .proc-n{color:var(--a-model)!important}
+.proc-list li:nth-child(2) .proc-n{color:var(--a-twin)!important}
+.proc-list li:nth-child(3) .proc-n{color:var(--a-auto)!important}
+.proc-list li:nth-child(4) .proc-n{color:var(--a-train)!important}
+.fx-map figcaption b{overflow-wrap:anywhere;font-size:clamp(20px,1.8vw,26px)}
+@media (max-width:560px){.fx-map figcaption{grid-template-columns:1fr}}
