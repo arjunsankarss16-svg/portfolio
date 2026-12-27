@@ -300,3 +300,81 @@ html[data-theme=dark]{--a-twin:#7cc3bd;--a-model:#d3b57a;--a-train:#d79bb8;--a-a
 .proc-list li:nth-child(4) .proc-n{color:var(--a-train)!important}
 .fx-map figcaption b{overflow-wrap:anywhere;font-size:clamp(20px,1.8vw,26px)}
 @media (max-width:560px){.fx-map figcaption{grid-template-columns:1fr}}
+
+/* ─── review fixes, 27 Dec ─── */
+/* one plain engineering fact under a headline */
+.title-fact{max-width:58ch;margin:18px 0 0;font-size:clamp(16px,1.25vw,19px);line-height:1.5;color:var(--t-sub);padding-left:14px;border-left:2px solid var(--sec,var(--t-accent))}
+.intro-big .title-fact{font-family:"Inter Tight",system-ui,sans-serif;margin-top:28px}
+/* process: one frame for all four */
+.proc-list li:nth-child(even){margin-top:0!important}
+.proc-img{margin:0 0 18px;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:var(--bg2)}
+.proc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.proc-list li:hover .proc-img img{transform:scale(1.04)}
+@media (max-width:640px){.proc-img{aspect-ratio:4/3}}
+/* intro photo: a plain circle crop of the planning scene */
+.intro-arch img{object-position:50% 50%}
+/* modelling: no dead gap above the models */
+.fam-lead{padding:0!important;margin:20px 0 36px!important}
+.page{padding-top:clamp(110px,11vw,160px)}
+/* add-in list: small View tag in the corner, not over the screenshot */
+.wl-view{left:auto!important;top:auto!important;right:14px;bottom:14px;translate:none!important;width:auto!important;height:auto!important;padding:7px 14px;border-radius:99px!important;font-size:13px!important;background:rgba(16,33,63,.88)!important}
+/* About intro: more air, readable text, no teal leftovers */
+.ai-role{color:var(--t-ivory2)!important}
+.ai-hi{color:var(--t-ivory)!important;font-size:clamp(26px,2.6vw,38px)!important}
+.ai-stage{height:min(74vh,700px)!important}
+@media (min-width:901px){
+  .ai-intro{column-gap:clamp(24px,4vw,64px)}
+  .ai-skills{max-width:300px}
+  .ai-skills span{font-size:15px}
+  .ai-left{max-width:420px}
+}
+
+/* ─── accent colour system: every area has its own hue ─── */
+:root{--c-copper:#8a4b24;--c-teal:#2d6a6a;--c-bronze:#7a6338;--c-plum:#6e3d55;--c-slate:#3b5578;--c-olive:#56663a}
+html[data-theme=dark]{--c-copper:#e0a878;--c-teal:#7cc3bd;--c-bronze:#d3b57a;--c-plum:#d79bb8;--c-slate:#9db7da;--c-olive:#b6c98d}
+.intro{--sec:var(--c-copper)}
+.stats{--sec:var(--c-slate)}
+.svx{--sec:var(--c-plum)}
+.proc{--sec:var(--c-teal)}
+.feature:not(.section){--sec:var(--c-teal)}
+.feature.section{--sec:var(--c-bronze)}
+.selected{--sec:var(--c-copper)}
+.toolkit{--sec:var(--c-slate)}
+.experience{--sec:var(--c-olive)}
+.onstage{--sec:var(--c-plum)}
+main[data-route=work]{--sec:var(--c-copper)}
+main[data-route=twin]{--sec:var(--c-teal)}
+main[data-route=modelling],main[data-route=families]{--sec:var(--c-bronze)}
+main[data-route=about]{--sec:var(--c-plum)}
+main[data-route=contact],main[data-route=reviews]{--sec:var(--c-slate)}
+section h2 em,.title em,.intro-big em,.feature-head em{color:var(--sec,var(--t-accent))!important}
+.sec-h,.proc-head h2,.mdl-h{color:var(--t-head)}
+.sec-h::after,.proc-head h2::after{content:"";display:block;width:44px;height:2px;margin-top:14px;background:var(--sec,var(--t-accent))}
+.link,.co-link,.ul:hover{color:var(--sec,var(--t-accent))!important}
+/* stats: each number its own hue */
+.stats .stat:nth-child(1) b{color:var(--c-copper)!important}
+.stats .stat:nth-child(2) b{color:var(--c-teal)!important}
+.stats .stat:nth-child(3) b{color:var(--c-bronze)!important}
+.stats .stat:nth-child(4) b{color:var(--c-plum)!important}
+/* What I do: each service its own hue when picked */
+.svx-list li:nth-child(1){--sv:var(--c-copper)}
+.svx-list li:nth-child(2){--sv:var(--c-teal)}
+.svx-list li:nth-child(3){--sv:var(--c-bronze)}
+.svx-list li:nth-child(4){--sv:var(--c-plum)}
+.svx-list li.on h3{color:var(--sv)!important}
+.svx-list li.on button{box-shadow:inset 2px 0 0 var(--sv)}
+/* process: number and title share the step's hue */
+.proc-list li:nth-child(1){--st:var(--c-bronze)}
+.proc-list li:nth-child(2){--st:var(--c-copper)}
+.proc-list li:nth-child(3){--st:var(--c-olive)}
+.proc-list li:nth-child(4){--st:var(--c-teal)}
+.proc-list .proc-n{color:var(--st)!important}
+.proc-list li:hover h3{color:var(--st)}
+/* experience: company roles in olive, dates in stone */
+.experience .co-body h3{color:var(--t-sub)}
+.experience .co:hover h3{color:var(--c-olive)}
+/* About sub-sections get their own hue */
+.c-olive{--sec:var(--c-olive)}.c-plum{--sec:var(--c-plum)}.c-slate{--sec:var(--c-slate)}.c-bronze{--sec:var(--c-bronze)}.c-teal{--sec:var(--c-teal)}.c-copper{--sec:var(--c-copper)}
+.intro-big p.title-fact{font:400 17px/1.55 "Inter Tight",system-ui,sans-serif!important;color:var(--t-sub)!important;letter-spacing:0!important;max-width:52ch}
+main[data-route=work] .title-fact{margin-bottom:32px}
+.twin-intro + .title-fact{margin-top:14px}

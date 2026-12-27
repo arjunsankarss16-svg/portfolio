@@ -20,6 +20,7 @@ export default function Work() {
   return (
     <section className="wrap page">
       <h1 className="title">Revit add-ins,<br /><em>engineered for delivery</em></h1>
+      <p className="title-fact">Hanger Manager places and sizes the supports along every duct, pipe and tray in a view in one run, at the spacing the project spec sets.</p>
       <div className="toolbar">
         <div className="chips">
           {filters.map(([l], i) => <button key={l} className={f === i ? 'on' : ''} onClick={() => setF(i)}>{l}{f === i && <sup>{list.length}</sup>}</button>)}

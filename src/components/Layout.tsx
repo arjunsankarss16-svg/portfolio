@@ -1,4 +1,4 @@
-import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
@@ -29,18 +29,24 @@ export default function Layout() {
 
   useEffect(() => { lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0); setOpen(false) }, [pathname])
 
-  const label = names[pathname] ?? (pathname.startsWith('/work/') ? 'Case study' : '')
+  // One URL style everywhere: /work/, /twin/, /about/ (matches the canonical links and sitemap).
+  const navigate = useNavigate()
+  const { search, hash } = useLocation()
+  useEffect(() => { if (pathname !== '/' && !pathname.endsWith('/')) navigate(pathname + '/' + search + hash, { replace: true }) }, [pathname, search, hash, navigate])
+  const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname
+
+  const label = names[path] ?? (path.startsWith('/work/') ? 'Case study' : '')
   useEffect(() => {
-    const slug = pathname.match(/\/work\/([^/]+)/)?.[1]
+    const slug = path.match(/\/work\/([^/]+)/)?.[1]
     const page = slug ? projects.find(p => p.slug === slug)?.title : label && label !== 'Home' ? label : ''
-    document.title = page ? `${page} · Arjun Sankar S S` : 'Arjun Sankar S S · BIM Developer & Digital Twin Engineer'
+    document.title = page ? `${page}, Arjun Sankar SS` : 'Arjun Sankar SS, BIM Developer and Digital Twin Engineer'
   }, [pathname, label])
-  const dark = !/\/(work|modelling|families|twin|contact|reviews)(\/|$)/.test(pathname)
+  const dark = !/\/(work|modelling|families|twin|contact|reviews)(\/|$)/.test(path)
   return (
     <>
       <AnimatePresence>
         {!still && (
-          <motion.div key={pathname} className="wipe" initial={{ opacity: 1 }} animate={{ opacity: 1 }}>
+          <motion.div key={path} className="wipe" initial={{ opacity: 1 }} animate={{ opacity: 1 }}>
             <motion.i className="wipe-a" initial={{ y: 0 }} animate={{ y: '-100%' }} transition={{ duration: 0.8, delay: 0.32, ease: [0.76, 0, 0.24, 1] }} />
             <motion.div className="curtain" initial={{ y: 0 }} animate={{ y: '-100%' }} transition={{ duration: 0.8, delay: 0.2, ease: [0.76, 0, 0.24, 1] }}>
               <motion.span initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>{label}</motion.span>

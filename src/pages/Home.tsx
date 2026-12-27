@@ -41,9 +41,10 @@ export default function Home() {
       <section className="intro wrap">
         <Reveal className="intro-big">
           <p>Engineering teams spend thousands of hours on work a model could do for them. I build the tools that take that time back, and the platforms that keep building data <em>useful long after handover.</em></p>
+          <p className="title-fact">For example: openings and sleeves cut through every wall a service crosses, sized from the pipe and its insulation, in one click.</p>
         </Reveal>
         <div className="intro-side">
-        <figure className="arch intro-arch"><img src={`${base}img/world/services.webp`} alt="Curved building facade lit at night" width="1054" height="1400" loading="lazy" /></figure>
+        <figure className="arch intro-arch"><img src={`${base}img/world/intro.webp`} alt="Two engineers planning over a city model on a touch table" width="900" height="900" loading="lazy" /></figure>
         <Reveal className="intro-card" delay={0.1}>
           <img src={`${base}img/arjun-speaking.webp`} alt="Arjun Sankar SS speaking at NIT Calicut" width="1000" height="1333" loading="lazy" />
           <div>
@@ -121,7 +122,7 @@ export default function Home() {
       </section>
 
       <section className="wrap section experience">
-        <h2 className="sec-h">Experience</h2>
+        <h2 className="sec-h c-olive">Experience</h2>
         <div className="co-grid">
           {companies.map((c, i) => (
             <Reveal key={c.name} delay={i * 0.08}>

@@ -12,7 +12,7 @@ export default function ModelProject() {
   const [shot, setShot] = useState<number | null>(null)
   const all = m ? [{ src: m.cover, caption: m.title }, ...m.images.filter(i => i.src !== m.cover)] : []
   useEffect(() => {
-    if (m) document.title = `${m.title} · Arjun Sankar S S`
+    if (m) document.title = `${m.title}, Arjun Sankar SS`
   }, [m])
   useEffect(() => {
     if (shot === null) return

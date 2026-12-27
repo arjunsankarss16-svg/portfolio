@@ -12,7 +12,8 @@ export default function About() {
     <AboutIntro />
     <section className="page about-page">
       <div className="wrap">
-        <h1 className="title">Engineering background.<br /><em>Software mindset.</em></h1>
+        <h1 className="title">Civil engineer by training,<br /><em>software developer by trade</em></h1>
+        <p className="title-fact">Eight Revit add-ins released in 2026, three delivered to an engineering client’s MEP team, and sessions at four colleges.</p>
       </div>
       <div className="wrap about">
         <Reveal className="about-photo"><img src={`${base}img/arjun-speaking.webp`} alt="Arjun Sankar SS speaking at NIT Calicut" width="1000" height="1333" loading="lazy" /></Reveal>
@@ -24,7 +25,7 @@ export default function About() {
         </div>
       </div>
       <div className="wrap section">
-        <h2 className="sec-h">Experience and education</h2>
+        <h2 className="sec-h c-olive">Experience and education</h2>
         <ul className="rows">{timeline.map(t => (
           <li key={t.what}>
             <span>{t.when}</span>
@@ -34,17 +35,17 @@ export default function About() {
         ))}</ul>
       </div>
       <div className="wrap section" id="speaking">
-        <h2 className="sec-h">Speaking and training</h2>
+        <h2 className="sec-h c-plum">Speaking and training</h2>
         <TalkGallery />
       </div>
       <div className="wrap section">
-        <h2 className="sec-h">Capabilities</h2>
+        <h2 className="sec-h c-slate">Capabilities</h2>
         <div className="skills">
           {skills.map(s => <div key={s.h}><h3>{s.h}</h3><ul>{s.items.map(i => <li key={i}>{hasLogo(i) ? <ToolLogo name={i} size={22} /> : <i className="tl-gap" />}{i}</li>)}</ul></div>)}
         </div>
       </div>
       <div className="wrap section">
-        <h2 className="sec-h">Certifications and memberships</h2>
+        <h2 className="sec-h c-bronze">Certifications and memberships</h2>
         <ul className="rows single">{learning.map(l => <li key={l}><b>{l}</b></li>)}</ul>
       </div>
     </section>
