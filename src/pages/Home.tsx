@@ -11,6 +11,7 @@ import Toolkit from '../components/Toolkit'
 import Stage from '../components/Stage'
 import CountUp from '../components/CountUp'
 import Services from '../components/Services'
+import Process from '../components/Process'
 import { useSensors, healthColor } from '../components/useSensors'
 import { companies, previous, profile, projects, services } from '../data/content'
 
@@ -44,6 +45,8 @@ export default function Home() {
         <Reveal className="intro-big">
           <p>Engineering teams spend thousands of hours on work a model could do for them. I build the tools that take that time back, and the platforms that keep building data <em>useful long after handover.</em></p>
         </Reveal>
+        <div className="intro-side">
+        <figure className="arch intro-arch"><img src={`${base}img/world/services.webp`} alt="Insulated pipework and ducts in a plant room" width="1054" height="1400" loading="lazy" /></figure>
         <Reveal className="intro-card" delay={0.1}>
           <img src={`${base}img/arjun-speaking.webp`} alt="Arjun Sankar SS speaking at NIT Calicut" width="1000" height="1333" loading="lazy" />
           <div>
@@ -52,6 +55,7 @@ export default function Home() {
             <Link to="/about" className="link">About me</Link>
           </div>
         </Reveal>
+        </div>
       </section>
 
       <section className="wrap stats">
@@ -66,6 +70,8 @@ export default function Home() {
       </section>
 
       <Services />
+
+      <Process />
 
       <section className="feature wrap">
         <Reveal className="feature-head">

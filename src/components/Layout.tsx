@@ -87,7 +87,7 @@ export default function Layout() {
             <div><small>Based in</small>Thiruvananthapuram, India</div>
             <div><small>Local time</small><Clock /></div>
             <div><small>Currently</small>{companies.map((c, i) => <span key={c.name}>{i > 0 && ' · '}<a href={c.url} target="_blank" rel="noopener" className="ul">{c.name}</a></span>)}</div>
-            <div className="right">© {new Date().getFullYear()} {profile.name}</div>
+            <div className="right">© {new Date().getFullYear()} {profile.name}<br /><a className="photo-credit" href="https://www.pexels.com" target="_blank" rel="noopener">Building photos from Pexels</a></div>
           </div>
         </div>
       </footer>

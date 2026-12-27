@@ -5,17 +5,21 @@
    grid bubbles. Loaded after styles.css.
    ─────────────────────────────────────────────────────────────── */
 :root{
-  --bg:#f6f4ef;          /* off-white sheet */
-  --bg2:#eeebe4;
-  --paper:#fcfbf8;
-  --ink:#0f1e38;         /* drawing ink */
-  --ink2:#3f4b5f;
-  --mute:#6c7686;        /* graphite */
-  --line:rgba(15,30,56,.12);
-  --blue:#0d7f6a;        /* selection teal, a little deeper for contrast */
-  --hair:rgba(15,30,56,.07);
+  /* concrete and copper: 60 concrete, 30 stone and steel, 10 copper */
+  --bg:#ece7df;          /* warm concrete */
+  --bg2:#e1d9cc;         /* stone */
+  --paper:#f5f1ea;
+  --stone:#cfc6b8;
+  --steel:#5e6670;
+  --ink:#10213f;         /* navy ink */
+  --ink2:#454d5b;
+  --mute:#6c717b;
+  --line:rgba(16,33,63,.13);
+  --blue:#9a5a2e;        /* copper, text-safe on concrete */
+  --copper:#b26b3a;
+  --hair:rgba(16,33,63,.07);
 }
-html[data-theme=dark]{--bg:#0c1424;--bg2:#121c30;--paper:#121c30;--hair:rgba(233,238,247,.05)}
+html[data-theme=dark]{--bg:#0f1622;--bg2:#161f2e;--paper:#161f2e;--hair:rgba(233,238,247,.05);--blue:#d0905f;--copper:#d0905f}
 
 html,body{overflow-x:clip}
 body{background:var(--bg)!important}
@@ -137,3 +141,33 @@ html[data-theme=dark] .svx-fig{--hairline-mid:rgba(233,238,247,.45);--hairline-l
 @media(max-width:760px){.rail a{width:40px!important}}
 .hs-grid polyline{stroke:rgba(255,255,255,.26)}
 .svx-fig{--hairline-mid:rgba(15,30,56,.55);--hairline-lo:rgba(15,30,56,.22);--hairline-stroke:1.15}
+
+/* ─── real photographs in arch frames ─── */
+.arch{margin:0;overflow:hidden;border-radius:999px 999px 14px 14px;background:var(--bg2);aspect-ratio:3/4}
+.arch img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.02)}
+.intro{align-items:center}
+.intro-side{display:grid;gap:0;max-width:420px;justify-self:end;width:100%}
+.intro-arch{aspect-ratio:4/5}
+.intro-side .intro-card{margin:-56px 18px 0;position:relative;background:var(--paper)!important;border-color:var(--line)!important}
+.proc-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.proc-head h2{margin:0;font-size:clamp(40px,4.6vw,68px);line-height:1.02}
+.proc-head p{margin:0;color:var(--ink2);max-width:36ch}
+.proc-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);position:relative}
+.proc-list::before{content:"";position:absolute;left:0;right:0;top:calc(var(--archH,0px));height:0}
+.proc-list li:nth-child(even){margin-top:56px}
+.proc-n{display:block;margin:18px 0 6px;font-size:14px;color:var(--blue);font-variant-numeric:tabular-nums}
+.proc-list h3{margin:0 0 8px;font:400 clamp(26px,2.3vw,34px)/1.1 var(--disp)}
+.proc-list p{margin:0;color:var(--ink2);font-size:16px}
+@media (max-width:900px){
+  .proc-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .proc-list li:nth-child(even){margin-top:40px}
+  .intro-side{justify-self:stretch;max-width:none}
+  .intro-arch{aspect-ratio:1/1;border-radius:999px 999px 14px 14px}
+}
+@media (max-width:520px){
+  .proc-list{grid-template-columns:1fr;gap:36px}
+  .proc-list li:nth-child(even){margin-top:0}
+  .proc-list .arch{aspect-ratio:4/3;border-radius:200px 200px 14px 14px}
+}
+/* photo credit */
+.photo-credit{font-size:13px;color:rgba(255,255,255,.55)}

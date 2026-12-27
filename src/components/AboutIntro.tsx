@@ -5,7 +5,7 @@ import { profile, projects } from '../data/content'
 const base = import.meta.env.BASE_URL
 const ease = [0.16, 1, 0.3, 1] as const
 const doing = [
-  { t: 'Revit add-ins in C# / .NET', c: '#35c9a8' },
+  { t: 'Revit add-ins in C# / .NET', c: '#d0905f' },
   { t: 'Dynamo & AI-assisted automation', c: '#6aa8ff' },
   { t: 'Digital twins on Autodesk Platform Services', c: '#b48cff' },
   { t: 'Machine learning for building data', c: '#ff8ab3' },
@@ -41,7 +41,7 @@ export default function AboutIntro() {
       <svg className="ai-word" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid meet" aria-hidden>
         <defs>
           <linearGradient id="aiFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7ff0d2" /><stop offset="0.55" stopColor="#35c9a8" /><stop offset="1" stopColor="#0f8b74" stopOpacity="0.35" />
+            <stop offset="0" stopColor="#efc39d" /><stop offset="0.55" stopColor="#d0905f" /><stop offset="1" stopColor="#9a5a2e" stopOpacity="0.35" />
           </linearGradient>
         </defs>
         <motion.text x="600" y="215" textAnchor="middle" className="ai-word-t" textLength="1170" lengthAdjust="spacingAndGlyphs"
