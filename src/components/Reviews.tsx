@@ -25,7 +25,7 @@ export function ReviewCard({ r, plugin }: { r: Review; plugin?: string }) {
     <article className="rv-card">
       <header>
         <span className="rv-av" aria-hidden>{initials(r.name)}</span>
-        <div><b>{r.name}</b><small>{[r.role, r.company].filter(Boolean).join(' · ') || 'Revit user'}</small></div>
+        <div><b>{r.name}</b><small>{[r.role, r.company].filter(Boolean).join(', ') || 'Revit user'}</small></div>
       </header>
       <div className="rv-meta"><Stars n={r.rating} /><span>{ago(r.created_at)}</span>{r.plugin && !plugin && <em>{r.plugin}</em>}</div>
       <p>{long && !open ? r.body.slice(0, 220).trimEnd() + '…' : r.body}</p>

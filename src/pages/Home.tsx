@@ -10,7 +10,7 @@ import Carousel from '../components/Carousel'
 import Toolkit from '../components/Toolkit'
 import Stage from '../components/Stage'
 import CountUp from '../components/CountUp'
-import Reviews from '../components/Reviews'
+import Services from '../components/Services'
 import { useSensors, healthColor } from '../components/useSensors'
 import { companies, previous, profile, projects, services } from '../data/content'
 
@@ -49,7 +49,7 @@ export default function Home() {
           <div>
             <b>{profile.name}</b>
             <span>{profile.role} at BIM Studio and BIMLABS Global</span>
-            <Link to="/about" className="link">About me →</Link>
+            <Link to="/about" className="link">About me</Link>
           </div>
         </Reveal>
       </section>
@@ -65,29 +65,16 @@ export default function Home() {
         ))}
       </section>
 
-      <section className="wrap section services">
-        <Reveal><p className="label">What I do</p></Reveal>
-        <div className="svc-grid">
-          {services.map((s, i) => (
-            <Reveal key={s.h} delay={i * 0.06} className="svc">
-              <span className="svc-n">{s.n}</span>
-              <h3>{s.h}</h3>
-              <p>{s.d}</p>
-              <ul>{s.tags.map(t => <li key={t}>{t}</li>)}</ul>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      <Services />
 
       <section className="feature wrap">
         <Reveal className="feature-head">
-          <p className="label">Featured · Digital twin</p>
           <h2>KTU’s Translational Research Centre, <em>as a working twin</em></h2>
         </Reveal>
         <div className="feature-view">
           <ModelViewer model="ktu" pins={pins} active={active} onPick={id => setActive(id || null)} />
           <div className="readout">
-            {sel ? <><b>{sel.id}</b><span>{sel.name} · {sel.zone}</span><span>{sel.supply}°C · {sel.airflow} cfm</span><strong style={{ color: healthColor(sel.health) }}>{sel.health} health · {sel.status}</strong></>
+            {sel ? <><b>{sel.id}</b><span>{sel.name}, {sel.zone}</span><span>{sel.supply}°C supply, {sel.airflow} cfm</span><strong style={{ color: healthColor(sel.health) }}>{sel.health} health, {sel.status}</strong></>
               : <><b>Five live sensors</b><span>Select a point on the model</span></>}
           </div>
         </div>
@@ -101,7 +88,6 @@ export default function Home() {
 
       <section className="feature wrap section">
         <Reveal className="feature-head">
-          <p className="label">Interactive 3D</p>
           <h2>Walk through a building, <em>right in the browser</em></h2>
         </Reveal>
         <Link to="/work/theater-study" className="app-launch">
@@ -117,7 +103,6 @@ export default function Home() {
 
       <section className="section selected">
         <div className="wrap sel-head">
-          <Reveal><p className="label">AI &amp; BIM automation</p></Reveal>
           <Reveal><h2>Revit add-ins, <em>engineered for delivery</em></h2></Reveal>
         </div>
         <Carousel items={addins} />
@@ -126,7 +111,6 @@ export default function Home() {
 
       <section className="wrap section toolkit">
         <div className="tk-copy">
-          <Reveal><p className="label">Toolkit</p></Reveal>
           <Reveal><h2>The stack behind <em>the work</em></h2></Reveal>
           <Reveal><p>Autodesk’s platform for modelling and data, .NET for desktop automation, Python for machine learning, and React with Node.js for the web.</p></Reveal>
         </div>
@@ -134,7 +118,7 @@ export default function Home() {
       </section>
 
       <section className="wrap section experience">
-        <Reveal><p className="label">Experience</p></Reveal>
+        <h2 className="sec-h">Experience</h2>
         <div className="co-grid">
           {companies.map((c, i) => (
             <Reveal key={c.name} delay={i * 0.08}>
@@ -144,7 +128,7 @@ export default function Home() {
                   <small>{c.since} – present</small>
                   <h3>{c.role}</h3>
                   <p>{c.body}</p>
-                  <span className="co-link">{c.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗</span>
+                  <span className="co-link">{c.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</span>
                 </div>
               </a>
             </Reveal>
@@ -154,10 +138,10 @@ export default function Home() {
           <a className="co co-prev" href={previous.url} target="_blank" rel="noopener">
             <div className="co-logo round"><img src={base + previous.logo} alt={previous.short} loading="lazy" /></div>
             <div className="co-body">
-              <small>Previously · {previous.when}</small>
+              <small>Previously, {previous.when}</small>
               <h3>{previous.role}</h3>
               <p>{previous.name}. {previous.body}</p>
-              <span className="co-link">kiifb.org ↗</span>
+              <span className="co-link">kiifb.org</span>
             </div>
           </a>
         </Reveal>
@@ -165,7 +149,6 @@ export default function Home() {
       </section>
 
       <section className="section onstage">
-        <div className="wrap"><Reveal><p className="label">Speaking and training</p></Reveal></div>
         <div className="wrap onstage-head">
           <Reveal><h2>Training the next <em>BIM professionals</em></h2></Reveal>
           <Reveal><p>Guest sessions and workshops on BIM, automation and AI at NIT Calicut and engineering colleges across Kerala.</p></Reveal>
@@ -174,8 +157,6 @@ export default function Home() {
         <div className="center"><Magnetic><Link to="/about" className="btn">All sessions</Link></Magnetic></div>
       </section>
 
-      <Reviews limit={6} />
-      <div className="center rv-all"><Link to="/reviews" className="link">All reviews →</Link></div>
 
     </>
   )

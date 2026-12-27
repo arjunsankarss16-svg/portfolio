@@ -21,14 +21,13 @@ export default function Modelling() {
     addEventListener('keydown', k); return () => removeEventListener('keydown', k)
   }, [open])
   const action = (f: Family) => f.access === 'free' && f.file
-    ? <a className="btn pri fam-dl" href={base + f.file} download>Download{f.size ? ` · ${f.size}` : ''}</a>
+    ? <a className="btn pri fam-dl" href={base + f.file} download>Download{f.size ? `, ${f.size}` : ''}</a>
     : <a className="btn fam-dl" href={request(f)}><Lock /> Request access</a>
   const thumb = (f: Family, live = false) => f.model || f.shape
     ? <Suspense fallback={null}><FamilyPreview shape={f.shape} model={f.model && base + f.model} interactive={live} /></Suspense>
     : f.preview ? <img src={base + f.preview} alt={`${f.name} preview`} loading="lazy" /> : <span>RFA</span>
   return (
     <section className="wrap page">
-      <p className="label">BIM modelling &amp; family creation</p>
       <h1 className="title">Models and families,<br /><em>built to standard</em></h1>
       <p className="lead fam-lead">Revit models developed from drawings to coordinated, data-rich BIM, and the parametric families behind them: lightweight, with clean type catalogues and shared parameters.</p>
 
@@ -63,7 +62,7 @@ export default function Modelling() {
                   <em className="fam-view">Preview</em>
                 </button>
                 <div className="fam-body">
-                  <small>{f.category} · Revit {f.revit}</small>
+                  <small>{f.category}, Revit {f.revit}</small>
                   <h3>{f.name}</h3>
                   {f.code && <code className="fam-code">{f.code}.rfa</code>}
                   <p>{f.summary}</p>
@@ -92,9 +91,9 @@ export default function Modelling() {
       {open && (
         <div className="fam-modal" onClick={() => setOpen(null)}>
           <div className="fam-box" onClick={e => e.stopPropagation()}>
-            <div className="fam-3d">{thumb(open, true)}<small>{open.shape && !open.model ? 'Illustrative 3D preview · drag to rotate' : 'Drag to rotate'}</small></div>
+            <div className="fam-3d">{thumb(open, true)}<small>{open.shape && !open.model ? 'Illustrative 3D preview. Drag to rotate' : 'Drag to rotate'}</small></div>
             <div className="fam-body">
-              <small>{open.category} · Revit {open.revit}</small>
+              <small>{open.category}, Revit {open.revit}</small>
               <h3>{open.name}</h3>
               {open.code && <code className="fam-code">{open.code}.rfa</code>}
               <p>{open.summary}</p>

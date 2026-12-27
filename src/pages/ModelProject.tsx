@@ -28,7 +28,6 @@ export default function ModelProject() {
   return (
     <section className="wrap page mp">
       <Link to="/modelling" className="mp-back">← Modelling &amp; families</Link>
-      <p className="label">BIM model</p>
       <h1 className="title">{m.title}</h1>
       {m.about && <p className="lead fam-lead">{m.about}</p>}
       <button className="mp-hero" onClick={() => setShot(0)}><img src={base + m.cover} alt={m.title} /></button>

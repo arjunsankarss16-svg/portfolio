@@ -28,8 +28,8 @@ export type Project = {
 
 export const profile = {
   name: 'Arjun Sankar SS',
-  role: 'BIM Developer · Digital Twin Engineer',
-  focus: 'BIM automation · AI · Digital twins',
+  role: 'BIM Developer and Digital Twin Engineer',
+  focus: 'BIM automation, AI and digital twins',
   location: 'Thiruvananthapuram, Kerala, India',
   email: 'arjunsankarss16@gmail.com',
   linkedin: 'https://www.linkedin.com/in/arjunsankarss',
@@ -61,7 +61,7 @@ export const companies = [
 
 export const services = [
   { n: '01', h: 'AI & BIM automation', d: 'Revit add-ins in C# and .NET, Dynamo graphs and AI-assisted workflows that remove repetitive production work, from placement tools to model QA/QC.', tags: ['Revit API', 'C# / .NET', 'Dynamo', 'Python', 'Machine learning'] },
-  { n: '02', h: 'Digital twins', d: 'Web platforms that stream federated Revit models, link them to IoT data and turn asset information into maintenance decisions.', tags: ['Autodesk Platform Services', 'IoT', 'COBie', 'React · Node.js'] },
+  { n: '02', h: 'Digital twins', d: 'Web platforms that stream federated Revit models, link them to IoT data and turn asset information into maintenance decisions.', tags: ['Autodesk Platform Services', 'IoT', 'COBie', 'React and Node.js'] },
   { n: '03', h: 'BIM modelling & families', d: 'Coordinated Revit models from drawings, and parametric families with type catalogues and shared parameters.', tags: ['Revit', 'Family creation', 'Shared parameters'] },
   { n: '04', h: 'Training', d: 'Corporate and academic programmes on BIM, Revit automation and digital twins, built from live project experience.', tags: ['Curriculum design', 'Workshops', 'Guest lectures'] }
 ]
@@ -77,7 +77,7 @@ export const projects: Project[] = [
   {
     slug: 'ktu-digital-twin',
     title: 'KTU Translational Research Centre digital twin',
-    kind: 'Digital twin · APS · IoT · ML',
+    kind: 'Digital twin, APS, IoT, ML',
     year: '2026',
     model: 'ktu',
     featured: true,
@@ -101,7 +101,7 @@ export const projects: Project[] = [
   {
     slug: 'hanger-placer',
     title: 'Hanger Manager',
-    kind: 'Revit add-in · MEP supports',
+    kind: 'Revit add-in, MEP supports',
     area: 'MEP supports',
     year: '2026',
     version: '2.7.1',
@@ -125,7 +125,7 @@ export const projects: Project[] = [
   {
     slug: 'sleeve-opening',
     title: 'Wall Openings',
-    kind: 'Revit add-in · MEP coordination',
+    kind: 'Revit add-in, MEP coordination',
     area: 'MEP coordination',
     year: '2026',
     version: '1.7.3',
@@ -147,7 +147,7 @@ export const projects: Project[] = [
   {
     slug: 'airflow-arrows',
     title: 'Airflow Arrows',
-    kind: 'Revit add-in · HVAC drawings',
+    kind: 'Revit add-in, HVAC drawings',
     area: 'HVAC drawings',
     year: '2026',
     version: '1.1.4',
@@ -169,7 +169,7 @@ export const projects: Project[] = [
   {
     slug: 'tag-align',
     title: 'Tag Align',
-    kind: 'Revit add-in · Annotation',
+    kind: 'Revit add-in, Annotation',
     area: 'Annotation',
     year: '2026',
     version: '2.9.0',
@@ -191,7 +191,7 @@ export const projects: Project[] = [
   {
     slug: 'smart-annotate',
     title: 'Smart Annotate',
-    kind: 'Revit add-in · Annotation',
+    kind: 'Revit add-in, Annotation',
     area: 'Annotation',
     year: '2026',
     version: '1.3.0',
@@ -213,7 +213,7 @@ export const projects: Project[] = [
   {
     slug: 'view-purger',
     title: 'View Purger',
-    kind: 'Revit add-in · Model audit',
+    kind: 'Revit add-in, Model audit',
     area: 'Model audit',
     year: '2026',
     version: '1.0',
@@ -234,7 +234,7 @@ export const projects: Project[] = [
   {
     slug: 'unplaced-views',
     title: 'Unplaced Views',
-    kind: 'Revit add-in · Model audit',
+    kind: 'Revit add-in, Model audit',
     area: 'Model audit',
     year: '2026',
     version: '1.0.1',
@@ -255,7 +255,7 @@ export const projects: Project[] = [
   {
     slug: 'unplaced-legends',
     title: 'Unplaced Legends',
-    kind: 'Revit add-in · Model audit',
+    kind: 'Revit add-in, Model audit',
     area: 'Model audit',
     year: '2026',
     version: '1.0.0',
@@ -276,7 +276,7 @@ export const projects: Project[] = [
   {
     slug: 'ktu-cad-to-bim',
     title: 'KTU Translational Research Centre, CAD to BIM',
-    kind: 'BIM modelling · Revit',
+    kind: 'BIM modelling, Revit',
     year: '2025',
     model: 'ktu',
     layers: ['arch', 'struct'],
@@ -294,7 +294,7 @@ export const projects: Project[] = [
   {
     slug: 'theater-study',
     title: 'Steve Jobs Theater, an interactive building study',
-    kind: 'Interactive 3D · Web',
+    kind: 'Interactive 3D, Web',
     year: '2026',
     app: 'theater/',
     summary:

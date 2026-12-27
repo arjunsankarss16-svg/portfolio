@@ -19,7 +19,6 @@ export default function Work() {
   const list = addins.filter(p => filters[f][1](p.kind))
   return (
     <section className="wrap page">
-      <p className="label">AI &amp; BIM automation</p>
       <h1 className="title">Revit add-ins,<br /><em>engineered for delivery</em></h1>
       <div className="toolbar">
         <div className="chips">
@@ -36,13 +35,13 @@ export default function Work() {
             <Link key={p.slug} to={`/work/${p.slug}`} className="tile">
               <div className="tile-art"><Cover slug={p.slug} alt={p.title} /></div>
               <h3>{p.title}</h3>
-              <p>{p.kind} · {p.year}</p>
+              <p>{p.kind}, {p.year}</p>
             </Link>
           ))}
         </div>
       ) : <WorkList items={list} />}
       <div className="suite">
-        <p className="label">Revit plugin suite · at a glance</p>
+        <h2 className="sec-h">The plugin suite at a glance</h2>
         <div className="suite-t" role="table">
           <div className="suite-r h" role="row"><span>Plugin</span><span>Area</span><span>Version</span><span>Revit</span><span>Status</span></div>
           {projects.filter(p => p.version).map(p => (

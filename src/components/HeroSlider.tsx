@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } fr
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { profile } from '../data/content'
+import HeroLines from './HeroLines'
 
 const base = import.meta.env.BASE_URL
 const ease = [0.16, 1, 0.3, 1] as const
@@ -10,7 +11,7 @@ const DURATION = 6500
 const slides = [
   { area: 'AI & BIM automation', title: 'Dynamo graphs, C# add-ins and machine learning that take the repetitive work off engineering teams.', img: 'addin', to: '/work', cta: 'View projects' },
   { area: 'Digital twins', title: 'Buildings that report back: live sensor data on the federated BIM model.', img: 'twin', to: '/twin', cta: 'Open the KTU twin' },
-  { area: 'Modelling & families', title: 'Coordinated Revit models and parametric families built to each project’s standards.', img: 'automation', to: '/modelling', cta: 'Models and families' },
+  { area: 'Modelling & families', title: 'Coordinated Revit models and parametric families built to each project’s standards.', img: 'modelling', to: '/modelling', cta: 'Models and families' },
   { area: 'Training', title: 'Training the next generation of BIM professionals.', img: 'training', to: '/about', cta: 'Talks and workshops' }
 ]
 
@@ -41,14 +42,7 @@ export default function HeroSlider() {
         </AnimatePresence>
       </motion.div>
       <div className="hs-veil" aria-hidden="true" />
-      <svg className="hs-grid" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-        {[140, 400, 660, 920].map((x, k) => (
-          <motion.line key={`v${x}`} x1={x} x2={x} y1="0" y2="1000" initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, delay: 0.15 + k * 0.08, ease }} />
-        ))}
-        {[300, 720].map((y, k) => (
-          <motion.line key={`h${y}`} x1="0" x2="1000" y1={y} y2={y} initial={still ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, delay: 0.4 + k * 0.1, ease }} />
-        ))}
-      </svg>
+      <HeroLines />
       <div className="hs-bubbles" aria-hidden="true">
         {['A', 'B', 'C', 'D'].map((t, k) => <motion.i key={t} style={{ left: `${[14, 40, 66, 92][k]}%` }} initial={still ? false : { opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1 + k * 0.08, duration: 0.5, ease }}>{t}</motion.i>)}
         {['1', '2'].map((t, k) => <motion.i key={t} className="r" style={{ top: `${[30, 72][k]}%` }} initial={still ? false : { opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.2 + k * 0.08, duration: 0.5, ease }}>{t}</motion.i>)}
@@ -63,7 +57,7 @@ export default function HeroSlider() {
             <span key={w} className="mask"><motion.span initial={still ? false : { y: '110%' }} animate={{ y: 0 }} transition={{ delay: 0.6 + k * 0.12, duration: 1.1, ease }}>{w}</motion.span></span>
           ))}
         </h1>
-        <motion.div className="hs-dim" aria-hidden="true" initial={still ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.1, duration: 1, ease }}><span>BIM · Revit API · Digital twins</span></motion.div>
+        <motion.div className="hs-dim" aria-hidden="true" initial={still ? false : { scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.1, duration: 1, ease }}><span>Revit API, digital twins and machine learning</span></motion.div>
         <AnimatePresence mode="wait">
           <motion.div key={i} className="hs-slide" aria-live="polite">
             <motion.span className="hs-area" initial={still ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.6, ease }}>
@@ -86,7 +80,7 @@ export default function HeroSlider() {
       <div className="hs-tabs" role="tablist" aria-label="Areas">
         {slides.map((x, k) => (
           <button key={x.area} role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => setI(k)}>
-            <small>0{k + 1}</small>{x.area}
+            {x.area}
             <i>{k === i && !still && <motion.b key={`${i}-${paused}`} initial={{ scaleX: 0 }} animate={{ scaleX: paused ? 0.02 : 1 }} transition={{ duration: paused ? 0.3 : DURATION / 1000, ease: 'linear' }} />}</i>
           </button>
         ))}

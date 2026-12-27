@@ -22,7 +22,7 @@ export default function Stage() {
       {cards.map(c => (
         <figure key={c.src} className={c.h > c.w ? 'tall' : ''}>
           <img src={base + c.src} alt={c.alt} width={c.w} height={c.h} loading="lazy" draggable={false} />
-          <figcaption><b>{c.t.where}</b><span>{c.t.what} · {c.t.when}</span></figcaption>
+          <figcaption><b>{c.t.where}</b><span>{c.t.what}, {c.t.when}</span></figcaption>
         </figure>
       ))}
     </div>

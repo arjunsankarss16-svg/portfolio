@@ -11,7 +11,6 @@ export default function About() {
     <AboutIntro />
     <section className="page about-page">
       <div className="wrap">
-        <p className="label">About</p>
         <h1 className="title">Engineering background.<br /><em>Software mindset.</em></h1>
       </div>
       <div className="wrap about">
@@ -24,27 +23,27 @@ export default function About() {
         </div>
       </div>
       <div className="wrap section">
-        <p className="label">Experience and education</p>
+        <h2 className="sec-h">Experience and education</h2>
         <ul className="rows">{timeline.map(t => (
           <li key={t.what}>
             <span>{t.when}</span>
             <b>{t.what}{t.now && <i className="now">Current</i>}</b>
-            <small>{t.url ? <a className="ul" href={t.url} target="_blank" rel="noopener">{t.where} ↗</a> : t.where}</small>
+            <small>{t.url ? <a className="ul" href={t.url} target="_blank" rel="noopener">{t.where}</a> : t.where}</small>
           </li>
         ))}</ul>
       </div>
       <div className="wrap section" id="speaking">
-        <p className="label">Speaking and training</p>
+        <h2 className="sec-h">Speaking and training</h2>
         <TalkGallery />
       </div>
       <div className="wrap section">
-        <p className="label">Capabilities</p>
+        <h2 className="sec-h">Capabilities</h2>
         <div className="skills">
           {skills.map(s => <div key={s.h}><h3>{s.h}</h3><ul>{s.items.map(i => <li key={i}>{i}</li>)}</ul></div>)}
         </div>
       </div>
       <div className="wrap section">
-        <p className="label">Certifications and memberships</p>
+        <h2 className="sec-h">Certifications and memberships</h2>
         <ul className="rows single">{learning.map(l => <li key={l}><b>{l}</b></li>)}</ul>
       </div>
     </section>

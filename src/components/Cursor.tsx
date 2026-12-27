@@ -21,5 +21,5 @@ export default function Cursor() {
     return () => { removeEventListener('pointermove', move); cancelAnimationFrame(raf); document.documentElement.classList.remove('has-cursor') }
   }, [])
   if (!on) return null
-  return <div ref={ring} className={`cursor ${mode}`} aria-hidden><span>{mode === 'drag' ? 'Drag' : mode === 'plan' ? 'Zoom · Pan' : ''}</span></div>
+  return <div ref={ring} className={`cursor ${mode}`} aria-hidden><span>{mode === 'drag' ? 'Drag' : mode === 'plan' ? 'Zoom and pan' : ''}</span></div>
 }

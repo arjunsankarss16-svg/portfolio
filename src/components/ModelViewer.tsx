@@ -33,7 +33,7 @@ export default function ModelViewer({ model, layers, apsColors, onApsSelect, tog
           ))}
         </div>
       )}
-      <figcaption><span className={live ? 'dot live' : 'dot'} />{live ? 'Live Revit model · Autodesk Platform Services' : 'Study model · drag to rotate'}</figcaption>
+      <figcaption><span className={live ? 'dot live' : 'dot'} />{live ? 'Live Revit model on Autodesk Platform Services' : 'Study model · drag to rotate'}</figcaption>
     </figure>
   )
 }

@@ -23,7 +23,6 @@ export default function Twin() {
   return (
     <section className="page">
       <div className="wrap">
-        <p className="label">Digital twin · KTU Translational Research Centre</p>
         <h1 className="title">A building you can ask<br /><em>how it’s doing</em></h1>
         <p className="twin-intro">The proposed Translational Research Centre at APJ Abdul Kalam Technological University (KTU), Kerala: architecture, structure and MEP models federated in Autodesk Platform Services, with live HVAC readings and machine-learning fault prediction.</p>
       </div>
@@ -38,10 +37,10 @@ export default function Twin() {
             {data.map(r => (
               <li key={r.id}>
                 <button className={active === r.id ? 'sel' : ''} onClick={() => setActive(r.id)}>
-                  <span><b>{r.id}</b><small>{r.name} · {r.zone}</small></span>
+                  <span><b>{r.id}</b><small>{r.name}, {r.zone}</small></span>
                   <span className="num">{r.supply}°C<small>{r.airflow} cfm</small></span>
                   <span className="hb"><i style={{ width: r.health + '%', background: healthColor(r.health) }} /></span>
-                  <small className="st" style={{ color: healthColor(r.health) }}>{r.health} · {r.status}</small>
+                  <small className="st" style={{ color: healthColor(r.health) }}>{r.health}, {r.status}</small>
                 </button>
               </li>
             ))}
@@ -50,7 +49,7 @@ export default function Twin() {
         </aside>
       </div>
       <div className="wrap section">
-        <Reveal><p className="label">How it works</p></Reveal>
+        <h2 className="sec-h">How it works</h2>
         <ol className="flow">
           {flow.map(([h, d], i) => <li key={h}><Reveal delay={i * 0.05}><span className="n">{String(i + 1)}</span><b>{h}</b><p>{d}</p></Reveal></li>)}
         </ol>

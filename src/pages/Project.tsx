@@ -32,11 +32,11 @@ export default function Project() {
   return (
     <article className="page">
       <div className="wrap">
-        <p className="label">{p.kind}</p>
         <h1 className="title">{p.title}</h1>
         <div className="meta">
-          <div><small>{p.version ? 'Version' : 'Year'}</small>{p.version ? `v${p.version} · ${p.year}` : p.year}</div>
+          <div><small>{p.version ? 'Version' : 'Year'}</small>{p.version ? `v${p.version}, ${p.year}` : p.year}</div>
           {p.revit ? <div><small>Revit</small>{p.revit}</div> : <div><small>Role</small>{p.kind.includes('add-in') || p.app ? 'Developer' : 'Engineer'}</div>}
+          <div><small>Type</small>{p.kind}</div>
           <div><small>Tools</small>{p.stack.slice(0, 3).join(', ')}</div>
           {p.link && <div className="meta-cta"><Magnetic><a href={p.link.href} target="_blank" rel="noopener" className="btn">{p.link.label} ↗</a></Magnetic></div>}
         </div>
@@ -44,7 +44,7 @@ export default function Project() {
       {Demo ? (
         <div className="wrap">
           <div className="proj-demo">
-            <p className="demo-label">Live demo · try it like the real add-in</p>
+            <p className="demo-label">Live demo. Try it like the real add-in</p>
             <Suspense fallback={<div className="viewer-wait">Loading demo</div>}><Demo /></Suspense>
           </div>
         </div>

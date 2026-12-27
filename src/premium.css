@@ -5,9 +5,9 @@
    grid bubbles. Loaded after styles.css.
    ─────────────────────────────────────────────────────────────── */
 :root{
-  --bg:#efefea;          /* drafting film */
-  --bg2:#e6e6df;
-  --paper:#fafaf7;
+  --bg:#f6f4ef;          /* off-white sheet */
+  --bg2:#eeebe4;
+  --paper:#fcfbf8;
   --ink:#0f1e38;         /* drawing ink */
   --ink2:#3f4b5f;
   --mute:#6c7686;        /* graphite */
@@ -17,23 +17,25 @@
 }
 html[data-theme=dark]{--bg:#0c1424;--bg2:#121c30;--paper:#121c30;--hair:rgba(233,238,247,.05)}
 
-/* paper grain over everything, very faint */
-body::after{content:"";position:fixed;inset:0;z-index:400;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.12 0 0 0 0 0.22 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-html[data-theme=dark] body::after{mix-blend-mode:screen;opacity:.35}
-body{background:var(--bg)}
+html,body{overflow-x:clip}
+body{background:var(--bg)!important}
 
 /* one ink colour for headings: no coloured accent words */
 h1 em,h2 em,h3 em,.title em,.ai-name,.foot-head h2 em,.foot-cta h2 em{color:inherit}
+h1 em,h2 em,h3 em,.title em,.foot-head h2 em,.foot-cta h2 em,.intro-big em,.feature-head em{font-style:normal}
 
 /* section labels read like drawing references: sentence case with a grid bubble */
-.label{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;color:var(--ink2)!important;display:flex;align-items:center;gap:10px}
-.label::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--blue)}
+.label{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;color:var(--ink2)!important}
+/* section headings that stand alone, set in the body face */
+.sec-h{font:500 clamp(22px,2vw,28px)/1.25 var(--sans);letter-spacing:-.01em;color:var(--ink);margin:0 0 28px}
+.foot .sec-h{color:#fff}
 .foot .label{color:rgba(255,255,255,.75)!important}
 
 /* hero signature: structural grid, bubbles and a dimension line */
 .hs-grid{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.hs-grid line{stroke:rgba(255,255,255,.16);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:14 6 2 6}
+.hs-grid polyline{fill:none;stroke:rgba(255,255,255,.2);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:16 6 2 6;opacity:0;animation:hsIn 1.4s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes hsIn{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hs-grid polyline{animation:none;opacity:1}}
 .hs-bubbles{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .hs-bubbles i{position:absolute;top:104px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;font:400 14px/1 var(--disp);font-style:normal;color:rgba(255,255,255,.8);background:rgba(10,24,48,.35);backdrop-filter:blur(4px)}
 .hs-bubbles i.r{left:auto!important;right:calc(var(--pad) - 15px);top:auto;transform:translateY(-50%)}
@@ -52,8 +54,6 @@ h1 em,h2 em,h3 em,.title em,.ai-name,.foot-head h2 em,.foot-cta h2 em{color:inhe
 .svc,.co,.rv-card,.fam,.mp-card,.intro-card{box-shadow:none!important;border-radius:10px!important}
 .svc:hover,.co:hover{box-shadow:none!important;border-color:rgba(15,30,56,.28)!important;transform:none!important}
 
-/* hairline drafting grid behind light sections */
-main > section:not(.hs):not(.ai-intro){background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);background-size:88px 88px;background-position:-1px -1px}
 
 /* ─── phones: bigger, calmer, better spaced ─── */
 @media (max-width:760px){
@@ -95,8 +95,45 @@ main > section:not(.hs):not(.ai-intro){background-size:120px 120px}
 @media (max-width:760px){
   .hs-veil{background:linear-gradient(0deg,rgba(9,20,40,.95) 0%,rgba(9,20,40,.75) 55%,rgba(9,20,40,.55) 100%)!important}
   .hs-bubbles i{top:118px}
-  main > section:not(.hs):not(.ai-intro){background-image:none}
+  
   .hs-dim{margin-bottom:34px}
 }
 .hs-dim{margin-bottom:44px}
 .svc-n{display:none}
+
+/* ─── What I do: list beside one line figure that answers the pointer ─── */
+.svx-body{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start}
+.svx-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.svx-list li{border-bottom:1px solid var(--line)}
+.svx-list button{all:unset;box-sizing:border-box;display:block;width:100%;padding:28px 0 28px 20px;cursor:pointer;position:relative;transition:background-color .25s}
+.svx-list button::before{content:"";position:absolute;left:0;top:28px;bottom:28px;width:2px;background:var(--blue);transform:scaleY(0);transform-origin:top;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.svx-list li.on button::before{transform:none}
+.svx-list button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.svx-list h3{font:500 clamp(24px,2.2vw,32px)/1.15 var(--disp);margin:0 0 10px;color:var(--ink2);transition:color .25s}
+.svx-list li.on h3{color:var(--ink)}
+.svx-list p{margin:0 0 10px;color:var(--ink2);font-size:16px;max-width:56ch}
+.svx-list small{color:var(--mute);font-size:14px}
+.svx-fig{position:sticky;top:110px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:clamp(12px,2vw,28px);
+  --hairline-plate:var(--bg);--hairline-hi:var(--blue);--hairline-edge:var(--ink);--hairline-mid:rgba(15,30,56,.42);--hairline-lo:rgba(15,30,56,.16);--hairline-stroke:1}
+html[data-theme=dark] .svx-fig{--hairline-mid:rgba(233,238,247,.45);--hairline-lo:rgba(233,238,247,.16)}
+@media (max-width:900px){
+  .svx-body{grid-template-columns:1fr}
+  .svx-fig{position:relative;top:0;order:-1;max-width:520px}
+  .svx-list button{padding:22px 0 22px 18px}
+  .svx-list button::before{top:22px;bottom:22px}
+}
+
+/* no tracked capitals anywhere outside the Revit demos */
+.now,.cf-meta span,.suite-r.h,.ai-card b,.scroll-cue,.hs-eyebrow,.wl-kind,.demo-label,.co small,.meta small,.feature-cta{text-transform:none!important;letter-spacing:0!important}
+.cf-meta span,.wl-kind{color:var(--ink2)!important;font-size:14px!important}
+.now{font-size:13px!important}
+.suite-r.h{font-size:14px!important}
+.hs-tabs button{letter-spacing:0!important}
+.hs-tabs small{display:none}
+
+/* contact rail: quiet ink on paper, no platform colours in the chrome */
+.rail a{background:var(--paper)!important;color:var(--ink)!important;border:1px solid var(--line);border-right:0;box-shadow:none!important;width:46px!important;transition:transform .25s cubic-bezier(.16,1,.3,1),background-color .25s,color .25s!important}
+.rail a:hover,.rail a:focus-visible{transform:translateX(-4px)!important;background:var(--ink)!important;color:var(--paper)!important}
+@media(max-width:760px){.rail a{width:40px!important}}
+.hs-grid polyline{stroke:rgba(255,255,255,.26)}
+.svx-fig{--hairline-mid:rgba(15,30,56,.55);--hairline-lo:rgba(15,30,56,.22);--hairline-stroke:1.15}

@@ -18,7 +18,7 @@ export function Icon({ k }: { k: keyof typeof I }) {
   return <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">{I[k]}</svg>
 }
 
-// Fixed contact rail on the right edge of every page, in each platform's colour.
+// Fixed contact rail on the right edge of every page, quiet ink on paper.
 export function SocialRail() {
   return (
     <nav className="rail" aria-label="Contact and social">

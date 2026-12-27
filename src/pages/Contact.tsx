@@ -16,7 +16,6 @@ export default function Contact() {
   return (
     <section className="page">
       <div className="wrap">
-        <p className="label">Contact</p>
         <h1 className="title">Let’s talk about<br /><em>your project</em></h1>
       </div>
       <div className="wrap contact">
