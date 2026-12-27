@@ -1,3 +1,4 @@
+import ToolLogo, { hasLogo } from '../components/ToolLogo'
 import Reveal from '../components/Reveal'
 import AboutIntro from '../components/AboutIntro'
 import TalkGallery from '../components/TalkGallery'
@@ -39,7 +40,7 @@ export default function About() {
       <div className="wrap section">
         <h2 className="sec-h">Capabilities</h2>
         <div className="skills">
-          {skills.map(s => <div key={s.h}><h3>{s.h}</h3><ul>{s.items.map(i => <li key={i}>{i}</li>)}</ul></div>)}
+          {skills.map(s => <div key={s.h}><h3>{s.h}</h3><ul>{s.items.map(i => <li key={i}>{hasLogo(i) ? <ToolLogo name={i} size={22} /> : <i className="tl-gap" />}{i}</li>)}</ul></div>)}
         </div>
       </div>
       <div className="wrap section">

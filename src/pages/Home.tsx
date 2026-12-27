@@ -12,6 +12,7 @@ import Stage from '../components/Stage'
 import CountUp from '../components/CountUp'
 import Services from '../components/Services'
 import Process from '../components/Process'
+import LogoBand from '../components/LogoBand'
 import { useSensors, healthColor } from '../components/useSensors'
 import { companies, previous, profile, projects, services } from '../data/content'
 
@@ -35,11 +36,7 @@ export default function Home() {
     <>
       <HeroSlider />
 
-      <div className="marquee" aria-hidden="true">
-        <div className="mq-track">
-          {[0, 1].map(n => <span key={n}>{['Revit API', 'Dynamo', 'C# / .NET', 'Autodesk Platform Services', 'Machine learning', 'Python', 'Navisworks', 'IFC / openBIM', 'Autodesk Tandem', 'React', 'Node.js'].map(t => <b key={t}>{t}<i>✦</i></b>)}</span>)}
-        </div>
-      </div>
+      <LogoBand />
 
       <section className="intro wrap">
         <Reveal className="intro-big">

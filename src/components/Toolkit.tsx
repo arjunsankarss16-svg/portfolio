@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { toolkit } from '../data/content'
+import ToolLogo, { hasLogo } from './ToolLogo'
 
 // Floating glass tiles on a glowing plinth. The whole set tilts toward the pointer.
 export default function Toolkit() {
@@ -17,7 +18,7 @@ export default function Toolkit() {
         <div className="tk-grid">
           {toolkit.map((t, i) => (
             <div key={t.n} className="tk-tile" style={{ animationDelay: `${(i % 4) * -0.7 - Math.floor(i / 4) * 0.4}s` }}>
-              <b>{t.k}</b><span>{t.n}</span>
+              <b>{hasLogo(t.n) ? <ToolLogo name={t.n} size={44} /> : t.k}</b><span>{t.n}</span>
             </div>
           ))}
         </div>

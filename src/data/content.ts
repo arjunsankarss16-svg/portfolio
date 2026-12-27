@@ -399,7 +399,7 @@ export const skills = [
 
 export const toolkit = [
   { k: 'Rvt', n: 'Revit' }, { k: 'API', n: 'Revit API' }, { k: 'Dyn', n: 'Dynamo' }, { k: 'C#', n: 'C# / .NET' },
-  { k: 'APS', n: 'Autodesk Platform Services' }, { k: 'Py', n: 'Python' }, { k: 'ML', n: 'Machine learning' }, { k: 'Nwd', n: 'Navisworks' },
+  { k: 'APS', n: 'Autodesk Platform Services' }, { k: 'Py', n: 'Python' }, { k: 'ML', n: 'scikit-learn' }, { k: 'Nwd', n: 'Navisworks' },
   { k: 'C3D', n: 'Civil 3D' }, { k: 'IFC', n: 'IFC / openBIM' }, { k: 'React', n: 'React' }, { k: 'Node', n: 'Node.js' }
 ]
 
