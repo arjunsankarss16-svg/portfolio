@@ -6,7 +6,8 @@ import ModelViewer from '../components/ModelViewer'
 import Cover from '../components/Cover'
 import Reveal from '../components/Reveal'
 import Magnetic from '../components/Magnetic'
-import { EdAutomation, EdCraft } from '../components/Editorial'
+import Carousel from '../components/Carousel'
+import { EdCraft } from '../components/Editorial'
 import Toolkit from '../components/Toolkit'
 import Stage from '../components/Stage'
 import CountUp from '../components/CountUp'
@@ -105,8 +106,13 @@ export default function Home() {
         </div>
       </section>
 
-      <EdAutomation />
-      <div className="center ed-all"><Magnetic><Link to="/work" className="btn">All add-ins <sup>{addins.length}</sup></Link></Magnetic></div>
+      <section className="section selected">
+        <div className="wrap sel-head">
+          <Reveal><h2>Revit add-ins, <em>engineered for delivery</em></h2></Reveal>
+        </div>
+        <Carousel items={addins} />
+        <div className="center"><Magnetic><Link to="/work" className="btn">All add-ins <sup>{addins.length}</sup></Link></Magnetic></div>
+      </section>
 
       <EdCraft />
 
