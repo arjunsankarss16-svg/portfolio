@@ -16,7 +16,7 @@ export default function About() {
         <p className="title-fact">Eight Revit add-ins released in 2026, three delivered to an engineering client’s MEP team, and sessions at four colleges.</p>
       </div>
       <div className="wrap about">
-        <Reveal className="about-photo"><img src={`${base}img/arjun-speaking.webp`} alt="Arjun Sankar SS speaking at NIT Calicut" width="1000" height="1333" loading="lazy" /></Reveal>
+        <Reveal className="about-photo"><img src={`${base}img/arjun-speaking.webp`} alt="Arjun Sankar S S speaking at NIT Calicut" width="1000" height="1333" loading="lazy" /></Reveal>
         <div className="about-text">
           <p className="lead-s">I’m a BIM developer working where building information modelling, software and AI meet.</p>
           <p>My background is civil and infrastructure engineering, with an M.Tech in Infrastructure Engineering and Management. That shapes how I build: a tool is only useful if it fits the way engineers and project teams already work.</p>

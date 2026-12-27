@@ -35,7 +35,7 @@ export default function AboutIntro() {
   }
 
   return (
-    <section ref={ref} className="ai-intro" aria-label="About Arjun Sankar SS" onPointerMove={onMove}>
+    <section ref={ref} className="ai-intro" aria-label="About Arjun Sankar S S" onPointerMove={onMove}>
       <div className="ai-glow" aria-hidden />
       <motion.div className="ai-word-w" style={{ x: wordX, y: wordY }}>
       <svg className="ai-word" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid meet" aria-hidden>
@@ -62,7 +62,7 @@ export default function AboutIntro() {
             animate={go ? { opacity: 1, y: 0, scale: 1, filter: 'blur(0px) brightness(1)' } : {}}
             transition={still ? { duration: 0 } : { duration: 1.6, delay: 1.1, ease }}>
             <div className="ai-float">
-              <img src={`${base}img/arjun-about.webp`} alt="Arjun Sankar SS" width="904" height="1500" />
+              <img src={`${base}img/arjun-about.webp`} alt="Arjun Sankar S S" width="904" height="1500" />
               <i className="ai-rim" aria-hidden style={{ WebkitMaskImage: `url(${base}img/arjun-about.webp)`, maskImage: `url(${base}img/arjun-about.webp)` }} />
               <motion.i className="ai-sweep" aria-hidden style={{ WebkitMaskImage: `url(${base}img/arjun-about.webp)`, maskImage: `url(${base}img/arjun-about.webp)` }}
                 initial={{ backgroundPositionX: '-120%' }} animate={go ? { backgroundPositionX: '220%' } : {}}

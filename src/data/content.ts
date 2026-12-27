@@ -27,7 +27,7 @@ export type Project = {
 }
 
 export const profile = {
-  name: 'Arjun Sankar SS',
+  name: 'Arjun Sankar S S',
   role: 'BIM Developer and Digital Twin Engineer',
   focus: 'BIM automation, AI and digital twins',
   location: 'Thiruvananthapuram, Kerala, India',

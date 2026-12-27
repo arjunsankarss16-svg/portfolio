@@ -24,7 +24,7 @@ export default function Twin() {
     <section className="page">
       <div className="wrap">
         <h1 className="title">A building you can ask<br /><em>how it’s doing</em></h1>
-        <p className="twin-intro">The proposed Translational Research Centre at APJ Abdul Kalam Technological University (KTU), Kerala: architecture, structure and MEP models federated in Autodesk Platform Services, with live HVAC readings and machine-learning fault prediction.</p>
+        <p className="twin-intro">The proposed Translational Research Centre at APJ Abdul Kalam Technological University (KTU), Kerala: architecture, structure and MEP models federated in Autodesk Platform Services, with simulated HVAC readings, ready for live sensors, and machine-learning fault prediction.</p>
         <p className="title-fact">Three Revit models, one browser viewer, five sensor points you can click for their readings.</p>
       </div>
       <div className="wrap-wide twin">

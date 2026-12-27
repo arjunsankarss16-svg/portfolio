@@ -9,8 +9,8 @@ import ThemeToggle from './ThemeToggle'
 import { Icon, SocialRail, socials } from './Social'
 import { companies, profile, projects } from '../data/content'
 
-const links: [string, string][] = [['/work', 'Automation'], ['/modelling', 'Modelling & families'], ['/twin', 'Digital twin'], ['/about', 'About'], ['/contact', 'Contact']]
-const names: Record<string, string> = { '/': 'Home', '/work': 'Automation', '/modelling': 'Modelling & families', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact', '/reviews': 'Reviews' }
+const links: [string, string][] = [['/work', 'Revit add-ins'], ['/twin', 'Digital twin'], ['/modelling', 'Modelling'], ['/about', 'About'], ['/contact', 'Contact']]
+const names: Record<string, string> = { '/': 'Home', '/work': 'Revit add-ins', '/modelling': 'Modelling', '/twin': 'Digital twin', '/about': 'About', '/contact': 'Contact', '/reviews': 'Reviews' }
 let lenis: Lenis | null = null
 
 export default function Layout() {
@@ -39,9 +39,9 @@ export default function Layout() {
   useEffect(() => {
     const slug = path.match(/\/work\/([^/]+)/)?.[1]
     const page = slug ? projects.find(p => p.slug === slug)?.title : label && label !== 'Home' ? label : ''
-    document.title = page ? `${page}, Arjun Sankar SS` : 'Arjun Sankar SS, BIM Developer and Digital Twin Engineer'
+    document.title = page ? `${page}, Arjun Sankar S S` : 'Arjun Sankar S S, BIM Developer and Digital Twin Engineer'
   }, [pathname, label])
-  const dark = !/\/(work|modelling|families|twin|contact|reviews)(\/|$)/.test(path)
+  const dark = path === '/about'
   return (
     <>
       <AnimatePresence>
@@ -55,7 +55,7 @@ export default function Layout() {
         )}
       </AnimatePresence>
       <header className={`nav ${dark ? 'on-hero' : ''}`}>
-        <Link to="/" className="brand"><b>Arjun Sankar SS</b><span>{profile.role}</span></Link>
+        <Link to="/" className="brand"><b>Arjun Sankar S S</b><span>{profile.role}</span></Link>
         <nav className={open ? 'open' : ''}>
           {links.map(([to, l]) => <Magnetic key={to} strength={0.25}><NavLink to={to}>{l}</NavLink></Magnetic>)}
         </nav>

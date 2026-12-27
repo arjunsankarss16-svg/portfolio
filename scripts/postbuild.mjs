@@ -11,7 +11,7 @@ const { models } = await import('../src/data/families.ts')
 const dist = 'dist'
 const site = (process.env.SITE_URL || 'https://arjunsankarss16-svg.github.io/portfolio').replace(/\/$/, '')
 const base = new URL(site + '/').pathname // e.g. /portfolio/
-const NAME = profile.name // "Arjun Sankar SS"
+const NAME = profile.name // "Arjun Sankar S S"
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const img = p => `${site}/${String(p).replace(/^\//, '')}`
 const addins = projects.filter(p => /add-in/i.test(p.kind))
